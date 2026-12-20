@@ -267,3 +267,16 @@ At each guide checkpoint, demonstrate the running app, show test evidence, discl
 3. **Current repository README.** Identifies the TanStack Start/React/TypeScript stack, server-side AI provider chain, PubMed/WHO/MedlinePlus retrieval, optional Supabase pgvector RAG and Vitest/lint/build checks.
 
 CP1 future-work ideas are not automatically mandatory CP2 features. Confirm the implemented baseline and obtain faculty approval for scope changes.
+
+## 16. Agreed CP2 execution order — UI first, cloud workflow
+
+**This section records the team's later execution decision and takes precedence over the earlier backend-first ordering in Phases 2–7 and the earlier local-execution wording in this plan.** The CP2 syllabus outcomes and required testing activities remain unchanged.
+
+1. Planning and scope confirmation — use [CP2 UI Feature Plan](CP2_UI_FEATURE_PLAN.md) as the current UI feature specification and identify any scope decisions requiring faculty approval.
+2. UI-first implementation — use Google AI Studio to work on the existing repository's frontend while preserving its framework and backend. Complete the major screen structure, responsive behavior, accessibility and UI states before expanding backend features.
+3. Cloud review — use GitHub as the source of truth, GitHub Actions for automated checks and Vercel/cloud previews for visual review. Do not require local development or local test execution under the current team workflow.
+4. UI acceptance — record actual UI checks and defects in the `testing/` workspace. Mock-only UI demonstrations must not be reported as backend integration tests.
+5. Backend planning and integration — after major UI work is reviewed, map UI needs to existing server contracts, then prioritize backend changes and integration.
+6. Full verification — complete unit, integration, system, user acceptance, edge-case and regression testing. Record every actual result and relevant commit/environment evidence.
+
+The dedicated [testing workspace](../testing/README.md) is the authoritative location for the test plan, planned test inventory, actual execution log and defect-report template. Test statuses begin as NOT RUN; no test is considered passed until evidence is recorded.
