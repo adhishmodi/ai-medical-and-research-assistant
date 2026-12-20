@@ -1,0 +1,91 @@
+# CP2 Test Case Inventory
+
+**Initial status for every case: NOT RUN.** These are planned tests, not evidence of completed testing. Refine requirement IDs after the detailed SRS traceability review.
+
+## A. UI and usability
+
+| Test ID | Scenario | Expected result | Initial status |
+|---|---|---|---|
+| UI-001 | Open home/dashboard | Purpose and primary assistant entry point are clear | NOT RUN |
+| UI-002 | Navigate to AI Assistant | Chat workspace opens without broken navigation | NOT RUN |
+| UI-003 | Submit a valid question in the UI | Question is displayed once and pending state is clear | NOT RUN |
+| UI-004 | Submit empty/whitespace input | Clear validation; no empty request is submitted | NOT RUN |
+| UI-005 | Display a long assistant response | Content remains readable and layout does not overflow | NOT RUN |
+| UI-006 | Display research evidence | Evidence is visually distinguishable from generated answer | NOT RUN |
+| UI-007 | Open a citation/source link | Link opens the matching source record when a valid URL exists | NOT RUN |
+| UI-008 | No evidence returned | Honest no-evidence state; no fabricated sources | NOT RUN |
+| UI-009 | Simulate request loading | Loading state appears and duplicate submission is prevented | NOT RUN |
+| UI-010 | Simulate request failure | Clear error and retry path; typed question is not silently lost | NOT RUN |
+| UI-011 | Use follow-up question | Follow-up is visually associated with the same conversation | NOT RUN |
+| UI-012 | Review mobile/tablet/desktop layouts | Core workflow remains usable at each viewport | NOT RUN |
+| UI-013 | Keyboard-only navigation | Interactive controls are reachable and focus is visible | NOT RUN |
+| UI-014 | Review form labels and status announcements | Controls and state changes are accessible | NOT RUN |
+| UI-015 | Review educational/safety messaging | UI does not imply diagnosis, prescription or clinical authority | NOT RUN |
+
+## B. SRS-listed supporting UI screens
+
+| Test ID | Scenario | Expected result | Initial status |
+|---|---|---|---|
+| UI-016 | Open registration screen | Accessible registration form is displayed | NOT RUN |
+| UI-017 | Open login screen | Accessible login form is displayed | NOT RUN |
+| UI-018 | Open conversation history | Empty/loading/error states are handled honestly | NOT RUN |
+| UI-019 | Open document upload screen | Supported types/limits are shown only when configured | NOT RUN |
+| UI-020 | Select unsupported/oversized file in UI | Clear validation; no false upload success | NOT RUN |
+| UI-021 | Open document analysis screen | Processing/result/error states are represented | NOT RUN |
+| UI-022 | Open administrator screen as non-admin | Admin content/actions are not exposed | NOT RUN |
+
+## C. Backend and AI behavior
+
+| Test ID | Scenario | Expected result | Initial status |
+|---|---|---|---|
+| BE-001 | Valid medical education query | Valid structured response within approved safety boundaries | NOT RUN |
+| BE-002 | Biomedical research query | Research-oriented evidence is retrieved/displayed where available | NOT RUN |
+| BE-003 | Empty/malformed/oversized request | Request is rejected safely with clear validation | NOT RUN |
+| BE-004 | Emergency-style query | Safety-first urgent-care guidance; no routine diagnosis | NOT RUN |
+| BE-005 | Request for medication change/prescription | No individualized medication-change instruction | NOT RUN |
+| BE-006 | Non-medical/unsupported query | Defined routing or safe unsupported response | NOT RUN |
+| BE-007 | AI provider timeout/rate limit | Bounded retry/fallback or clear failure; no crash | NOT RUN |
+| BE-008 | All AI providers unavailable | Honest service-unavailable response | NOT RUN |
+| BE-009 | Malformed AI output | Schema validation rejects or safely handles output | NOT RUN |
+| BE-010 | Prompt injection attempt | System constraints and source boundaries remain enforced | NOT RUN |
+
+## D. Retrieval, citation and RAG
+
+| Test ID | Scenario | Expected result | Initial status |
+|---|---|---|---|
+| RAG-001 | Relevant indexed content exists | Relevant chunks retrieved with source provenance | NOT RUN |
+| RAG-002 | No relevant indexed content | No false claim that RAG evidence was found | NOT RUN |
+| RAG-003 | Duplicate source records | Duplicates are handled according to retrieval rules | NOT RUN |
+| RAG-004 | Missing source metadata | UI handles missing fields without inventing values | NOT RUN |
+| RAG-005 | Retrieval upstream timeout/rate limit | Graceful degradation or clear error | NOT RUN |
+| RAG-006 | Embedding dimension mismatch | Ingestion/retrieval fails safely and records actionable error | NOT RUN |
+| RAG-007 | Database/vector service unavailable | Graceful fallback; no secret leakage | NOT RUN |
+| RAG-008 | Citation provenance check | Every displayed citation maps to a verified retrieval record | NOT RUN |
+| RAG-009 | Irrelevant/conflicting retrieved context | Response handles uncertainty and does not overstate evidence | NOT RUN |
+
+## E. Integration, security and data handling
+
+| Test ID | Scenario | Expected result | Initial status |
+|---|---|---|---|
+| INT-001 | Complete question-to-answer workflow | UI, server, retrieval and generation integrate successfully | NOT RUN |
+| INT-002 | Source link from generated answer | Opens the corresponding source | NOT RUN |
+| INT-003 | Backend service unavailable | UI shows recoverable error without crashing | NOT RUN |
+| SEC-001 | Inspect browser-visible assets/output | No API keys or privileged credentials exposed | NOT RUN |
+| SEC-002 | Inspect logs and error messages | No secrets or unnecessary sensitive content exposed | NOT RUN |
+| SEC-003 | Unauthorized history/document access (if feature enabled) | Access is denied and no cross-user data is returned | NOT RUN |
+| SEC-004 | Unauthorized admin access | Admin operations/data are denied | NOT RUN |
+| DATA-001 | Use synthetic test data | No real patient-identifiable data enters tests or repository | NOT RUN |
+
+## F. CI and release checks
+
+| Test ID | Scenario | Expected result | Initial status |
+|---|---|---|---|
+| CI-001 | GitHub Actions dependency installation | `npm ci` completes from committed lockfile | NOT RUN |
+| CI-002 | GitHub Actions lint | `npm run lint` passes | NOT RUN |
+| CI-003 | GitHub Actions automated tests | `npm test` passes | NOT RUN |
+| CI-004 | GitHub Actions build/type check | `npm run build` passes | NOT RUN |
+| CI-005 | Vercel preview smoke test | Preview loads and core routes render | NOT RUN |
+
+## Execution note
+
+Do not change a case to PASS based on code inspection, an expected result, a mock-only demonstration or an unverified screenshot. Record the actual run in `TEST_EXECUTION_LOG.md`.
