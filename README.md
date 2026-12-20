@@ -4,6 +4,11 @@ An educational full-stack web application for exploring medical and biomedical q
 
 > **Educational use only.** The application does not diagnose conditions, interpret personal test results, or prescribe/change medication. It is not a substitute for professional medical care.
 
+## Project documentation
+
+- [CP2 Implementation & Testing Plan](docs/CP2_IMPLEMENTATION_PLAN.md) — phased engineering roadmap, module ownership, integration, test strategy, acceptance scenarios and release gates.
+- [CP1 SRS Engineering Baseline](docs/CP1_SRS_BASELINE.md) — concise requirements/scope baseline derived from the CP1 SRS for CP2 traceability. The original signed SRS PDF remains the authoritative source document.
+
 ## Current architecture
 
 ```text
@@ -97,7 +102,7 @@ For RAG, also configure:
 
 ```env
 SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_SECRET_KEY=your_server_side_secret_key
+SUPABASE_SECRET_KEY=your-server-side-secret-key
 ```
 
 Optional provider keys are documented in .env.example.
