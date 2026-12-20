@@ -7,7 +7,7 @@ An educational full-stack web application for exploring medical and biomedical q
 ## Project documentation
 
 - [CP2 Implementation & Testing Plan](docs/CP2_IMPLEMENTATION_PLAN.md) — phased engineering roadmap, module ownership, integration, test strategy, acceptance scenarios and release gates.
-- [CP1 SRS Engineering Baseline](docs/CP1_SRS_BASELINE.md) — concise requirements/scope baseline derived from the CP1 SRS for CP2 traceability. The original signed SRS PDF remains the authoritative source document.
+- [CP1 SRS Engineering Baseline](docs/CP1_SRS_BASELINE.md) — concise requirements/scope baseline derived from the CP1 SRS for CP2 traceability. The original signed SRS PDF remains the authoritative source document.\n- [CP2 UI Feature Plan](docs/CP2_UI_FEATURE_PLAN.md) — UI-first feature scope and Google AI Studio instructions; use this as the frontend planning source.\n- [Testing Workspace](testing/README.md) — test strategy, planned test cases, execution evidence log and defect template.
 
 ## Current architecture
 
