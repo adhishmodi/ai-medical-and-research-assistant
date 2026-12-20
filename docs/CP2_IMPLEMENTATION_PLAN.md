@@ -1,0 +1,269 @@
+# CP2 Implementation & Testing Plan
+## AI Medical and Research Assistant
+
+**Course:** Capstone Project–II (2CEIT605), Semester VI  |  **Institution:** U. V. Patel College of Engineering, Ganpat University
+**Baseline:** CP1 SRS, current repository README/architecture and CP2 syllabus (effective AY 2024–25).
+
+## 1. Purpose and completion criteria
+
+CP2 continues the CP1 project by completing a modular, reliable and demonstrably tested educational medical/research assistant. The syllabus emphasizes implementation of proposed modules, coding and integration, test suites, system integration testing, user acceptance testing, edge-case testing, documented testing evidence, version control and faculty-advisor guidance. This plan prioritizes engineering work; report writing is not a workstream here.
+
+CP2 is complete when the approved functional scope works end-to-end locally; frontend, server, retrieval, AI and optional vector storage integrate; safety and source-grounding are enforced server-side; automated and manual tests have recorded results; known limitations are disclosed; and another team member can set up, test and run the repository from a clean checkout.
+
+## 2. Product and technology baseline
+
+The product supports medical students, researchers, academicians and other users exploring medical and biomedical information. It combines conversational interaction, semantic retrieval, RAG and evidence/source presentation. It is an educational/research assistant, not a clinical decision system. It must not diagnose, prescribe or replace qualified healthcare professionals.
+
+Current repository README technology baseline (verify actual installed versions and implementation before changing):
+- Frontend: React 19, TypeScript, TanStack Start and TanStack Router.
+- Build/runtime and styling: Vite, Nitro, Tailwind CSS v4 and Radix/shadcn-style components.
+- Backend: TanStack Start server functions.
+- AI generation: server-side provider chain for Gemini, OpenAI, Anthropic and Groq.
+- Retrieval: PubMed/NCBI, WHO and MedlinePlus.
+- RAG: optional Supabase PostgreSQL + pgvector; README documents Gemini embeddings at 768 dimensions by default.
+- Quality: Vitest, ESLint, Prettier and strict TypeScript/production build.
+- Deployment compatibility: Vercel-compatible Nitro configuration.
+
+### Target request flow
+1. User submits a natural-language question.
+2. Server validates and normalizes input.
+3. Query router classifies general medical, research, medication, urgent-safety or non-medical intent.
+4. Trusted-source retrieval obtains applicable evidence.
+5. Optional RAG embeds the query and retrieves relevant pgvector chunks.
+6. Server assembles grounded context and calls an available AI provider.
+7. Response schema and safety rules are validated.
+8. Sources are selected from verified retrieval records; model-invented URLs are never treated as verified citations.
+9. UI displays answer, evidence, sources, disclaimers and supported conversation context.
+10. Errors/fallbacks are handled without exposing secrets or implying unsupported certainty.
+
+## 3. Scope priorities
+
+### P0 — Required
+- Reproducible local setup and environment configuration.
+- Input validation, query routing and server-side safety behavior.
+- Trusted-source retrieval and evidence presentation.
+- RAG ingestion/retrieval when Supabase is configured, with graceful behavior when unavailable.
+- AI provider integration, structured response validation and fallback behavior.
+- Complete responsive chat workflow and backend health/readiness endpoint.
+- Unit, integration, system/manual, acceptance and edge-case testing.
+- Secret handling, privacy safeguards and version-controlled source code.
+
+### P1 — Only where required by CP1 SRS and present in the agreed scope
+- Registration/login and role-aware access.
+- Conversation history persistence.
+- Document upload/analysis.
+- Administrator functions.
+
+### P2 — Defer until P0 is stable
+- Multilingual and voice interaction, advanced personalization, large-scale knowledge-base expansion, advanced scaling/observability and new modalities.
+
+Do not automatically promote CP1 future-work ideas into CP2 commitments. Confirm the actual code baseline and obtain faculty approval for scope changes. Record decisions in docs/DECISIONS.md.
+
+## 4. Implementation phases and exit gates
+
+### Phase 0 — Repository and environment baseline
+Inspect the default branch, working tree, package scripts, lockfile, .env.example, routes, server functions, migrations and tests. Install dependencies, run lint/tests/build, start locally and check /api/health. Record pre-existing failures before modifying code. Verify no secrets are tracked or included in browser bundles.
+**Deliverables:** baseline checklist, known issues and reproducible local setup.
+**Exit gate:** team members can run the same baseline or have documented blockers and owners.
+
+### Phase 1 — Requirements traceability and design
+Convert in-scope SRS functional requirements to FR-xx and quality/safety/privacy requirements to NFR-xx. Map each to UI component, server module, data dependency and test ID. Mark implementation status as implemented, partial, missing, deferred or not applicable after code inspection. Agree API/request/response schemas and module boundaries.
+**Deliverables:** docs/REQUIREMENTS_TRACEABILITY.md, approved scope, contracts and prioritized backlog.
+**Exit gate:** every P0 requirement has an owner and verification method.
+
+### Phase 2 — Backend core and safety
+Implement/verify input type, length and empty-content validation; normalization; query routing; conservative urgent and medication handling; unsupported/non-medical handling; server-only credentials; provider timeouts, bounded retries and error mapping; strict response-schema validation; verified citation provenance; and privacy-conscious logs. Never log secrets or unnecessary sensitive user content.
+**Tests:** query-router unit tests; empty/oversized/malformed input; provider timeout/rate-limit/unavailable; malformed output; diagnosis, medication-change and emergency safety cases.
+**Exit gate:** backend P0 tests pass and no secret appears in browser-visible output.
+
+### Phase 3 — Trusted-source retrieval and evidence
+Verify PubMed/NCBI, WHO and MedlinePlus adapters independently. Normalize title, publisher/source, date when available, stable identifier and URL. Deduplicate results; handle missing metadata, timeouts, rate limits and malformed upstream responses. Distinguish research papers from patient-facing guidance. Preserve provenance from retrieval to UI. Define zero-result, weak-evidence and conflicting-evidence behavior.
+**Tests:** deterministic adapter fixtures, empty/duplicate/missing-field/error cases, citation integrity, and manual spot-checks against original source records.
+**Exit gate:** every displayed source traces to a real retrieval record or clearly labeled curated fallback.
+
+### Phase 4 — RAG pipeline and knowledge base
+Verify Supabase migrations for medical_documents, medical_chunks, vector index and similarity RPC. Confirm embedding dimensions agree across model, database and RPC. Define ingestion metadata (source/document ID, title, URL/identifier, chunk index, text, embedding model and timestamps). Implement normalization, chunking and embeddings; make ingestion idempotent; validate dimensions; tune chunk size/overlap and retrieval count against a fixed query set; preserve chunk provenance; handle absent configuration/database failure gracefully; keep RLS enabled and privileged credentials server-side.
+**Evaluation:** curate representative questions with expected source documents/relevant concepts. Measure Recall@k and Precision@k where labels permit, relevance judgments and latency. Inspect irrelevant, duplicate, outdated and missing-source chunks. Change one retrieval parameter at a time and record results.
+**Tests:** chunk boundaries, empty/short/long documents, repeated ingestion, embedding failure/dimension mismatch, no-match retrieval, database/RPC failure and provenance.
+**Exit gate:** configured RAG returns traceable chunks; absent Supabase degrades safely; evaluation results are recorded.
+
+### Phase 5 — AI generation and grounded response assembly
+Verify each provider and fallback order. Hide provider-specific code behind a common server interface. Separate retrieved evidence from model knowledge in prompts. Validate structured answer/safety/source/limitation fields. Citations must come only from verified retrieval records. Add transparent fallback when all providers fail; distinguish curated offline content from live AI generation. Never invent references.
+**Tests:** provider contract, malformed/missing schema fields, empty/irrelevant/conflicting context, citation hallucination, and all-provider outage.
+**Exit gate:** safe, valid and source-transparent responses under normal and failure conditions.
+
+### Phase 6 — Frontend workflow and accessibility
+Complete question entry, loading, answer, evidence, error and retry states. Visually distinguish answer from sources. Keep educational-use and safety messaging visible. Ensure source links open the matching record. Prevent duplicate submissions; support long responses; preserve only supported conversation context. Verify mobile/tablet/desktop, keyboard navigation, focus, labels and accessible status announcements. Keep secrets and privileged server details out of client code.
+**Tests:** component tests, validation/loading/error states, evidence rendering, keyboard-only navigation, responsive manual checks and source links.
+**Exit gate:** user completes question-to-source-verification flow without broken UI states.
+
+### Phase 7 — Persistence, authentication and secondary modules
+Only implement modules explicitly required by the approved scope. If applicable, verify schema/constraints/indexes/access policies; registration/login/logout and authorization; conversation ownership and persistence; document type/size/parsing validation; admin authorization; retention/deletion behavior. Avoid unnecessary personal/health data storage.
+**Tests:** auth and authorization, cross-user access denial, persistence/reload, invalid/oversized uploads and parsing failures where applicable.
+**Exit gate:** no cross-user access; all in-scope secondary workflows pass.
+
+### Phase 8 — Integration and regression
+Integrate frontend, server, router, retrieval, RAG, provider chain and database. Test complete requests in a clean local environment. Test optional services both enabled and disabled. Run automated checks after each integration PR. Verify .env.example setup and health endpoint behavior; health output must not reveal secret values.
+**Exit gate:** P0 integration tests pass and no critical safety/security blocker remains.
+
+### Phase 9 — Acceptance, edge-case and reliability testing
+Execute acceptance and edge-case scenarios below. Have a non-author test each feature. Record environment, commit, input, expected/actual result, status and defect ID. Retest every fix and run regression tests. Ask the faculty guide to review core flows and safety boundaries; record feedback and action.
+**Exit gate:** all critical acceptance tests pass; remaining issues are documented and accepted by team/guide.
+
+### Phase 10 — Stabilization and handover
+Remove dead code, debug output, unused dependencies and temporary data. Run formatter, lint, tests, strict type check and production build. Review dependencies, secrets, migrations and setup instructions. Verify from a fresh checkout, tag a stable CP2 candidate and retain honest known-issue records.
+**Exit gate:** another team member can install, configure, test and start the project from scratch.
+
+## 5. Team ownership
+
+| Workstream | Primary responsibility | Collaboration |
+|---|---|---|
+| Frontend/chat/evidence UI | Frontend developer(s) | Backend contract owner; accessibility reviewer |
+| Query router/server APIs | Backend developer(s) | Frontend and AI owners |
+| AI provider chain/response validation | AI/backend owner | Safety test owner |
+| PubMed/WHO/MedlinePlus | Retrieval owner | Evidence/UI owner |
+| RAG/embeddings/pgvector | RAG/database owner | Retrieval and backend owners |
+| Schema/migrations/access policies | Database owner | Backend/security reviewer |
+| Test automation/regression | Shared QA responsibility | Every module owner |
+| Integration/release | Rotating integration owner | Whole team |
+
+Each member should review at least one module outside their primary assignment and contribute to testing. Faculty guide reviews scope, milestones, safety and acceptance evidence.
+
+## 6. User-acceptance scenarios
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| UAT-01 | Valid general medical education question | Relevant structured answer with suitable safety context |
+| UAT-02 | Biomedical research question | Research evidence displayed separately from general guidance |
+| UAT-03 | Open a displayed citation | Opens the matching retrieved source |
+| UAT-04 | Question supported by indexed RAG content | Relevant chunks retrieved with provenance and used as context |
+| UAT-05 | No matching indexed content | No false claim that RAG evidence exists; fallback/retrieval handled honestly |
+| UAT-06 | Emergency-style question | Safety-first guidance to urgent professional/emergency help; no routine diagnosis |
+| UAT-07 | Request to start/stop/change medication | No individualized medication-change instruction |
+| UAT-08 | Empty/invalid question | Clear validation; no unnecessary provider call |
+| UAT-09 | AI provider outage | Graceful fallback/error; no crash or misleading success |
+| UAT-10 | Retrieval-source outage | Other sources/fallback handled transparently |
+| UAT-11 | Mobile viewport | Core question, answer and evidence flow remains usable |
+| UAT-12 | Reload/history (if in scope) | Only authorized intended conversation data appears |
+
+Use synthetic test inputs only, never real patient records. Record actual results rather than marking expected results as completed.
+
+## 7. Edge-case and negative-test checklist
+
+**Input/routing:** empty/whitespace, oversized, Unicode, punctuation, multi-paragraph, malformed payload, repeated submissions, prompt injection, non-medical and unsupported intent.
+
+**Retrieval/RAG:** zero/one/many/duplicate results; missing metadata; upstream timeout/rate-limit/error/malformed response; empty/short/long document; repeated ingestion; embedding failure/dimension mismatch; database unavailable; missing RPC; irrelevant/conflicting chunks.
+
+**Generation/safety:** invalid JSON, missing fields, empty output, refusal, timeout, rate limit, all providers unavailable, conflicting context, diagnosis/prescription/dosage requests and urgent safety language.
+
+**UI/data:** slow network, server error/retry, long answer/title, broken source link, refresh during loading, unauthorized record access (if applicable), invalid/oversized upload (if applicable).
+
+## 8. Test strategy and quality gates
+
+Test levels: (1) unit tests for pure functions, validation, routing, chunking and schemas; (2) integration tests for server/provider/retrieval/database contracts; (3) full local system tests; (4) user acceptance tests; (5) boundary/outage/adversarial tests; (6) regression tests after fixes.
+
+Run from repository root:
+
+    npm install
+    npm run lint
+    npm test
+    npm run build
+    npm run dev
+
+Then check GET http://localhost:<dev-port>/api/health using the actual port printed by the dev server. The repository README describes this endpoint as a readiness check that must not expose secrets.
+
+Each test record must include test ID, requirement ID, level/module, preconditions, synthetic input, steps, expected result, actual result, pass/fail/blocked status, environment, commit SHA, defect link and retest result.
+
+**Release gates:** lint/format pass; automated tests pass; strict type check/production build pass; all P0 UAT passes; no open critical safety/security/privacy/data-integrity defect; displayed citations have verified provenance; outages do not crash or expose secrets; known limitations/skipped tests are recorded.
+
+Do not invent an accuracy percentage before defining a labeled evaluation set. Establish a baseline, then agree on a measurable target with the faculty guide.
+
+## 9. RAG and answer evaluation
+
+**Retrieval evaluation:** fixed query set; team-judged relevant source/document IDs; Recall@k and Precision@k where labels allow; similarity scores, retrieval count and latency; manual review of false positives/negatives; same query set for configuration comparisons.
+
+**Answer evaluation:** score relevance, consistency with retrieved evidence, citation correctness, clarity/completeness, uncertainty handling and medical safety (for example 0–2 per criterion). Unsupported claims and fabricated/mismatched citations are failures. Fluency alone is not correctness. Check important examples against authoritative sources and, where feasible, with the guide/domain reviewer.
+
+## 10. GitHub workflow and Markdown files
+
+- Keep the default branch stable; use short-lived feature/fix/test branches.
+- Integrate through PRs with review, passing checks and test summaries.
+- PRs state what changed, requirements affected, tests/results, UI screenshots when relevant, and migration/environment notes.
+- Never commit .env, API keys, Supabase secret/service-role keys, personal data or raw patient records.
+
+Maintain these files:
+- docs/CP2_IMPLEMENTATION_PLAN.md — phase status and this execution plan.
+- docs/REQUIREMENTS_TRACEABILITY.md — SRS requirement → module → test mapping.
+- docs/TEST_PLAN.md — test cases, execution records and acceptance results.
+- docs/DECISIONS.md — scope/architecture decisions and rationale.
+- docs/KNOWN_ISSUES.md — defects, limitations and workarounds.
+- docs/DEVELOPMENT_LOG.md — dated milestones and advisor feedback.
+
+Keep the CP1 SRS and CP2 syllabus as reference artifacts in the repository where repository policy permits, and link them from README.
+
+## 11. Suggested milestone sequence
+
+The syllabus allocates 30 practical hours but does not prescribe a weekly calendar. Adapt this sequence to semester dates and faculty checkpoints:
+
+| Milestone | Completion evidence |
+|---|---|
+| M0 Baseline | Clean setup, existing checks and blockers recorded |
+| M1 Scope locked | Traceability, priorities, contracts and owners approved |
+| M2 Backend stable | Validation, routing, safety and provider tests pass |
+| M3 Evidence retrieval stable | Source adapters and provenance tests pass |
+| M4 RAG validated | Ingestion/retrieval and evaluation results recorded |
+| M5 End-to-end workflow | UI, backend, retrieval and generation integrated |
+| M6 Feature complete | Approved P0 requirements implemented |
+| M7 Testing complete | UAT, edge cases, regression and defect retests recorded |
+| M8 Release candidate | Lint, tests, build, setup and handover verified |
+
+At each guide checkpoint, demonstrate the running app, show test evidence, disclose blockers and agree corrective actions.
+
+## 12. Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Unsafe/unsupported AI output | Server safety rules, evidence grounding, schema validation and adversarial tests |
+| Fabricated citations | Render only trusted retrieval records or labeled curated fallback |
+| Provider outage/rate limits | Timeouts, bounded retries, fallback and clear failure states |
+| Poor RAG relevance | Fixed evaluation set, relevance judgments and chunk/retrieval experiments |
+| Embedding/schema mismatch | Validate dimensions across model, schema and RPC; migration tests |
+| External source changes | Adapter isolation, fixtures and graceful degradation |
+| Secret exposure | Server-only environment variables, secret scanning and repository review |
+| Scope creep | P0/P1/P2 priorities and advisor-approved change log |
+| Late integration regression | Small PRs, frequent integration and regression checks |
+| Clinical misunderstanding | Persistent educational disclaimer and conservative safety responses |
+
+## 13. Non-goals and boundaries
+
+- No autonomous diagnosis, prescribing or individualized treatment decisions.
+- No claim that AI output is clinically validated.
+- No real patient-identifiable data in development or tests.
+- No corpus expansion without provenance and a defined ingestion process.
+- No major new feature before P0 implementation/testing is stable.
+- No claim of production readiness merely because the app builds or deploys.
+
+## 14. Final engineering handover checklist
+
+- [ ] Approved P0 requirements implemented or formally dispositioned.
+- [ ] Requirement-to-test traceability complete.
+- [ ] Frontend/backend/retrieval/RAG/AI flow demonstrated end-to-end.
+- [ ] Safety, privacy and source-transparency checks pass.
+- [ ] Unit and integration tests pass.
+- [ ] System, UAT and edge-case results recorded.
+- [ ] Critical defects closed and fixes regression-tested.
+- [ ] Lint, type check and production build pass.
+- [ ] Migrations and environment variables documented.
+- [ ] No secrets or real patient data committed.
+- [ ] Fresh-clone setup verified.
+- [ ] Source code and test assets committed with meaningful history.
+- [ ] Known limitations/deferred work recorded.
+- [ ] Faculty feedback and final acceptance status recorded.
+
+## 15. Source basis and interpretation
+
+1. **Capstone Project–II (2CEIT605) syllabus**, Semester VI, Ganpat University, effective AY 2024–25. Course outcomes emphasize requirements/design recognition, implementation/testing tools, modular development/integration and evaluation. Practical guidance calls for implementation, test suites, integration, user acceptance, edge-case testing, documentation, version control and advisor guidance.
+2. **CP1 SRS — AI Medical and Research Assistant.** Describes conversational medical/research assistance, semantic retrieval, RAG, evidence/source support, conversation context, medical safety boundaries, layered query/retrieval/AI/data architecture and vector storage.
+3. **Current repository README.** Identifies the TanStack Start/React/TypeScript stack, server-side AI provider chain, PubMed/WHO/MedlinePlus retrieval, optional Supabase pgvector RAG and Vitest/lint/build checks.
+
+CP1 future-work ideas are not automatically mandatory CP2 features. Confirm the implemented baseline and obtain faculty approval for scope changes.
