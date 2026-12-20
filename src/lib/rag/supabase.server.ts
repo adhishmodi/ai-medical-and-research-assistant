@@ -27,9 +27,7 @@ export type MedicalDocument = {
   content_hash: string;
 };
 
-export async function getMedicalDocumentByUrl(
-  sourceUrl: string,
-): Promise<MedicalDocument | null> {
+export async function getMedicalDocumentByUrl(sourceUrl: string): Promise<MedicalDocument | null> {
   const params = new URLSearchParams({
     select: "id,source_url,content_hash",
     source_url: "eq." + sourceUrl,
