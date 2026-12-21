@@ -419,3 +419,14 @@ Correction on branch test/phase-a-bun-ci:
 Evidence: RUN-20261221-006, GitHub Actions run 50847341339, commit 41d1831f5ae5caa6842a17f32e0a7f0afe90dba1. The run passed all 38 tests across 9 files, lint, production build and TypeScript check. UNIT-005 is PASS; all other new UNIT/API cases remain NOT RUN.
 
 The test-runner warning about two Vite servers preventing clean exit remains an open observation for investigation.
+
+## 23. Phase B provider configuration tests — 2026-12-21
+
+Added src/lib/ai/providers.server.test.ts. The tests validate provider configuration without making external network calls:
+- no configured provider keys returns an empty provider list;
+- Gemini, OpenAI, Anthropic and Groq are selected in deterministic order when configured;
+- primary/fallback model overrides are applied;
+- default Gemini model labels are used when no overrides are set;
+- blank and whitespace credentials are ignored.
+
+GitHub Actions run 50847760282 on commit 395e4189824f2d25ac0cfa0dda1dfdb11960be93 passed all 41 tests across 10 files, lint, production build and TypeScript check. UNIT-001 is PASS. Live provider request/response behavior remains untested.

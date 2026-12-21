@@ -119,3 +119,7 @@ The new UNIT-001 through UNIT-005 and API-001 through API-012 cases are NOT RUN.
 UNIT-005 is now PASS. The embedding client previously accepted any non-empty vector without checking its length or element values, despite the configured pgvector schema requiring 768 dimensions. The client now rejects vectors with the wrong length or non-finite values. Regression tests cover valid 768-dimensional output, wrong-length output and invalid values. Evidence: RUN-20261221-006.
 
 Remaining Phase B cases UNIT-001–UNIT-004 and API-001–API-012 remain NOT RUN. The Vitest process cleanup warning also remains under investigation.
+
+### Phase B progress — AI provider configuration
+
+UNIT-001 is PASS. Added deterministic unit tests for absent credentials, all four configured providers, provider ordering, model overrides/defaults and blank credentials. The tests do not call live provider APIs. Evidence: RUN-20261221-007. The suite now has 10 test files and 41 passing tests. UNIT-002–UNIT-004 and API-001–API-012 remain NOT RUN.

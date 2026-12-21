@@ -142,7 +142,7 @@ These are planned tests based on a source/test inventory review. They are NOT RU
 
 | Test ID | Scenario | Expected result | Status |
 |---|---|---|---|
-| UNIT-001 | AI provider configuration and provider selection | Configured providers are selected correctly; absent credentials do not create providers; provider failures do not leak credentials | NOT RUN |
+| UNIT-001 | AI provider configuration and provider selection | Configured providers are selected correctly; absent credentials do not create providers; provider failures do not leak credentials | PASS — RUN-20261221-007 |
 | UNIT-002 | Session expiry and signing-secret behavior | Expired, malformed, tampered and wrong-secret tokens are rejected; stable configured secret verifies across process instances | NOT RUN |
 | UNIT-003 | Conversation storage isolation | User-scoped list/read/update/delete operations cannot expose another user's records; admin exceptions are explicit | NOT RUN |
 | UNIT-004 | Document extraction edge cases | Valid synthetic PDF/TXT/Markdown extracts; empty, malformed, unsupported and boundary-size files are rejected safely | NOT RUN |
@@ -166,7 +166,7 @@ Each protocol is to be implemented as an automated Vitest/API test where possibl
 
 | Test ID | Objective and execution outline | Expected result | Actual result / status |
 |---|---|---|---|
-| UNIT-001 | Isolate environment variables and mock provider boundaries. Test no keys, each provider key, multiple keys, model overrides and provider failure. | Provider list/labels match configured keys and defaults; no credential leakage. | Not executed — NOT RUN |
+| UNIT-001 | Isolate environment variables and mock provider boundaries. Test no keys, each provider key, multiple keys, model overrides and provider failure. | Provider list/labels match configured keys and defaults; no credential leakage. | Tested no keys, all four provider keys, deterministic ordering, model overrides/defaults and whitespace credentials; PASS — RUN-20261221-007. Network generation path remains untested. |
 | UNIT-002 | Create a valid token; tamper payload/signature; test expiry; verify with a different secret and a stable configured secret. | Only unexpired tokens with a valid signature under the configured secret are accepted. | Not executed — NOT RUN |
 | UNIT-003 | Reset store; create two synthetic users and separate conversations. Attempt list/read/update/delete as owner and non-owner; verify explicit admin behavior. | No user can access another user's records unless the route explicitly permits admin access. | Not executed — NOT RUN |
 | UNIT-004 | Use synthetic valid PDF/TXT/Markdown, empty content, malformed PDF signature, unsupported extension, MIME mismatch and size-boundary fixtures. | Valid content is extracted and hashed; invalid content is rejected safely. | Not executed — NOT RUN |

@@ -140,3 +140,21 @@ A CI pass applies only to the automated checks that ran. Record manual UI review
 - **Retest of:** RAG embedding response validation; full automated regression gates.
 - **Notes:** Lint still reports 8 warnings and 0 errors. Vitest still prints the two-Vite-server process cleanup warning after the 38 tests pass. This cleanup warning remains open for investigation and is not being hidden by the passing exit status. Vercel preview deployment for this commit reached READY; route smoke testing remains blocked.
 
+
+### RUN-20261221-007 — AI provider configuration unit tests
+
+- **Date/time (timezone):** 2026-12-21 22:07 IST (GitHub run created at 16:35:55 UTC).
+- **Environment:** GitHub Actions, Ubuntu 26.04, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50847760282
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 395e4189824f2d25ac0cfa0dda1dfdb11960be93.
+- **Test IDs:** UNIT-001; CI-001 through CI-004 regression gates.
+- **Preconditions:** Isolated synthetic environment variables; provider generation methods were not invoked; no live provider credentials or network calls.
+- **Expected result:** Provider availability, ordering and labels reflect configured credentials and model overrides; blank credentials are ignored.
+- **Actual result:** Added providers.server.test.ts with cases for no configured providers, all provider keys configured together, deterministic provider ordering, model overrides, default Gemini model labels and blank/whitespace credentials. All 41 tests across 10 Vitest files passed. Frozen install, lint, production build and TypeScript check passed.
+- **Status:** PASS — UNIT-001; PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 156936419331.
+- **Defect reference:** No defect raised.
+- **Retest of:** Full automated suite after adding provider configuration tests.
+- **Notes:** The test validates provider selection/configuration only; it does not test live AI provider HTTP behavior, retry behavior or provider outage integration. Lint has 8 warnings and 0 errors. Vitest still prints the two-Vite-server cleanup warning after successful completion.
+
