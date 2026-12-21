@@ -139,3 +139,7 @@ API-011 is PASS after a test-harness correction. The first attempt (RUN-20261221
 ### Phase B progress — document extraction boundaries
 
 UNIT-004 is PASS. Tests now exercise a generated one-page text PDF, TXT normalization (NUL removal and repeated-newline collapse), unreadable short text, Markdown extraction/ranking, spoofed PDF, unsupported extension, empty and oversized uploads, exact 10 MB acceptance and non-finite size rejection. The first CI attempt failed only on Prettier formatting and is preserved as RUN-20261221-012; the corrected retest RUN-20261221-013 passed. The suite now has 11 files and 49 passing tests. MIME spoofing and multipart API validation remain API-008 and NOT RUN.
+
+### Phase B progress — chat stream validation
+
+API-001 is PASS after correcting one Prettier formatting issue. The route contract test invokes the actual POST handler with malformed JSON, missing/empty/short questions and a question above MAX_QUESTION_LENGTH; each returned 400 with the expected error payload. Evidence: RUN-20261221-015. The suite now has 12 files and 52 passing tests. Valid request SSE streaming/cancellation remains API-002 and NOT RUN.

@@ -262,3 +262,36 @@ A CI pass applies only to the automated checks that ran. Record manual UI review
 - **Retest of:** RUN-20261221-012.
 - **Notes:** MIME spoofing and multipart request contract remain API-008. Lint has 8 warnings and 0 errors. Vitest still prints the two-Vite-server cleanup warning after successful completion.
 
+
+### RUN-20261221-014 — Initial chat stream validation test CI attempt (failed lint)
+
+- **Date/time (timezone):** 2026-12-21 22:18 IST.
+- **Environment:** GitHub Actions, Ubuntu 26.04, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50850116824
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 56ad2fbbac8c9e24a9aa2e36ff834d0852ec1424.
+- **Test ID:** API-001.
+- **Expected result:** New chat stream request validation tests and all CI gates pass.
+- **Actual result:** Dependency installation passed. ESLint failed on one Prettier formatting error in the new chat stream test; tests and build were skipped.
+- **Status:** FAIL — test-file formatting only; no application runtime failure was observed.
+- **Evidence:** Workflow run above; job ID 156944727648.
+- **Defect reference:** Formatting corrected in commit 5cb8c3811d87bf57f7b6cd92cd0aa7d0600495bc and retested in RUN-20261221-015.
+- **Notes:** Failure retained for traceability.
+
+### RUN-20261221-015 — Chat stream request validation retest (passed)
+
+- **Date/time (timezone):** 2026-12-21 22:19 IST (GitHub run created at 16:48:33 UTC).
+- **Environment:** GitHub Actions, Ubuntu 26.04, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50850274232
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 5cb8c3811d87bf57f7b6cd92cd0aa7d0600495bc.
+- **Test IDs:** API-001; CI-001 through CI-004 regression gates.
+- **Preconditions:** Direct POST handler invocation; synthetic JSON request bodies; no AI provider invocation or external credentials.
+- **Expected result:** Malformed JSON, missing/empty/short question and over-limit question return HTTP 400 with the documented error; full CI passes.
+- **Actual result:** Added route contract tests for malformed JSON, missing/empty/short question and a question one character above MAX_QUESTION_LENGTH. All invalid requests returned 400 with expected error payloads. Full suite passed 12 files and 52 tests; frozen install, lint, production build and TypeScript check passed.
+- **Status:** PASS — API-001; PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 156945147154.
+- **Defect reference:** Initial Prettier failure from RUN-20261221-014 closed by retest.
+- **Retest of:** RUN-20261221-014.
+- **Notes:** Valid request SSE streaming and cancellation are not covered here; tracked separately under API-002. Lint has 8 warnings and 0 errors. Vitest still prints the two-Vite-server cleanup warning after successful completion.
+

@@ -469,3 +469,12 @@ Extended src/lib/platform/documents.server.test.ts:
 - retained Markdown extraction/ranking, spoofed PDF, unsupported extension, empty and oversized file tests.
 
 Initial CI attempt RUN-20261221-012 failed on four Prettier formatting errors in the new test file; formatting was corrected and retest RUN-20261221-013 passed all 49 tests across 11 files, lint, production build and TypeScript check. UNIT-004 is PASS. HTTP multipart/MIME spoofing remains API-008 and has not yet been executed.
+
+## 28. Phase B chat stream request validation — 2026-12-21
+
+Added src/routes/api/chat/-stream.test.ts to invoke the actual POST handler. It verifies:
+- malformed JSON returns HTTP 400;
+- missing, empty and too-short questions return HTTP 400;
+- a question exceeding MAX_QUESTION_LENGTH returns HTTP 400 with the configured boundary in the error message.
+
+Initial CI run RUN-20261221-014 failed on one Prettier formatting issue in the new test file; the formatting was corrected and retest RUN-20261221-015 passed 52 tests across 12 files, lint, production build and TypeScript check. API-001 is PASS. Valid SSE stream framing, provider completion and cancellation remain API-002 and are not yet tested.
