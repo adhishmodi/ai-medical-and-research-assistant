@@ -144,7 +144,7 @@ These are planned tests based on a source/test inventory review. They are NOT RU
 |---|---|---|---|
 | UNIT-001 | AI provider configuration and provider selection | Configured providers are selected correctly; absent credentials do not create providers; provider failures do not leak credentials | PASS — RUN-20261221-007 |
 | UNIT-002 | Session expiry and signing-secret behavior | Expired, malformed, tampered and wrong-secret tokens are rejected; stable configured secret verifies across process instances | PASS — RUN-20261221-008 |
-| UNIT-003 | Conversation storage isolation | User-scoped list/read/update/delete operations cannot expose another user's records; admin exceptions are explicit | NOT RUN |
+| UNIT-003 | Conversation storage isolation | User-scoped list/read/update/delete operations cannot expose another user's records; admin exceptions are explicit | PASS — RUN-20261221-009 (store-level list isolation) |
 | UNIT-004 | Document extraction edge cases | Valid synthetic PDF/TXT/Markdown extracts; empty, malformed, unsupported and boundary-size files are rejected safely | NOT RUN |
 | UNIT-005 | Embedding response contract | Empty, missing, malformed and wrong-dimension embedding payloads are rejected with safe errors | PASS — RUN-20261221-006 |
 | API-001 | Chat stream malformed JSON and question boundaries | Invalid JSON, missing/short question and over-limit question return 400; pipeline is not invoked | NOT RUN |

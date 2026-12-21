@@ -439,3 +439,13 @@ Extended src/lib/platform/auth.server.test.ts to cover:
 - changing the configured secret invalidates the existing token.
 
 Tests use synthetic IDs and test-only secrets. GitHub Actions run 50848088878 on commit 48e64bee72099c79944343deb8561bd198581aae passed 43 tests across 10 files, lint, production build and TypeScript check. UNIT-002 is PASS. Browser cookie/session persistence and cross-instance deployment behavior remain untested.
+
+## 25. Phase B conversation storage isolation test — 2026-12-21
+
+Extended src/lib/platform/auth.server.test.ts with a synthetic two-user storage test:
+- create two users and one conversation for each;
+- verify listConversationsForUser returns only the owning user's record;
+- rename and delete one user's conversation;
+- verify the second user's record remains intact.
+
+The test explicitly removes Supabase test configuration so the synthetic in-memory store is used. GitHub Actions run 50848438157 on commit e7a4135f6ed847ad8e16215a7e46d1097fa8d63e passed 44 tests across 10 files, lint, production build and TypeScript check. UNIT-003 is PASS for store-level listing/isolation only. API route cross-user authorization remains untested and is tracked as API-007.

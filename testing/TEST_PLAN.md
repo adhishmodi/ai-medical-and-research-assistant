@@ -127,3 +127,7 @@ UNIT-001 is PASS. Added deterministic unit tests for absent credentials, all fou
 ### Phase B progress — session token tests
 
 UNIT-002 is PASS. Added tests proving expired but correctly signed tokens are rejected and tokens signed with a configured stable secret are rejected after the configured secret changes. Evidence: RUN-20261221-008. The suite now has 10 files and 43 passing tests. UNIT-003–UNIT-004 and API-001–API-012 remain NOT RUN.
+
+### Phase B progress — conversation store isolation
+
+UNIT-003 is PASS for store-level list isolation and record independence. Added a synthetic two-user test proving each user sees only their own conversation list and one user's rename/delete does not affect the other's record. API-level cross-user route authorization remains API-007 and is NOT RUN. Evidence: RUN-20261221-009. The suite now has 10 files and 44 passing tests.

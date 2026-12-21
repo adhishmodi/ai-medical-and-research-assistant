@@ -176,3 +176,21 @@ A CI pass applies only to the automated checks that ran. Record manual UI review
 - **Retest of:** Session token expiry/signature behavior and full automated suite.
 - **Notes:** This verifies token helper behavior, not browser cookie handling or deployed cross-instance persistence. Lint has 8 warnings and 0 errors. The two-Vite-server Vitest cleanup warning persists after successful test completion.
 
+
+### RUN-20261221-009 — Conversation storage list isolation
+
+- **Date/time (timezone):** 2026-12-21 22:11 IST (GitHub run created at 16:39:26 UTC).
+- **Environment:** GitHub Actions, Ubuntu 26.04, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50848438157
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** e7a4135f6ed847ad8e16215a7e46d1097fa8d63e.
+- **Test IDs:** UNIT-003; CI-001 through CI-004 regression gates.
+- **Preconditions:** In-memory test store explicitly selected by removing Supabase test configuration; two synthetic users; synthetic conversation content.
+- **Expected result:** Each user's conversation listing contains only their own records; independent records remain unchanged when another user's record is renamed or deleted.
+- **Actual result:** Added test creating two synthetic users and separate conversations, asserting each user list contains only its own conversation, renaming/deleting user A's conversation, and verifying user B's conversation remains intact. All 44 tests across 10 files passed; frozen install, lint, production build and TypeScript check passed.
+- **Status:** PASS — UNIT-003 (store-level list isolation); PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 156938841040.
+- **Defect reference:** No defect raised.
+- **Retest of:** User-scoped conversation listing and store persistence regression.
+- **Notes:** API-level cross-user GET/PATCH/DELETE authorization remains NOT RUN under API-007. Lint has 8 warnings and 0 errors. Vitest still emits the two-Vite-server cleanup warning after successful completion.
+
