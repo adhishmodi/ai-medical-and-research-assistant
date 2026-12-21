@@ -98,10 +98,11 @@ Create a local environment file:
 cp .env.example .env
 ```
 
-At minimum, configure:
+For live Gemini generation, configure `GEMINI_API_KEY`. For persistent RAG, also configure the Supabase values below. The health endpoint currently reports `ready: true` only when Gemini, Supabase and compatible RAG embedding configuration are all present; see [BACKEND.md](BACKEND.md) for the full variable matrix and session-secret guidance.
 
 ```env
 GEMINI_API_KEY=your_server_side_key
+AUTH_TOKEN_SECRET=your_stable_random_secret_at_least_16_characters
 ```
 
 For RAG, also configure:
@@ -111,7 +112,7 @@ SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_SECRET_KEY=your-server-side-secret-key
 ```
 
-Optional provider keys and model settings are listed in `.env.example`. Keep all secrets server-side; never use a `VITE_` prefix for credentials.
+Optional provider keys, RAG tuning settings, administrator bootstrap configuration and all other supported variables are listed in `.env.example`. Keep all secrets server-side; never use a `VITE_` prefix for credentials.
 
 Start development:
 
