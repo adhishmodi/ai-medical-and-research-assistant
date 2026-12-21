@@ -66,7 +66,7 @@ describe("AI provider configuration", () => {
     process.env["GEMINI_API_KEY"] = "   ";
     process.env["OPENAI_API_KEY"] = "";
     process.env["ANTHROPIC_API_KEY"] = "  ";
-    process.env["GROQ_API_KEY"] = undefined;
+    delete process.env["GROQ_API_KEY"];
 
     expect(getOptionalProviders({})).toEqual([]);
     expect(getConfiguredProviderNames()).toEqual([]);
