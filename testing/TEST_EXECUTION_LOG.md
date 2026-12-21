@@ -122,3 +122,21 @@ A CI pass applies only to the automated checks that ran. Record manual UI review
 - **Retest of:** CI quality gates after environment documentation and Phase B test inventory changes.
 - **Notes:** This is a baseline run, not evidence that the newly planned UNIT-* or API-* cases have executed. Vercel preview for this commit reached READY, but HTTP route smoke testing remains blocked.
 
+
+### RUN-20261221-006 — Embedding response validation and regression
+
+- **Date/time (timezone):** 2026-12-21 22:05 IST (GitHub run created at 16:33:49 UTC).
+- **Environment:** GitHub Actions, Ubuntu 26.04, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50847341339
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 41d1831f5ae5caa6842a17f32e0a7f0afe90dba1.
+- **Test IDs:** UNIT-005; CI-001 through CI-004 regression gates.
+- **Preconditions:** Mocked Gemini embedding HTTP response; synthetic input only; no live API key used.
+- **Expected result:** A successful embedding response must contain exactly 768 finite numeric values, matching the Supabase pgvector schema; missing, empty, wrong-length and non-finite vectors must fail safely. Full CI remains green.
+- **Actual result:** Added tests for a valid 768-dimensional vector, a wrong-length vector and a vector containing a non-numeric/null value. Updated embedText to reject non-array/empty vectors and any vector whose length differs from configured dimensions or contains non-finite values. GitHub Actions passed frozen install, lint, all 38 Vitest tests across 9 files, production build and TypeScript check.
+- **Status:** PASS — UNIT-005; PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 156934968979.
+- **Defect reference:** No defect record opened; the response-shape validation gap was found during source review and closed with regression tests.
+- **Retest of:** RAG embedding response validation; full automated regression gates.
+- **Notes:** Lint still reports 8 warnings and 0 errors. Vitest still prints the two-Vite-server process cleanup warning after the 38 tests pass. This cleanup warning remains open for investigation and is not being hidden by the passing exit status. Vercel preview deployment for this commit reached READY; route smoke testing remains blocked.
+

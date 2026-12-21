@@ -405,3 +405,17 @@ After documenting the planned Phase B cases, the standardized CI pipeline was re
 - Execution details: testing/TEST_EXECUTION_LOG.md, RUN-20261221-005.
 
 The 36-test baseline is not a substitute for the planned UNIT-001–UNIT-005 or API-001–API-012 cases; those remain NOT RUN.
+
+## 22. Phase B first unit gap closed — embedding response contract
+
+Source review found that the Gemini embedding client accepted any non-empty vector, even though the configured Supabase pgvector schema and health configuration require 768 dimensions. This could defer a malformed vector failure to the database RPC.
+
+Correction on branch test/phase-a-bun-ci:
+- Validate that the returned embedding is a non-empty array.
+- Require exactly the configured dimension (currently 768).
+- Require every vector element to be finite.
+- Add regression tests for valid 768-dimensional data, wrong vector length and non-numeric/null values.
+
+Evidence: RUN-20261221-006, GitHub Actions run 50847341339, commit 41d1831f5ae5caa6842a17f32e0a7f0afe90dba1. The run passed all 38 tests across 9 files, lint, production build and TypeScript check. UNIT-005 is PASS; all other new UNIT/API cases remain NOT RUN.
+
+The test-runner warning about two Vite servers preventing clean exit remains an open observation for investigation.
