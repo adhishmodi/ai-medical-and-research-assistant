@@ -15,7 +15,6 @@ dist-ssr
 .vinxi
 .tanstack/**
 .nitro
-.netlify
 
 # Environment and local secrets
 .env
