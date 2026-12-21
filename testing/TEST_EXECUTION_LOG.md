@@ -89,3 +89,18 @@ A CI pass applies only to the automated checks that ran. Record manual UI review
 - **Reviewer:** Vercel deployment/build log review.
 - **Notes:** The web access available to this testing session could not retrieve the preview home route or `/api/health`; no HTTP status or response body was observed. CI-005 remains BLOCKED pending the user's authorized browser check. This is build evidence, not runtime health evidence.
 
+
+### RUN-20261221-004 — Environment-variable documentation consistency review
+
+- **Date/time:** 2026-12-21 (IST).
+- **Environment:** GitHub source review; branch test/phase-a-bun-ci.
+- **Commit reviewed:** 3d7299fc8bc5a5ec309a2ca84f45f010e5d7e44c.
+- **Test ID:** CI-006.
+- **Objective:** Compare server-side environment variable reads against .env.example, BACKEND.md and README setup guidance.
+- **Preconditions:** Source files available at the same repository baseline; no secret values read or exposed.
+- **Steps:** Reviewed environment reads in AI provider configuration, health readiness, authentication, embedding, Supabase and RAG retrieval modules; compared variable names and behavior to the example and documentation.
+- **Expected result:** Every referenced variable is listed and documented with purpose, required/optional conditions and safe handling.
+- **Actual result:** Found AUTH_TOKEN_SECRET referenced by authentication code but missing from .env.example and backend documentation. Added it to .env.example; documented minimum length and in-memory fallback behavior; added a complete environment variable matrix; documented health readiness requiring Gemini, Supabase and compatible embedding configuration; aligned backend verification commands with Bun.
+- **Status:** PASS — static documentation/source consistency review complete. CI for the resulting commit is tracked separately and is not implied by this review.
+- **Evidence:** Commit 3d7299fc8bc5a5ec309a2ca84f45f010e5d7e44c; files .env.example, BACKEND.md and README.md.
+- **Defect reference:** No runtime defect raised. Production deployments should configure a stable AUTH_TOKEN_SECRET; fallback behavior is documented.

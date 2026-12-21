@@ -370,3 +370,24 @@ A second Phase A review of the Vercel build logs found that Vercel had a custom 
 
 The available web access still cannot retrieve the Vercel preview's home route or `/api/health`. The deployment's READY state and successful build do not prove runtime route health. CI-005 remains BLOCKED until the team performs the authorized browser smoke test and records the HTTP status and sanitized health response.
 
+
+## 20. Phase A environment audit and Phase B test inventory — 2026-12-21
+
+### Environment-variable documentation audit
+
+A source-to-document review compared environment reads in providers.server.ts, health-status.server.ts, auth.server.ts, embeddings.server.ts, supabase.server.ts and rag/index.server.ts with .env.example, BACKEND.md and README setup guidance.
+
+- Found AUTH_TOKEN_SECRET missing from the environment example and backend documentation.
+- Added it to .env.example and documented that a stable random value of at least 16 characters is strongly recommended in production; otherwise the implementation uses a process-local generated fallback.
+- Added the complete environment variable reference with required/optional conditions, provider/model overrides, RAG tuning and admin bootstrap details.
+- Clarified that current /api/health readiness requires Gemini, Supabase and valid RAG embedding configuration, even though non-RAG evidence retrieval can run without Supabase.
+- Updated backend commands to Bun.
+- Static review evidence is CI-006 / RUN-20261221-004. This is documentation review, not runtime authentication testing.
+
+### Phase B test inventory findings
+
+The current source tree contains nine Vitest test files covering citations, health status, authentication/store basics, document processing, query routing, RAG chunking, embedding requests, RAG pipeline/evaluation and Supabase vector retrieval.
+
+The initial inventory review did not find dedicated HTTP API route contract test files. Added planned cases UNIT-001–UNIT-005 and API-001–API-012 to testing/TEST_CASES.md, all NOT RUN. They cover provider configuration, session expiry, user data isolation, document extraction, embedding response validation, chat SSE, evidence search, auth, conversations, uploads, document analysis, admin controls, health and RAG evaluation.
+
+Next: execute existing Vitest baseline, then implement and execute the new unit/API tests incrementally. No API, integration, security, UAT or system case is being marked PASS from code inspection alone.

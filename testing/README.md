@@ -32,3 +32,7 @@ Testing is a major project workstream because the Capstone Project–II syllabus
 - **NOT APPLICABLE** — formally excluded from the approved scope, with a reason recorded.
 
 Do not use PASS as a placeholder for expected behavior.
+
+## Phase B execution order
+
+The repository currently has nine Vitest test files. Start by capturing the exact baseline test count and results, then implement missing unit/API contract cases listed in TEST_CASES.md. New UNIT-* and API-* cases are planned and remain NOT RUN until execution evidence is recorded. Use mocked provider/database boundaries and synthetic user/document fixtures; do not use live credentials or patient data.

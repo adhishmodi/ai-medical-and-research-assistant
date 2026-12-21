@@ -85,6 +85,7 @@
 | CI-003 | GitHub Actions automated tests | `bun run test` passes | PASS — RUN-20261221-002 |
 | CI-004 | GitHub Actions build/type check | `bun run build` passes | PASS — RUN-20261221-002 |
 | CI-005 | Vercel preview smoke test | Deployment is accessible; home route and `/api/health` produce expected responses | BLOCKED — requires authorized manual browser access |
+| CI-006 | Environment-variable documentation consistency | All environment variables read by server code are listed and documented with purpose, required/optional status and secret handling | PASS — RUN-20261221-004 |
 
 ## G. Detailed execution protocols — Phase A
 
@@ -134,3 +135,51 @@
 ## Execution note
 
 Do not change a case to PASS based on code inspection, an expected result, a mock-only demonstration or an unverified screenshot. Record every actual run in `TEST_EXECUTION_LOG.md`.
+
+## H. Phase B — Unit test gaps and API contract cases
+
+These are planned tests based on a source/test inventory review. They are NOT RUN until executable test evidence is recorded. Existing unit tests listed elsewhere remain separate and are not duplicated here.
+
+| Test ID | Scenario | Expected result | Status |
+|---|---|---|---|
+| UNIT-001 | AI provider configuration and provider selection | Configured providers are selected correctly; absent credentials do not create providers; provider failures do not leak credentials | NOT RUN |
+| UNIT-002 | Session expiry and signing-secret behavior | Expired, malformed, tampered and wrong-secret tokens are rejected; stable configured secret verifies across process instances | NOT RUN |
+| UNIT-003 | Conversation storage isolation | User-scoped list/read/update/delete operations cannot expose another user's records; admin exceptions are explicit | NOT RUN |
+| UNIT-004 | Document extraction edge cases | Valid synthetic PDF/TXT/Markdown extracts; empty, malformed, unsupported and boundary-size files are rejected safely | NOT RUN |
+| UNIT-005 | Embedding response contract | Empty, missing, malformed and wrong-dimension embedding payloads are rejected with safe errors | NOT RUN |
+| API-001 | Chat stream malformed JSON and question boundaries | Invalid JSON, missing/short question and over-limit question return 400; pipeline is not invoked | NOT RUN |
+| API-002 | Chat stream success and cancellation contract | Valid request returns SSE headers and correctly framed events; disconnect/cancel safely terminates work | NOT RUN |
+| API-003 | Evidence search validation and partial upstream failure | Query bounds and filters are normalized; partial failures do not fabricate evidence | NOT RUN |
+| API-004 | Registration contract | Invalid fields return 400; duplicate email returns 409; caller cannot self-assign admin; public response omits password hash | NOT RUN |
+| API-005 | Login contract | Invalid credentials return 401; inactive account returns 403; successful login returns a valid session and public user only | NOT RUN |
+| API-006 | Authentication and protected-route contract | Missing, malformed, expired and tampered sessions are rejected; user/admin boundaries return expected 401/403 | NOT RUN |
+| API-007 | Conversation CRUD and cross-user isolation | Owner can create/list/read/rename/delete; another user cannot read, rename or delete the record | NOT RUN |
+| API-008 | Document upload API | Multipart contract, auth, extension/MIME/size/PDF-signature validation and supported uploads behave as specified | NOT RUN |
+| API-009 | Document analysis API | Only owner/admin can ask or summarize; invalid questions and empty chunks return safe errors; provider outage is recoverable | NOT RUN |
+| API-010 | Admin authorization and role changes | Non-admin is denied; invalid role is rejected; last active administrator cannot be demoted/deactivated | NOT RUN |
+| API-011 | Health endpoint contract | Status code and response schema match readiness; no credential, URL or secret values are returned | NOT RUN |
+| API-012 | Admin RAG evaluation endpoint | Admin-only access; deterministic fixture summary and audit record are returned without external patient data | NOT RUN |
+
+### Phase B execution protocols
+
+Each protocol is to be implemented as an automated Vitest/API test where possible. Use synthetic accounts, documents and evidence fixtures only. Do not call real AI providers or live user databases in deterministic unit tests.
+
+| Test ID | Objective and execution outline | Expected result | Actual result / status |
+|---|---|---|---|
+| UNIT-001 | Isolate environment variables and mock provider boundaries. Test no keys, each provider key, multiple keys, model overrides and provider failure. | Provider list/labels match configured keys and defaults; no credential leakage. | Not executed — NOT RUN |
+| UNIT-002 | Create a valid token; tamper payload/signature; test expiry; verify with a different secret and a stable configured secret. | Only unexpired tokens with a valid signature under the configured secret are accepted. | Not executed — NOT RUN |
+| UNIT-003 | Reset store; create two synthetic users and separate conversations. Attempt list/read/update/delete as owner and non-owner; verify explicit admin behavior. | No user can access another user's records unless the route explicitly permits admin access. | Not executed — NOT RUN |
+| UNIT-004 | Use synthetic valid PDF/TXT/Markdown, empty content, malformed PDF signature, unsupported extension, MIME mismatch and size-boundary fixtures. | Valid content is extracted and hashed; invalid content is rejected safely. | Not executed — NOT RUN |
+| UNIT-005 | Mock valid, missing, empty, non-numeric and wrong-dimension embedding responses plus upstream non-2xx. | Only valid numeric vectors with configured dimension are accepted. | Not executed — NOT RUN |
+| API-001 | Call chat stream handler with malformed JSON, absent/whitespace/5-character/6-character/over-limit questions; spy on pipeline. | Invalid inputs return 400 and never invoke pipeline; valid input proceeds. | Not executed — NOT RUN |
+| API-002 | Mock assistant pipeline emitting progress/complete/error events; inspect status, SSE content type/cache headers and frame parsing; abort client request. | Valid SSE framing; disconnect handled without unhandled rejection. | Not executed — NOT RUN |
+| API-003 | Mock PubMed, trusted-source and RAG dependencies. Test malformed JSON, query lengths 2/3/500/501, source type, invalid year, top-K bounds and one upstream rejection. | Invalid query returns 400; filters normalized; warnings represent unavailable sources without fabricated records. | Not executed — NOT RUN |
+| API-004 | Reset store; test malformed JSON, invalid email, display-name/password bounds, duplicate email and attempted admin role field; then valid registration. | Correct status codes; role is not caller-controlled; response omits password hash. | Not executed — NOT RUN |
+| API-005 | Create synthetic active/deactivated users. Test malformed JSON, invalid email, wrong password, unknown user, inactive account and valid credentials. | Generic 401 for invalid credentials; 403 for inactive user; success returns public user and usable session only. | Not executed — NOT RUN |
+| API-006 | Call protected endpoints with no token, malformed/expired/tampered token, user token and admin token. | Invalid session 401; authenticated non-admin 403 on admin routes; permitted roles succeed. | Not executed — NOT RUN |
+| API-007 | Create/list/read/rename/delete conversation as owner; attempt each operation as a second user; verify list isolation. | Owner operations succeed; cross-user access denied without disclosing content. | Not executed — NOT RUN |
+| API-008 | Try no token, non-multipart body, missing file, unsupported extension, empty/oversized file, spoofed PDF and valid synthetic supported files. | Unauthorized 401; invalid upload 400/422; valid upload 201 and scoped to uploader. | Not executed — NOT RUN |
+| API-009 | Ask valid/short/over-limit question; summarize populated and empty document; attempt as non-owner; simulate provider failure. | Owner can use valid analysis; unauthorized denied; empty chunks/provider outage return safe errors. | Not executed — NOT RUN |
+| API-010 | Call admin APIs anonymously, as user and as admin; attempt invalid role and demote/deactivate last active admin. | Non-admin denied; invalid role 400; last admin protected; successful changes audited. | Not executed — NOT RUN |
+| API-011 | Test complete config, missing Gemini, missing Supabase, invalid URL and incompatible embedding dimensions. | 200 only when current readiness rules pass; otherwise 503; response contains no secret/configuration values. | Not executed — NOT RUN |
+| API-012 | Call endpoint without auth, as standard user and as admin; inspect deterministic summary and audit metadata. | Admin-only execution; deterministic fixture result; no live patient data/provider used. | Not executed — NOT RUN |

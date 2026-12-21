@@ -81,7 +81,7 @@ Use synthetic medical/research questions and non-identifying sample documents. U
 | Lint | Successful CI lint step | PASS — RUN-20261221-002 |
 | Automated tests | Successful CI Vitest step | PASS — RUN-20261221-002 |
 | TypeScript and production build | Successful CI build step | PASS — RUN-20261221-002 |
-| Environment documentation | Every supported variable has a documented purpose, required/optional status and secret handling | REVIEW REQUIRED |
+| Environment documentation | Every supported variable has a documented purpose, required/optional status and secret handling | PASS — RUN-20261221-004 (static source-to-doc review) |
 | Vercel install-command consistency | Project setting and deployment logs use `bun install --frozen-lockfile` | PASS — RUN-20261221-003 |
 | Vercel deployment smoke test | Accessible deployment; home route and `/api/health` checked with sanitized result | BLOCKED — manual authorized browser access required |
 
@@ -100,3 +100,16 @@ Every executed case must record:
 - Defect reference and retest linkage, when applicable.
 
 Do not mark a test PASS based on source-code inspection, an expected result, an inaccessible deployment or a mock-only UI demonstration.
+
+## 11. Phase B — Unit and API/contract test execution sequence
+
+The current repository contains nine Vitest files covering citations, health configuration, authentication/store basics, document processing, query routing, RAG chunking, embeddings, RAG selection/evaluation and Supabase vector access. The initial review found no dedicated API route contract test files. Existing tests are useful implementation evidence but do not by themselves validate HTTP route contracts.
+
+Prioritize Phase B:
+1. Run and baseline the existing suite on the current branch-head commit; capture exact test counts and output.
+2. Unit gaps: AI provider selection/error handling; session expiry/stable signing secret; conversation ownership/isolation; valid and malformed document extraction; embedding response shape and dimensions.
+3. API contracts: chat stream validation/SSE; evidence search validation and partial upstream failure; registration/login; session and role authorization; conversation CRUD ownership; document upload and analysis; admin operations; health response redaction.
+4. Failure paths: mocked provider timeout/rate-limit, Supabase outage, malformed provider payload and disconnected stream.
+5. Regression: run all tests, lint and production build after each fix.
+
+The new UNIT-001 through UNIT-005 and API-001 through API-012 cases are NOT RUN. Implement incrementally, avoid real provider calls, and preserve previous execution records.
