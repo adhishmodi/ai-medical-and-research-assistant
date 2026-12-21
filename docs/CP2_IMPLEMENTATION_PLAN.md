@@ -391,3 +391,17 @@ The current source tree contains nine Vitest test files covering citations, heal
 The initial inventory review did not find dedicated HTTP API route contract test files. Added planned cases UNIT-001–UNIT-005 and API-001–API-012 to testing/TEST_CASES.md, all NOT RUN. They cover provider configuration, session expiry, user data isolation, document extraction, embedding response validation, chat SSE, evidence search, auth, conversations, uploads, document analysis, admin controls, health and RAG evaluation.
 
 Next: execute existing Vitest baseline, then implement and execute the new unit/API tests incrementally. No API, integration, security, UAT or system case is being marked PASS from code inspection alone.
+
+## 21. Phase B automated baseline — 2026-12-21
+
+After documenting the planned Phase B cases, the standardized CI pipeline was rerun on commit f71ec69345e569a06569538889f0d6cde9a3ed22.
+
+- GitHub Actions run 50846968480 completed successfully.
+- Frozen Bun install passed (399 packages).
+- ESLint passed with 8 warnings and no errors.
+- Vitest passed 9 files and 36 tests.
+- Vite production build and TypeScript check passed.
+- Vitest emitted a cleanup warning after successful tests: two Vite servers prevented clean process exit. This is recorded for investigation; it is not currently classified as a test failure.
+- Execution details: testing/TEST_EXECUTION_LOG.md, RUN-20261221-005.
+
+The 36-test baseline is not a substitute for the planned UNIT-001–UNIT-005 or API-001–API-012 cases; those remain NOT RUN.

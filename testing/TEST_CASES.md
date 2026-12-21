@@ -1,6 +1,6 @@
 # CP2 Test Case Inventory
 
-**Status reflects the latest recorded execution.** CI-001 through CI-004 passed in RUN-20261221-002 on branch `test/phase-a-bun-ci`; CI-005 is BLOCKED pending manual authorized access. Historical results remain in [TEST_EXECUTION_LOG.md](TEST_EXECUTION_LOG.md). Requirement IDs will be refined after the SRS traceability review.
+**Status reflects the latest recorded execution.** CI-001 through CI-004 passed again in RUN-20261221-005 (36 tests across 9 files); CI-005 remains BLOCKED pending manual authorized access; CI-006 passed in RUN-20261221-004. Historical results remain in [TEST_EXECUTION_LOG.md](TEST_EXECUTION_LOG.md). Requirement IDs will be refined after the SRS traceability review.
 
 ## A. UI and usability
 
@@ -80,7 +80,7 @@
 
 | Test ID | Scenario | Expected result | Status |
 |---|---|---|---|
-| CI-001 | GitHub Actions dependency installation | `bun install --frozen-lockfile` completes from committed `bun.lock` | PASS — RUN-20261221-002 |
+| CI-001 | GitHub Actions dependency installation | `bun install --frozen-lockfile` completes from committed `bun.lock` | PASS — RUN-20261221-005 (36-test baseline) |
 | CI-002 | GitHub Actions lint | `bun run lint` passes | PASS — RUN-20261221-002 |
 | CI-003 | GitHub Actions automated tests | `bun run test` passes | PASS — RUN-20261221-002 |
 | CI-004 | GitHub Actions build/type check | `bun run build` passes | PASS — RUN-20261221-002 |

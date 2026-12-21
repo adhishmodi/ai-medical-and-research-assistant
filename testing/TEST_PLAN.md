@@ -77,10 +77,10 @@ Use synthetic medical/research questions and non-identifying sample documents. U
 | Check | Required evidence | Status before new CI run |
 |---|---|---|
 | Package manager/lockfile consistency | Workflow uses frozen Bun install against committed `bun.lock`; no npm lockfile ambiguity | PASS — RUN-20261221-002 |
-| Clean dependency installation | Successful `bun install --frozen-lockfile` in GitHub Actions | PASS — RUN-20261221-002 |
-| Lint | Successful CI lint step | PASS — RUN-20261221-002 |
-| Automated tests | Successful CI Vitest step | PASS — RUN-20261221-002 |
-| TypeScript and production build | Successful CI build step | PASS — RUN-20261221-002 |
+| Clean dependency installation | Successful `bun install --frozen-lockfile` in GitHub Actions | PASS — RUN-20261221-005 |
+| Lint | Successful CI lint step | PASS — RUN-20261221-005 (8 warnings, 0 errors) |
+| Automated tests | Successful CI Vitest step | PASS — RUN-20261221-005 (9 files / 36 tests; cleanup warning noted) |
+| TypeScript and production build | Successful CI build step | PASS — RUN-20261221-005 |
 | Environment documentation | Every supported variable has a documented purpose, required/optional status and secret handling | PASS — RUN-20261221-004 (static source-to-doc review) |
 | Vercel install-command consistency | Project setting and deployment logs use `bun install --frozen-lockfile` | PASS — RUN-20261221-003 |
 | Vercel deployment smoke test | Accessible deployment; home route and `/api/health` checked with sanitized result | BLOCKED — manual authorized browser access required |

@@ -104,3 +104,21 @@ A CI pass applies only to the automated checks that ran. Record manual UI review
 - **Status:** PASS — static documentation/source consistency review complete. CI for the resulting commit is tracked separately and is not implied by this review.
 - **Evidence:** Commit 3d7299fc8bc5a5ec309a2ca84f45f010e5d7e44c; files .env.example, BACKEND.md and README.md.
 - **Defect reference:** No runtime defect raised. Production deployments should configure a stable AUTH_TOKEN_SECRET; fallback behavior is documented.
+
+### RUN-20261221-005 — Post-documentation CI baseline
+
+- **Date/time (timezone):** 2026-12-21 22:02 IST (GitHub run created 16:31:57 UTC).
+- **Environment:** GitHub Actions, Ubuntu 26.04 runner, Node.js 24.24.0, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50846968480
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** f71ec69345e569a06569538889f0d6cde9a3ed22.
+- **Test IDs:** CI-001, CI-002, CI-003, CI-004.
+- **Preconditions:** Frozen Bun lockfile install from committed bun.lock; synthetic unit fixtures; no live provider credentials required.
+- **Expected result:** Install, lint, automated tests, production build and TypeScript check all succeed.
+- **Actual result:** bun install --frozen-lockfile passed (399 packages installed); lint passed with 8 warnings and 0 errors; Vitest passed 9 test files and 36 tests; production Vite build and tsc --noEmit passed.
+- **Overall status:** PASS for CI-001 through CI-004.
+- **Evidence:** GitHub Actions run above; job ID 156933645022.
+- **Defect reference:** No failing test. Observation for investigation: Vitest printed "Tests closed successfully but something prevents 2 Vite servers from exiting" after the 36 tests passed. The workflow still completed successfully. Track this as a test-process cleanup warning until its source is identified.
+- **Retest of:** CI quality gates after environment documentation and Phase B test inventory changes.
+- **Notes:** This is a baseline run, not evidence that the newly planned UNIT-* or API-* cases have executed. Vercel preview for this commit reached READY, but HTTP route smoke testing remains blocked.
+
