@@ -14,6 +14,7 @@ Testing is a major project workstream because the Capstone Project–II syllabus
 6. Re-run affected tests after fixes and record the retest separately.
 7. UI tests may use clearly labeled mock data; this does not count as backend integration evidence.
 8. CI results are automated evidence, not a substitute for manual UAT and edge-case testing.
+9. The repository CI package manager is Bun; use the committed `bun.lock` with `bun install --frozen-lockfile`.
 
 ## Files
 

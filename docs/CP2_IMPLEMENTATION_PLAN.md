@@ -318,3 +318,36 @@ The latest GitHub Actions run inspected during this audit completed successfully
 **Install-command discrepancy to resolve:** the workflow currently runs `npm install`, while the test plan describes `npm ci` and the repository contains `bun.lock` rather than a committed `package-lock.json`. The dependency-installation test must remain open until the team standardizes the package manager/lockfile and updates the workflow and test case consistently.
 
 **Next workstream:** begin with the testing workspace. Execute the existing cases in controlled cloud environments, record actual results in `testing/TEST_EXECUTION_LOG.md`, raise defects for failures, and only then change a test status to PASS.
+
+
+## 18. Phase A testing infrastructure execution update — 2026-12-21
+
+This update records the work performed on the separate branch `test/phase-a-bun-ci` and proposed in [PR #3](https://github.com/adhishmodi/ai-medical-and-research-assistant/pull/3). It does not modify the historical 2026-12-21 implementation audit above or claim that this branch has been merged into `main`.
+
+### Package manager and CI correction
+
+- Confirmed that the repository commits `bun.lock` and does not commit `package-lock.json`.
+- Standardized GitHub Actions on Bun with `bun install --frozen-lockfile`.
+- Updated CI to use Node.js 24, matching the Vercel project's configured Node runtime.
+- Updated CI script invocations to `bun run lint`, `bun run test` and `bun run build`.
+- Updated README package-manager instructions and Phase A test protocols.
+
+### Actual automated evidence
+
+- **Branch-head commit:** `50cc88fe7c904281f20a5a37f1eb11958c39875c`.
+- **Workflow:** [RUN-20261221-002](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50845348665).
+- **Result:** GitHub Actions completed successfully. Frozen dependency installation, lint, Vitest and production build/type-check all passed.
+- **Test IDs:** CI-001, CI-002, CI-003 and CI-004 are PASS for this run only. Full details are in `testing/TEST_EXECUTION_LOG.md`.
+
+### Remaining Phase A work
+
+- **Environment-variable documentation:** `.env.example` lists the current variables, but `BACKEND.md` documents only a subset. Review each variable against its actual code usage and document purpose, required/optional status and server-only handling before marking this check complete.
+- **Vercel smoke test:** Vercel reports a READY preview deployment for the branch-head commit. The available web access could not retrieve the preview home route or `/api/health`; CI-005 remains BLOCKED pending an authorized manual browser test. Do not infer runtime health from deployment state alone.
+- **Merge gate:** Keep PR #3 unmerged until the team reviews the CI configuration and the remaining Phase A items are dispositioned.
+
+### Prioritized next sequence
+
+1. Complete CI-005 through an authorized browser session and record the home-route and `/api/health` results.
+2. Finish the environment-variable documentation review.
+3. Proceed to unit and API/contract tests (Phase B), beginning with existing Vitest coverage and identifying uncovered request/response contracts.
+4. Continue integration, RAG/citation, authentication/authorization, document, UAT, edge-case, security and regression testing without promoting implementation evidence to test evidence.

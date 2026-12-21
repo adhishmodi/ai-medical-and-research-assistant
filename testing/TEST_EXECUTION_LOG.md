@@ -49,3 +49,23 @@ Copy this section for each test run:
 ## Important
 
 A CI pass applies only to the automated checks that ran. Record manual UI review, system integration, UAT and edge-case testing as separate execution records.
+
+### RUN-20261221-002 — Frozen Bun CI quality gate
+
+- **Date/time (timezone):** 2026-12-21 21:54 IST (GitHub run created at 2026-12-21 16:23:42 UTC; completion observed shortly afterward).
+- **Environment:** GitHub Actions, `ubuntu-latest`, Node.js 24 and Bun.
+- **Environment URL or workflow run:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50845348665
+- **Branch:** `test/phase-a-bun-ci` (pull request #3; base `main`).
+- **Commit SHA:** `50cc88fe7c904281f20a5a37f1eb11958c39875c`.
+- **Test IDs executed:** CI-001, CI-002, CI-003, CI-004.
+- **Preconditions:** The run checked out the exact branch-head commit. The repository contains `package.json` and committed `bun.lock`; no `package-lock.json` is used.
+- **Synthetic test data:** Existing Vitest fixtures; no patient data used.
+- **Expected result:** Frozen Bun dependency installation, lint, automated tests, production build and TypeScript check complete successfully.
+- **Actual result:** All workflow steps completed successfully. The `bun install --frozen-lockfile` step passed; lint passed; Vitest passed; `bun run build` passed, including the production build and type check.
+- **Overall status:** PASS for CI-001, CI-002, CI-003 and CI-004 only.
+- **Evidence:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50845348665
+- **Defect/issue link:** No defect raised by this run.
+- **Retest of:** Package-manager/lockfile inconsistency identified in the initial Phase A audit. The CI workflow now uses Bun and the committed lockfile in frozen mode.
+- **Reviewer:** Automated GitHub Actions; run reviewed through job and step summaries.
+- **Notes:** Three earlier push-triggered runs on intermediate commits in this branch were cancelled by the workflow concurrency rule when newer commits arrived; they are superseded, not test failures. This run is the final branch-head run. CI-005 remains BLOCKED pending a user-authorized browser check: the Vercel preview deployment is READY, but the available web access could not retrieve its home route or `/api/health`. No manual UI, system integration, UAT, live-provider, database persistence or security test is passed by this CI run.
+

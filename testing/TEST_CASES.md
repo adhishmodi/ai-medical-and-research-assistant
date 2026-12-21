@@ -1,6 +1,6 @@
 # CP2 Test Case Inventory
 
-**Status reflects the latest recorded execution.** Cases without recorded execution evidence remain NOT RUN. Historical automated results are retained in [TEST_EXECUTION_LOG.md](TEST_EXECUTION_LOG.md). Requirement IDs will be refined after the SRS traceability review.
+**Status reflects the latest recorded execution.** CI-001 through CI-004 passed in RUN-20261221-002 on branch `test/phase-a-bun-ci`; CI-005 is BLOCKED pending manual authorized access. Historical results remain in [TEST_EXECUTION_LOG.md](TEST_EXECUTION_LOG.md). Requirement IDs will be refined after the SRS traceability review.
 
 ## A. UI and usability
 
@@ -80,11 +80,11 @@
 
 | Test ID | Scenario | Expected result | Status |
 |---|---|---|---|
-| CI-001 | GitHub Actions dependency installation | `bun install --frozen-lockfile` completes from committed `bun.lock` | NOT RUN |
-| CI-002 | GitHub Actions lint | `bun run lint` passes | NOT RUN on standardized workflow; historical pass recorded |
-| CI-003 | GitHub Actions automated tests | `bun run test` passes | NOT RUN on standardized workflow; historical pass recorded |
-| CI-004 | GitHub Actions build/type check | `bun run build` passes | NOT RUN on standardized workflow; historical pass recorded |
-| CI-005 | Vercel preview smoke test | Deployment is accessible; home route and `/api/health` produce expected responses | NOT RUN |
+| CI-001 | GitHub Actions dependency installation | `bun install --frozen-lockfile` completes from committed `bun.lock` | PASS — RUN-20261221-002 |
+| CI-002 | GitHub Actions lint | `bun run lint` passes | PASS — RUN-20261221-002 |
+| CI-003 | GitHub Actions automated tests | `bun run test` passes | PASS — RUN-20261221-002 |
+| CI-004 | GitHub Actions build/type check | `bun run build` passes | PASS — RUN-20261221-002 |
+| CI-005 | Vercel preview smoke test | Deployment is accessible; home route and `/api/health` produce expected responses | BLOCKED — requires authorized manual browser access |
 
 ## G. Detailed execution protocols — Phase A
 
@@ -93,9 +93,9 @@
 - **Preconditions:** The target commit contains both `package.json` and `bun.lock`; no npm lockfile is assumed.
 - **Steps:** Check out the commit; set up Node.js and Bun; run `bun install --frozen-lockfile`.
 - **Expected result:** Installation exits with code 0 and does not modify the lockfile.
-- **Actual result:** Record from the GitHub Actions step; do not infer from a green job alone.
-- **Status:** NOT RUN until the standardized workflow executes.
-- **Evidence:** GitHub Actions run URL and install-step result.
+- **Actual result:** `bun install --frozen-lockfile` completed successfully on commit `50cc88fe7c904281f20a5a37f1eb11958c39875c`.
+- **Status:** PASS — RUN-20261221-002.
+- **Evidence:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50845348665
 - **Defect reference:** Add if installation fails.
 
 ### CI-002 — Lint
@@ -103,32 +103,33 @@
 - **Preconditions:** CI-001 completed successfully.
 - **Steps:** Run `bun run lint` in the repository root.
 - **Expected result:** Exit code 0 with no ESLint errors.
-- **Actual result / evidence:** Record the exact CI step and run URL.
-- **Status:** NOT RUN on the standardized workflow.
+- **Actual result / evidence:** Lint completed successfully in RUN-20261221-002. https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50845348665
+- **Status:** PASS — RUN-20261221-002.
 
 ### CI-003 — Automated unit/component tests
 - **Objective:** Execute the committed Vitest suite.
 - **Preconditions:** Dependencies installed; test fixtures use synthetic/non-identifying data.
 - **Steps:** Run `bun run test` in the repository root.
 - **Expected result:** Vitest exits with code 0; all discovered tests pass.
-- **Actual result / evidence:** Record test counts and CI run URL from the actual output.
-- **Status:** NOT RUN on the standardized workflow.
+- **Actual result / evidence:** Vitest completed successfully in RUN-20261221-002. https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50845348665
+- **Status:** PASS — RUN-20261221-002.
 
 ### CI-004 — Production build and type check
 - **Objective:** Verify the production bundle and TypeScript constraints.
 - **Preconditions:** Dependencies installed; CI-002 and CI-003 completed.
 - **Steps:** Run `bun run build` in the repository root.
 - **Expected result:** Vite production build and `tsc --noEmit` both complete successfully.
-- **Actual result / evidence:** Record the CI step and run URL.
-- **Status:** NOT RUN on the standardized workflow.
+- **Actual result / evidence:** Production build and TypeScript check completed successfully in RUN-20261221-002. https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50845348665
+- **Status:** PASS — RUN-20261221-002.
 
 ### CI-005 — Vercel deployment smoke test
 - **Objective:** Verify that the deployed application is reachable and its health endpoint behaves as documented.
 - **Preconditions:** A READY deployment for the tested commit; access permitted by deployment protection; no credentials included in evidence.
 - **Steps:** Open the deployment URL; load the home route; request `/api/health`; record HTTP status and sanitized response; confirm no secret values are returned.
 - **Expected result:** Home route renders; health endpoint returns the documented readiness status; response contains no secret values.
-- **Actual result / evidence:** Record the tested deployment URL, commit, status code and sanitized response.
-- **Status:** NOT RUN until an authorized live request is completed.
+- **Actual result / evidence:** Vercel reports a READY preview deployment for commit `50cc88fe7c904281f20a5a37f1eb11958c39875c`, but the available web access could not retrieve the home route or `/api/health`. HTTP status and response body were therefore not observed. The user must complete the authorized browser check.
+- **Status:** BLOCKED pending manual access.
+- **Deployment:** `https://ai-medical-and-research-assistant-9q5s5cu76-adhishmodi2006-4880.vercel.app`
 
 ## Execution note
 

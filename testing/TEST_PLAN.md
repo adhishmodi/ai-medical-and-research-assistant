@@ -76,13 +76,13 @@ Use synthetic medical/research questions and non-identifying sample documents. U
 
 | Check | Required evidence | Status before new CI run |
 |---|---|---|
-| Package manager/lockfile consistency | Workflow uses frozen Bun install against committed `bun.lock`; no npm lockfile ambiguity | IN PROGRESS |
-| Clean dependency installation | Successful `bun install --frozen-lockfile` in GitHub Actions | NOT RUN |
-| Lint | Successful CI lint step | NOT RUN on standardized workflow |
-| Automated tests | Successful CI Vitest step | NOT RUN on standardized workflow |
-| TypeScript and production build | Successful CI build step | NOT RUN on standardized workflow |
+| Package manager/lockfile consistency | Workflow uses frozen Bun install against committed `bun.lock`; no npm lockfile ambiguity | PASS — RUN-20261221-002 |
+| Clean dependency installation | Successful `bun install --frozen-lockfile` in GitHub Actions | PASS — RUN-20261221-002 |
+| Lint | Successful CI lint step | PASS — RUN-20261221-002 |
+| Automated tests | Successful CI Vitest step | PASS — RUN-20261221-002 |
+| TypeScript and production build | Successful CI build step | PASS — RUN-20261221-002 |
 | Environment documentation | Every supported variable has a documented purpose, required/optional status and secret handling | REVIEW REQUIRED |
-| Vercel deployment smoke test | Accessible deployment; home route and `/api/health` checked with sanitized result | NOT RUN |
+| Vercel deployment smoke test | Accessible deployment; home route and `/api/health` checked with sanitized result | BLOCKED — manual authorized browser access required |
 
 ## 10. Traceability and evidence
 
