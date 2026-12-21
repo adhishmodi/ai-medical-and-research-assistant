@@ -82,8 +82,8 @@ describe("document upload and processing", () => {
     const text = "Synthetic research text\0 with multiple lines.\n\nThis content is long enough for safe document extraction.";
     const extracted = await extractDocumentContent(new TextEncoder().encode(text), ".txt");
 
-    expect(extracted.text).not.toContain("\\0");
-    expect(extracted.text).not.toContain("\\n\\n\\n");
+    expect(extracted.text).not.toContain("\0");
+    expect(extracted.text).not.toContain("\n\n\n");
     expect(extracted.pageCount).toBeNull();
     expect(extracted.contentHash).toHaveLength(64);
     expect(extracted.wordCount).toBeGreaterThan(10);
