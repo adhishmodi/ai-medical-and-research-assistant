@@ -13,6 +13,8 @@ import {
   createUser,
   deleteConversation,
   getConversationById,
+  listConversationsForUser,
+  renameConversation,
   resetMemoryStoreForTests,
   saveConversationRecord,
   toPublicUser,
@@ -23,6 +25,8 @@ describe("auth and store security", () => {
 
   afterEach(() => {
     delete process.env["ADMIN_BOOTSTRAP_PASSCODE"];
+    delete process.env["SUPABASE_URL"];
+    delete process.env["SUPABASE_SECRET_KEY"];
     if (originalAuthSecret === undefined) delete process.env["AUTH_TOKEN_SECRET"];
     else process.env["AUTH_TOKEN_SECRET"] = originalAuthSecret;
     resetMemoryStoreForTests();
@@ -46,6 +50,49 @@ describe("auth and store security", () => {
     const tampered = token.slice(0, -1) + (token.endsWith("a") ? "b" : "a");
     expect(verifySessionToken(tampered)).toBeNull();
     expect(verifySessionToken("invalid-token")).toBeNull();
+  });
+
+  it("isolates conversation lists by user and preserves independent records", async () => {
+    delete process.env["SUPABASE_URL"];
+    delete process.env["SUPABASE_SECRET_KEY"];
+    const userA = await createUser({
+      email: "user-a@example.test",
+      displayName: "Synthetic User A",
+      role: "user",
+      passwordHash: hashPassword("SyntheticPassA123"),
+    });
+    const userB = await createUser({
+      email: "user-b@example.test",
+      displayName: "Synthetic User B",
+      role: "user",
+      passwordHash: hashPassword("SyntheticPassB123"),
+    });
+
+    const conversationA = await saveConversationRecord({
+      userId: userA.id,
+      title: "User A synthetic conversation",
+      messages: [{ role: "user", content: "Synthetic question for user A." }],
+    });
+    const conversationB = await saveConversationRecord({
+      userId: userB.id,
+      title: "User B synthetic conversation",
+      messages: [{ role: "user", content: "Synthetic question for user B." }],
+    });
+
+    const listA = await listConversationsForUser(userA.id);
+    const listB = await listConversationsForUser(userB.id);
+    expect(listA.map((item) => item.id)).toEqual([conversationA.id]);
+    expect(listB.map((item) => item.id)).toEqual([conversationB.id]);
+
+    const renamed = await renameConversation(conversationA.id, "Updated synthetic title");
+    expect(renamed?.title).toBe("Updated synthetic title");
+    expect(await getConversationById(conversationB.id)).toMatchObject({
+      userId: userB.id,
+      title: "User B synthetic conversation",
+    });
+    expect(await deleteConversation(conversationA.id)).toBe(true);
+    expect(await getConversationById(conversationA.id)).toBeNull();
+    expect(await getConversationById(conversationB.id)).not.toBeNull();
   });
 
   it("rejects expired session tokens even when their HMAC signature is valid", () => {
