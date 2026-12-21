@@ -1,6 +1,6 @@
 # CP2 Test Plan — AI Medical and Research Assistant
 
-**Status:** Initial plan; test execution has not been claimed.
+**Status:** Active. Planned cases and actual executions are tracked separately in [TEST_CASES.md](TEST_CASES.md) and [TEST_EXECUTION_LOG.md](TEST_EXECUTION_LOG.md).
 
 ## 1. Objectives
 
@@ -16,10 +16,12 @@ The CP2 syllabus (2CEIT605) specifies rigorous testing, development of test suit
 |---|---|---|
 | UI/component | Validate individual UI components, validation and state rendering | Test output, screenshots, accessibility findings |
 | Unit | Validate isolated functions such as input validation, routing, chunking and schema checks | Vitest results |
+| API/contract | Validate request/response schemas, status codes, headers and authorization boundaries | Sanitized HTTP/test output |
 | Integration | Validate contracts between server, retrieval, AI providers and database | Test output, fixtures, logs with secrets removed |
 | System | Validate complete user workflows across frontend and backend | Cloud preview/deployment run record |
 | User acceptance | Confirm that user-facing requirements meet intended needs | Scenario checklist and reviewer feedback |
 | Edge/negative | Validate invalid input, outages, empty results and unusual conditions | Test case result and defect reference |
+| Security | Validate authentication, authorization, data isolation and secret handling | Sanitized request/response evidence and review notes |
 | Regression | Re-run tests affected by a code or configuration change | Linked execution record |
 
 ## 4. Execution environment and project constraint
@@ -34,17 +36,21 @@ For each run record:
 - Actual result and evidence link.
 - Defect IDs and retest status.
 
-Use synthetic data only. Keep secrets in approved environment-variable stores.
+Use synthetic data only. Keep secrets in approved environment-variable stores. Redact authorization headers, cookies, API keys, passwords, tokens and personal data from all evidence.
 
-## 5. Automation and CI
+## 5. Automation, package manager and CI
 
-The repository CI workflow currently runs:
-- `npm ci` — deterministic dependency installation.
-- `npm run lint` — ESLint.
-- `npm test` — Vitest.
-- `npm run build` — production build and TypeScript check.
+**Repository package-manager baseline:** Bun, because the repository commits `bun.lock` and does not commit `package-lock.json`. CI must use the committed Bun lockfile in frozen mode. Do not use `npm ci` unless a package-lock is deliberately adopted and committed as the team's package-manager decision.
 
-A green CI run verifies these automated gates only. It does not establish that all UI, integration, UAT, security or medical-safety scenarios have passed.
+The CI quality job is expected to run, in order:
+1. Checkout the exact commit.
+2. Set up Node.js 24 (matching the Vercel project's configured Node runtime) and Bun.
+3. `bun install --frozen-lockfile` — deterministic dependency installation from `bun.lock`.
+4. `bun run lint` — ESLint.
+5. `bun run test` — Vitest.
+6. `bun run build` — Vite production build and TypeScript check.
+
+A green CI run verifies only the gates that actually ran. It does not establish that UI, live API integration, UAT, security or medical-safety scenarios have passed.
 
 ## 6. Test data
 
@@ -66,6 +72,30 @@ Use synthetic medical/research questions and non-identifying sample documents. U
 - No critical safety, privacy, authorization or data-integrity defect remains open.
 - Skipped/blocked tests and known limitations are documented.
 
-## 9. Traceability
+## 9. Phase A infrastructure checks
 
-Use IDs in `TEST_CASES.md` and link them to requirement IDs when the requirements traceability matrix is finalized. Record each actual execution in `TEST_EXECUTION_LOG.md`. Keep test cases stable; create a new execution record rather than overwriting previous results.
+| Check | Required evidence | Status before new CI run |
+|---|---|---|
+| Package manager/lockfile consistency | Workflow uses frozen Bun install against committed `bun.lock`; no npm lockfile ambiguity | IN PROGRESS |
+| Clean dependency installation | Successful `bun install --frozen-lockfile` in GitHub Actions | NOT RUN |
+| Lint | Successful CI lint step | NOT RUN on standardized workflow |
+| Automated tests | Successful CI Vitest step | NOT RUN on standardized workflow |
+| TypeScript and production build | Successful CI build step | NOT RUN on standardized workflow |
+| Environment documentation | Every supported variable has a documented purpose, required/optional status and secret handling | REVIEW REQUIRED |
+| Vercel deployment smoke test | Accessible deployment; home route and `/api/health` checked with sanitized result | NOT RUN |
+
+## 10. Traceability and evidence
+
+Use stable IDs in `TEST_CASES.md` and link them to requirement IDs when the requirements traceability matrix is finalized. Record each actual execution in `TEST_EXECUTION_LOG.md`. Keep test cases stable; create a new execution record rather than overwriting previous results.
+
+Every executed case must record:
+- Unique test ID and objective.
+- Preconditions and synthetic test data.
+- Reproducible test steps.
+- Expected and actual results.
+- Status: NOT RUN / PASS / FAIL / BLOCKED.
+- Environment, branch and exact commit SHA.
+- Evidence link or artifact reference.
+- Defect reference and retest linkage, when applicable.
+
+Do not mark a test PASS based on source-code inspection, an expected result, an inaccessible deployment or a mock-only UI demonstration.
