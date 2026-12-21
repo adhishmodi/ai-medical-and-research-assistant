@@ -31,9 +31,7 @@ function createSyntheticPdf(): Uint8Array {
         .map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`)
         .join(""),
   );
-  parts.push(
-    `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`,
-  );
+  parts.push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`);
   return encoder.encode(parts.join(""));
 }
 
@@ -71,15 +69,24 @@ describe("document upload and processing", () => {
     ).toBe(".txt");
 
     expect(() =>
-      validateUploadFile({ name: "too-large.txt", size: MAX_DOCUMENT_BYTES + 1, type: "text/plain" }),
+      validateUploadFile({
+        name: "too-large.txt",
+        size: MAX_DOCUMENT_BYTES + 1,
+        type: "text/plain",
+      }),
     ).toThrow(/10 MB/);
     expect(() =>
-      validateUploadFile({ name: "not-finite.txt", size: Number.POSITIVE_INFINITY, type: "text/plain" }),
+      validateUploadFile({
+        name: "not-finite.txt",
+        size: Number.POSITIVE_INFINITY,
+        type: "text/plain",
+      }),
     ).toThrow(/empty/);
   });
 
   it("extracts normalized synthetic TXT content and rejects unreadable short text", async () => {
-    const text = "Synthetic research text\0 with multiple lines.\n\n\n\nThis content is long enough for safe document extraction.";
+    const text =
+      "Synthetic research text\0 with multiple lines.\n\n\n\nThis content is long enough for safe document extraction.";
     const extracted = await extractDocumentContent(new TextEncoder().encode(text), ".txt");
 
     expect(extracted.text).not.toContain("\0");
