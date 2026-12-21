@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createSessionToken,
@@ -18,8 +19,12 @@ import {
 } from "./store.server";
 
 describe("auth and store security", () => {
+  const originalAuthSecret = process.env["AUTH_TOKEN_SECRET"];
+
   afterEach(() => {
     delete process.env["ADMIN_BOOTSTRAP_PASSCODE"];
+    if (originalAuthSecret === undefined) delete process.env["AUTH_TOKEN_SECRET"];
+    else process.env["AUTH_TOKEN_SECRET"] = originalAuthSecret;
     resetMemoryStoreForTests();
   });
 
@@ -41,6 +46,28 @@ describe("auth and store security", () => {
     const tampered = token.slice(0, -1) + (token.endsWith("a") ? "b" : "a");
     expect(verifySessionToken(tampered)).toBeNull();
     expect(verifySessionToken("invalid-token")).toBeNull();
+  });
+
+  it("rejects expired session tokens even when their HMAC signature is valid", () => {
+    const secret = "synthetic-stable-session-secret";
+    process.env["AUTH_TOKEN_SECRET"] = secret;
+    const payload = Buffer.from(
+      JSON.stringify({ sub: "usr_expired", role: "user", exp: Date.now() - 1000 }),
+      "utf8",
+    ).toString("base64url");
+    const signature = createHmac("sha256", secret).update(payload).digest("base64url");
+
+    expect(verifySessionToken(`${payload}.${signature}`)).toBeNull();
+  });
+
+  it("verifies tokens only with the configured stable signing secret", () => {
+    process.env["AUTH_TOKEN_SECRET"] = "synthetic-stable-session-secret";
+    const token = createSessionToken({ id: "usr_stable", role: "researcher" });
+
+    expect(verifySessionToken(token)?.sub).toBe("usr_stable");
+
+    process.env["AUTH_TOKEN_SECRET"] = "different-synthetic-session-secret";
+    expect(verifySessionToken(token)).toBeNull();
   });
 
   it("validates email, password, and bootstrap passcode safely", () => {
