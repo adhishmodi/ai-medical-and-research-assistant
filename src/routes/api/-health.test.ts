@@ -8,9 +8,12 @@ afterEach(() => {
 });
 
 async function callHealthRoute(): Promise<Response> {
-  const handler = Route.options.server?.handlers?.GET;
-  if (!handler) throw new Error("Health GET handler is not registered.");
-  return handler({ request: new Request("https://example.test/api/health") } as never);
+  const server = Route.options.server as unknown as {
+    handlers: { GET: (context: { request: Request }) => Promise<Response> };
+  };
+  return server.handlers.GET({
+    request: new Request("https://example.test/api/health"),
+  });
 }
 
 describe("GET /api/health contract", () => {
