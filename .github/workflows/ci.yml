@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: ["main", "backend/**", "ui/**", "feature/**"]
+    branches: ["main", "backend/**", "ui/**", "feature/**", "test/**"]
   pull_request:
     branches: ["main"]
   workflow_dispatch:
@@ -25,16 +25,19 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
 
-      - name: Install dependencies
-        run: npm install
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies from committed lockfile
+        run: bun install --frozen-lockfile
 
       - name: Lint
-        run: npm run lint
+        run: bun run lint
 
       - name: Test
-        run: npm test
+        run: bun run test
 
       - name: Production build and type-check
-        run: npm run build
+        run: bun run build
