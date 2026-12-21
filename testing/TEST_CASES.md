@@ -1,6 +1,6 @@
 # CP2 Test Case Inventory
 
-**Status reflects the latest recorded execution.** Cases without recorded execution evidence remain NOT RUN. CI-002, CI-003 and CI-004 were executed in RUN-20261221-001; see [TEST_EXECUTION_LOG.md](TEST_EXECUTION_LOG.md). Refine requirement IDs after the detailed SRS traceability review.
+**Status reflects the latest recorded execution.** Cases without recorded execution evidence remain NOT RUN. Historical automated results are retained in [TEST_EXECUTION_LOG.md](TEST_EXECUTION_LOG.md). Requirement IDs will be refined after the SRS traceability review.
 
 ## A. UI and usability
 
@@ -78,14 +78,58 @@
 
 ## F. CI and release checks
 
-| Test ID | Scenario | Expected result | Initial status |
+| Test ID | Scenario | Expected result | Status |
 |---|---|---|---|
-| CI-001 | GitHub Actions dependency installation | `npm ci` completes from committed lockfile | NOT RUN |
-| CI-002 | GitHub Actions lint | `npm run lint` passes | PASS — RUN-20261221-001 |
-| CI-003 | GitHub Actions automated tests | `npm test` passes | PASS — RUN-20261221-001 |
-| CI-004 | GitHub Actions build/type check | `npm run build` passes | PASS — RUN-20261221-001 |
-| CI-005 | Vercel preview smoke test | Preview loads and core routes render | NOT RUN |
+| CI-001 | GitHub Actions dependency installation | `bun install --frozen-lockfile` completes from committed `bun.lock` | NOT RUN |
+| CI-002 | GitHub Actions lint | `bun run lint` passes | NOT RUN on standardized workflow; historical pass recorded |
+| CI-003 | GitHub Actions automated tests | `bun run test` passes | NOT RUN on standardized workflow; historical pass recorded |
+| CI-004 | GitHub Actions build/type check | `bun run build` passes | NOT RUN on standardized workflow; historical pass recorded |
+| CI-005 | Vercel preview smoke test | Deployment is accessible; home route and `/api/health` produce expected responses | NOT RUN |
+
+## G. Detailed execution protocols — Phase A
+
+### CI-001 — Frozen dependency installation
+- **Objective:** Prove that a clean CI runner can install exactly the dependencies represented by the committed Bun lockfile.
+- **Preconditions:** The target commit contains both `package.json` and `bun.lock`; no npm lockfile is assumed.
+- **Steps:** Check out the commit; set up Node.js and Bun; run `bun install --frozen-lockfile`.
+- **Expected result:** Installation exits with code 0 and does not modify the lockfile.
+- **Actual result:** Record from the GitHub Actions step; do not infer from a green job alone.
+- **Status:** NOT RUN until the standardized workflow executes.
+- **Evidence:** GitHub Actions run URL and install-step result.
+- **Defect reference:** Add if installation fails.
+
+### CI-002 — Lint
+- **Objective:** Detect lint violations in the checked-out commit.
+- **Preconditions:** CI-001 completed successfully.
+- **Steps:** Run `bun run lint` in the repository root.
+- **Expected result:** Exit code 0 with no ESLint errors.
+- **Actual result / evidence:** Record the exact CI step and run URL.
+- **Status:** NOT RUN on the standardized workflow.
+
+### CI-003 — Automated unit/component tests
+- **Objective:** Execute the committed Vitest suite.
+- **Preconditions:** Dependencies installed; test fixtures use synthetic/non-identifying data.
+- **Steps:** Run `bun run test` in the repository root.
+- **Expected result:** Vitest exits with code 0; all discovered tests pass.
+- **Actual result / evidence:** Record test counts and CI run URL from the actual output.
+- **Status:** NOT RUN on the standardized workflow.
+
+### CI-004 — Production build and type check
+- **Objective:** Verify the production bundle and TypeScript constraints.
+- **Preconditions:** Dependencies installed; CI-002 and CI-003 completed.
+- **Steps:** Run `bun run build` in the repository root.
+- **Expected result:** Vite production build and `tsc --noEmit` both complete successfully.
+- **Actual result / evidence:** Record the CI step and run URL.
+- **Status:** NOT RUN on the standardized workflow.
+
+### CI-005 — Vercel deployment smoke test
+- **Objective:** Verify that the deployed application is reachable and its health endpoint behaves as documented.
+- **Preconditions:** A READY deployment for the tested commit; access permitted by deployment protection; no credentials included in evidence.
+- **Steps:** Open the deployment URL; load the home route; request `/api/health`; record HTTP status and sanitized response; confirm no secret values are returned.
+- **Expected result:** Home route renders; health endpoint returns the documented readiness status; response contains no secret values.
+- **Actual result / evidence:** Record the tested deployment URL, commit, status code and sanitized response.
+- **Status:** NOT RUN until an authorized live request is completed.
 
 ## Execution note
 
-Do not change a case to PASS based on code inspection, an expected result, a mock-only demonstration or an unverified screenshot. Record the actual run in `TEST_EXECUTION_LOG.md`.
+Do not change a case to PASS based on code inspection, an expected result, a mock-only demonstration or an unverified screenshot. Record every actual run in `TEST_EXECUTION_LOG.md`.
