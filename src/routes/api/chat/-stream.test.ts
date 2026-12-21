@@ -26,7 +26,11 @@ describe("POST /api/chat/stream request contract", () => {
   });
 
   it("rejects missing, empty and too-short questions", async () => {
-    for (const body of ["{}", JSON.stringify({ question: "" }), JSON.stringify({ question: "  abc " })]) {
+    for (const body of [
+      "{}",
+      JSON.stringify({ question: "" }),
+      JSON.stringify({ question: "  abc " }),
+    ]) {
       const response = await postChat(body);
       expect(response.status).toBe(400);
       expect(await response.json()).toMatchObject({
