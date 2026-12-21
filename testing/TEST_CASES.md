@@ -1,6 +1,6 @@
 # CP2 Test Case Inventory
 
-**Initial status for every case: NOT RUN.** These are planned tests, not evidence of completed testing. Refine requirement IDs after the detailed SRS traceability review.
+**Status reflects the latest recorded execution.** Cases without recorded execution evidence remain NOT RUN. CI-002, CI-003 and CI-004 were executed in RUN-20261221-001; see [TEST_EXECUTION_LOG.md](TEST_EXECUTION_LOG.md). Refine requirement IDs after the detailed SRS traceability review.
 
 ## A. UI and usability
 
@@ -81,9 +81,9 @@
 | Test ID | Scenario | Expected result | Initial status |
 |---|---|---|---|
 | CI-001 | GitHub Actions dependency installation | `npm ci` completes from committed lockfile | NOT RUN |
-| CI-002 | GitHub Actions lint | `npm run lint` passes | NOT RUN |
-| CI-003 | GitHub Actions automated tests | `npm test` passes | NOT RUN |
-| CI-004 | GitHub Actions build/type check | `npm run build` passes | NOT RUN |
+| CI-002 | GitHub Actions lint | `npm run lint` passes | PASS — RUN-20261221-001 |
+| CI-003 | GitHub Actions automated tests | `npm test` passes | PASS — RUN-20261221-001 |
+| CI-004 | GitHub Actions build/type check | `npm run build` passes | PASS — RUN-20261221-001 |
 | CI-005 | Vercel preview smoke test | Preview loads and core routes render | NOT RUN |
 
 ## Execution note
