@@ -449,3 +449,13 @@ Extended src/lib/platform/auth.server.test.ts with a synthetic two-user storage 
 - verify the second user's record remains intact.
 
 The test explicitly removes Supabase test configuration so the synthetic in-memory store is used. GitHub Actions run 50848438157 on commit e7a4135f6ed847ad8e16215a7e46d1097fa8d63e passed 44 tests across 10 files, lint, production build and TypeScript check. UNIT-003 is PASS for store-level listing/isolation only. API route cross-user authorization remains untested and is tracked as API-007.
+
+## 26. Phase B health endpoint API contract test — 2026-12-21
+
+Added src/routes/api/-health.test.ts (hyphen prefix prevents TanStack route generation from treating a test file as a route). The test invokes the actual GET handler with synthetic environment configuration and verifies:
+- complete configuration returns HTTP 200 and ready=true;
+- missing Supabase configuration returns HTTP 503 and ready=false;
+- Cache-Control is no-store;
+- Gemini key, Supabase key and Supabase URL are not disclosed.
+
+Initial attempt RUN-20261221-010 failed the build/type-check due to route-file discovery and handler union typing, although the two assertions passed. The issue was fixed by moving the test to the route-ignored filename and narrowing the handler type. Retest RUN-20261221-011 passed the full suite (11 files / 46 tests), lint, production build and TypeScript check. API-011 is PASS. Historical failure remains documented.

@@ -131,3 +131,7 @@ UNIT-002 is PASS. Added tests proving expired but correctly signed tokens are re
 ### Phase B progress — conversation store isolation
 
 UNIT-003 is PASS for store-level list isolation and record independence. Added a synthetic two-user test proving each user sees only their own conversation list and one user's rename/delete does not affect the other's record. API-level cross-user route authorization remains API-007 and is NOT RUN. Evidence: RUN-20261221-009. The suite now has 10 files and 44 passing tests.
+
+### Phase B progress — health API contract
+
+API-011 is PASS after a test-harness correction. The first attempt (RUN-20261221-010) executed its assertions but failed the production build because the test file was discovered as a route and the handler type was too broad. The test was moved to the route-ignored filename prefix and the handler type narrowed. Retest RUN-20261221-011 passed. The suite now has 11 files and 46 passing tests. UNIT-004 and API-001–API-010, API-012 remain NOT RUN.

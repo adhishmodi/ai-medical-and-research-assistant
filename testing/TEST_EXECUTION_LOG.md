@@ -194,3 +194,38 @@ A CI pass applies only to the automated checks that ran. Record manual UI review
 - **Retest of:** User-scoped conversation listing and store persistence regression.
 - **Notes:** API-level cross-user GET/PATCH/DELETE authorization remains NOT RUN under API-007. Lint has 8 warnings and 0 errors. Vitest still emits the two-Vite-server cleanup warning after successful completion.
 
+
+### RUN-20261221-010 — Initial health API contract test attempt (failed)
+
+- **Date/time (timezone):** 2026-12-21 22:13 IST.
+- **Environment:** GitHub Actions, Ubuntu 26.04, Node.js 24, Bun.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50848803636
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 7ca818801356cd5ffb8d06764129ee877e452464.
+- **Test ID:** API-011.
+- **Preconditions:** Synthetic health environment variables; route handler invoked directly through the route object.
+- **Expected result:** Health endpoint tests execute and full CI build/type-check passes.
+- **Actual result:** The two health endpoint assertions executed and passed. The overall workflow failed at production build/type-check because the test file was placed at a route-discovered filename and TanStack's constrained server-handler type did not expose GET on the union type. The route generator also warned that the test file was not a route.
+- **Status:** FAIL — test harness/build integration failure, not a failed health assertion.
+- **Evidence:** Workflow run above; job ID 156940082579.
+- **Defect reference:** Test harness correction completed in commit b287940821534b953c11f816334aea4ef807f3f6.
+- **Retest of:** API-011 in RUN-20261221-011.
+- **Notes:** Failure retained for traceability; the test was moved to a hyphen-prefixed ignored route filename and the handler was accessed through a narrow explicit type cast.
+
+### RUN-20261221-011 — Health endpoint API contract retest (passed)
+
+- **Date/time (timezone):** 2026-12-21 22:14 IST (GitHub run created at 16:42:14 UTC).
+- **Environment:** GitHub Actions, Ubuntu 26.04, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50849024176
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** b287940821534b953c11f816334aea4ef807f3f6.
+- **Test IDs:** API-011; CI-001 through CI-004 regression gates.
+- **Preconditions:** Synthetic environment variables only; route test file uses ignored route prefix; no live secrets or database.
+- **Expected result:** Complete configuration returns 200; missing required configuration returns 503; no-store header present; secret values and Supabase URL are absent from the payload; full CI passes.
+- **Actual result:** Both API health route tests passed. Complete synthetic configuration returned 200 and ready=true; missing Supabase returned 503 and ready=false; no-store header and secret/URL redaction assertions passed. Full suite passed 11 files and 46 tests; frozen install, lint, production build and TypeScript check passed.
+- **Status:** PASS — API-011; PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 156940811662.
+- **Defect reference:** Initial test harness issue from RUN-20261221-010 is closed by retest.
+- **Retest of:** RUN-20261221-010.
+- **Notes:** Lint has 8 warnings and 0 errors. Vitest continues to print the two-Vite-server cleanup warning after successful test completion. This test covers complete and missing-Supabase health responses; invalid URL and embedding-dimension cases remain unit-tested in health-status.test.ts.
+

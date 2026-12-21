@@ -157,7 +157,7 @@ These are planned tests based on a source/test inventory review. They are NOT RU
 | API-008 | Document upload API | Multipart contract, auth, extension/MIME/size/PDF-signature validation and supported uploads behave as specified | NOT RUN |
 | API-009 | Document analysis API | Only owner/admin can ask or summarize; invalid questions and empty chunks return safe errors; provider outage is recoverable | NOT RUN |
 | API-010 | Admin authorization and role changes | Non-admin is denied; invalid role is rejected; last active administrator cannot be demoted/deactivated | NOT RUN |
-| API-011 | Health endpoint contract | Status code and response schema match readiness; no credential, URL or secret values are returned | NOT RUN |
+| API-011 | Health endpoint contract | Status code and response schema match readiness; no credential, URL or secret values are returned | PASS — RUN-20261221-011 |
 | API-012 | Admin RAG evaluation endpoint | Admin-only access; deterministic fixture summary and audit record are returned without external patient data | NOT RUN |
 
 ### Phase B execution protocols
@@ -181,5 +181,5 @@ Each protocol is to be implemented as an automated Vitest/API test where possibl
 | API-008 | Try no token, non-multipart body, missing file, unsupported extension, empty/oversized file, spoofed PDF and valid synthetic supported files. | Unauthorized 401; invalid upload 400/422; valid upload 201 and scoped to uploader. | Not executed — NOT RUN |
 | API-009 | Ask valid/short/over-limit question; summarize populated and empty document; attempt as non-owner; simulate provider failure. | Owner can use valid analysis; unauthorized denied; empty chunks/provider outage return safe errors. | Not executed — NOT RUN |
 | API-010 | Call admin APIs anonymously, as user and as admin; attempt invalid role and demote/deactivate last active admin. | Non-admin denied; invalid role 400; last admin protected; successful changes audited. | Not executed — NOT RUN |
-| API-011 | Test complete config, missing Gemini, missing Supabase, invalid URL and incompatible embedding dimensions. | 200 only when current readiness rules pass; otherwise 503; response contains no secret/configuration values. | Not executed — NOT RUN |
+| API-011 | Test complete config, missing Gemini, missing Supabase, invalid URL and incompatible embedding dimensions. | 200 only when current readiness rules pass; otherwise 503; response contains no secret/configuration values. | Tested complete config (200), missing Supabase (503), no-store header and secret/URL redaction. Invalid URL and incompatible dimensions remain covered by health-status unit tests. PASS — RUN-20261221-011. |
 | API-012 | Call endpoint without auth, as standard user and as admin; inspect deterministic summary and audit metadata. | Admin-only execution; deterministic fixture result; no live patient data/provider used. | Not executed — NOT RUN |
