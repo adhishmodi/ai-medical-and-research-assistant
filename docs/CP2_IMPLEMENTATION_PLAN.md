@@ -430,3 +430,12 @@ Added src/lib/ai/providers.server.test.ts. The tests validate provider configura
 - blank and whitespace credentials are ignored.
 
 GitHub Actions run 50847760282 on commit 395e4189824f2d25ac0cfa0dda1dfdb11960be93 passed all 41 tests across 10 files, lint, production build and TypeScript check. UNIT-001 is PASS. Live provider request/response behavior remains untested.
+
+## 24. Phase B session token tests — 2026-12-21
+
+Extended src/lib/platform/auth.server.test.ts to cover:
+- a correctly signed but expired session token is rejected;
+- a token created with a configured stable AUTH_TOKEN_SECRET verifies under that secret;
+- changing the configured secret invalidates the existing token.
+
+Tests use synthetic IDs and test-only secrets. GitHub Actions run 50848088878 on commit 48e64bee72099c79944343deb8561bd198581aae passed 43 tests across 10 files, lint, production build and TypeScript check. UNIT-002 is PASS. Browser cookie/session persistence and cross-instance deployment behavior remain untested.

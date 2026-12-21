@@ -158,3 +158,21 @@ A CI pass applies only to the automated checks that ran. Record manual UI review
 - **Retest of:** Full automated suite after adding provider configuration tests.
 - **Notes:** The test validates provider selection/configuration only; it does not test live AI provider HTTP behavior, retry behavior or provider outage integration. Lint has 8 warnings and 0 errors. Vitest still prints the two-Vite-server cleanup warning after successful completion.
 
+
+### RUN-20261221-008 — Session expiry and signing-secret unit tests
+
+- **Date/time (timezone):** 2026-12-21 22:09 IST (GitHub run created at 16:37:35 UTC).
+- **Environment:** GitHub Actions, Ubuntu 26.04, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50848088878
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 48e64bee72099c79944343deb8561bd198581aae.
+- **Test IDs:** UNIT-002; CI-001 through CI-004 regression gates.
+- **Preconditions:** Synthetic user identifiers; test-only signing secrets; no real account credentials.
+- **Expected result:** Correctly signed but expired tokens are rejected; token verification succeeds only with the signing secret used to create the token.
+- **Actual result:** Added tests that create an expired token with a valid HMAC signature and verify rejection; added a stable-secret test that accepts a token under its configured secret and rejects it after the secret is changed. All 43 tests across 10 files passed; install, lint, production build and TypeScript check passed.
+- **Status:** PASS — UNIT-002; PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 156937582594.
+- **Defect reference:** No defect raised.
+- **Retest of:** Session token expiry/signature behavior and full automated suite.
+- **Notes:** This verifies token helper behavior, not browser cookie handling or deployed cross-instance persistence. Lint has 8 warnings and 0 errors. The two-Vite-server Vitest cleanup warning persists after successful test completion.
+

@@ -123,3 +123,7 @@ Remaining Phase B cases UNIT-001–UNIT-004 and API-001–API-012 remain NOT RUN
 ### Phase B progress — AI provider configuration
 
 UNIT-001 is PASS. Added deterministic unit tests for absent credentials, all four configured providers, provider ordering, model overrides/defaults and blank credentials. The tests do not call live provider APIs. Evidence: RUN-20261221-007. The suite now has 10 test files and 41 passing tests. UNIT-002–UNIT-004 and API-001–API-012 remain NOT RUN.
+
+### Phase B progress — session token tests
+
+UNIT-002 is PASS. Added tests proving expired but correctly signed tokens are rejected and tokens signed with a configured stable secret are rejected after the configured secret changes. Evidence: RUN-20261221-008. The suite now has 10 files and 43 passing tests. UNIT-003–UNIT-004 and API-001–API-012 remain NOT RUN.
