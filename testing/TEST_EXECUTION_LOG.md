@@ -229,3 +229,36 @@ A CI pass applies only to the automated checks that ran. Record manual UI review
 - **Retest of:** RUN-20261221-010.
 - **Notes:** Lint has 8 warnings and 0 errors. Vitest continues to print the two-Vite-server cleanup warning after successful test completion. This test covers complete and missing-Supabase health responses; invalid URL and embedding-dimension cases remain unit-tested in health-status.test.ts.
 
+
+### RUN-20261221-012 — Initial document extraction test CI attempt (failed lint)
+
+- **Date/time (timezone):** 2026-12-21 22:16 IST.
+- **Environment:** GitHub Actions, Ubuntu 26.04, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50849619823
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 15f4e9e5e610bc717dfa8deac0beb93e68ea5107.
+- **Test ID:** UNIT-004.
+- **Expected result:** New synthetic document extraction tests and all CI quality gates pass.
+- **Actual result:** Frozen dependency installation passed. ESLint failed on four Prettier formatting errors in the new document test file; test and build steps were skipped.
+- **Status:** FAIL — test-file formatting only; no application runtime failure was observed.
+- **Evidence:** Workflow run above; job ID 156942975294.
+- **Defect reference:** Formatting correction committed as fa1fd651f3b577ebe2318e11590cd5b3a9208657 and retested in RUN-20261221-013.
+- **Notes:** Failure retained for traceability.
+
+### RUN-20261221-013 — Document extraction and upload boundary retest (passed)
+
+- **Date/time (timezone):** 2026-12-21 22:17 IST (GitHub run created at 16:46:05 UTC).
+- **Environment:** GitHub Actions, Ubuntu 26.04, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50849805085
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** fa1fd651f3b577ebe2318e11590cd5b3a9208657.
+- **Test IDs:** UNIT-004; CI-001 through CI-004 regression gates.
+- **Preconditions:** Synthetic PDF/TXT/Markdown fixtures; no real documents or patient data; in-memory processing only.
+- **Expected result:** Valid supported files extract readable text, metadata, hashes and chunks; malformed/short/unsupported/oversized inputs fail safely; exact configured size boundary is accepted.
+- **Actual result:** Added tests for a generated one-page text PDF, TXT normalization including NUL removal and repeated-newline collapse, short unreadable text rejection, exact 10 MB acceptance, 10 MB + 1 byte rejection, infinite size rejection, and existing Markdown extraction/ranking and spoofed-PDF/unsupported/empty/oversize cases. All 49 tests across 11 files passed. Frozen install, lint, production build and TypeScript check passed.
+- **Status:** PASS — UNIT-004; PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 156943509271.
+- **Defect reference:** Initial Prettier failure from RUN-20261221-012 closed by retest.
+- **Retest of:** RUN-20261221-012.
+- **Notes:** MIME spoofing and multipart request contract remain API-008. Lint has 8 warnings and 0 errors. Vitest still prints the two-Vite-server cleanup warning after successful completion.
+

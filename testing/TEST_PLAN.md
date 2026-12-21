@@ -135,3 +135,7 @@ UNIT-003 is PASS for store-level list isolation and record independence. Added a
 ### Phase B progress — health API contract
 
 API-011 is PASS after a test-harness correction. The first attempt (RUN-20261221-010) executed its assertions but failed the production build because the test file was discovered as a route and the handler type was too broad. The test was moved to the route-ignored filename prefix and the handler type narrowed. Retest RUN-20261221-011 passed. The suite now has 11 files and 46 passing tests. UNIT-004 and API-001–API-010, API-012 remain NOT RUN.
+
+### Phase B progress — document extraction boundaries
+
+UNIT-004 is PASS. Tests now exercise a generated one-page text PDF, TXT normalization (NUL removal and repeated-newline collapse), unreadable short text, Markdown extraction/ranking, spoofed PDF, unsupported extension, empty and oversized uploads, exact 10 MB acceptance and non-finite size rejection. The first CI attempt failed only on Prettier formatting and is preserved as RUN-20261221-012; the corrected retest RUN-20261221-013 passed. The suite now has 11 files and 49 passing tests. MIME spoofing and multipart API validation remain API-008 and NOT RUN.

@@ -459,3 +459,13 @@ Added src/routes/api/-health.test.ts (hyphen prefix prevents TanStack route gene
 - Gemini key, Supabase key and Supabase URL are not disclosed.
 
 Initial attempt RUN-20261221-010 failed the build/type-check due to route-file discovery and handler union typing, although the two assertions passed. The issue was fixed by moving the test to the route-ignored filename and narrowing the handler type. Retest RUN-20261221-011 passed the full suite (11 files / 46 tests), lint, production build and TypeScript check. API-011 is PASS. Historical failure remains documented.
+
+## 27. Phase B document extraction tests — 2026-12-21
+
+Extended src/lib/platform/documents.server.test.ts:
+- built a minimal valid one-page synthetic PDF fixture and verified text extraction, page count, hash and chunks;
+- tested TXT extraction, NUL removal, repeated-newline normalization and short/unreadable text rejection;
+- tested exact 10 MB upload boundary, one byte over the limit and non-finite size;
+- retained Markdown extraction/ranking, spoofed PDF, unsupported extension, empty and oversized file tests.
+
+Initial CI attempt RUN-20261221-012 failed on four Prettier formatting errors in the new test file; formatting was corrected and retest RUN-20261221-013 passed all 49 tests across 11 files, lint, production build and TypeScript check. UNIT-004 is PASS. HTTP multipart/MIME spoofing remains API-008 and has not yet been executed.
