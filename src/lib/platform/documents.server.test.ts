@@ -79,7 +79,7 @@ describe("document upload and processing", () => {
   });
 
   it("extracts normalized synthetic TXT content and rejects unreadable short text", async () => {
-    const text = "Synthetic research text\\0 with multiple lines.\\n\\nThis content is long enough for safe document extraction.";
+    const text = "Synthetic research text\0 with multiple lines.\n\nThis content is long enough for safe document extraction.";
     const extracted = await extractDocumentContent(new TextEncoder().encode(text), ".txt");
 
     expect(extracted.text).not.toContain("\\0");
