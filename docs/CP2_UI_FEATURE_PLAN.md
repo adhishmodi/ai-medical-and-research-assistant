@@ -258,3 +258,185 @@ This plan is based on the CP1 SRS sections describing system scope, intended use
 The CP2 syllabus (2CEIT605, effective AY 2024–25) requires continuation of the proposed project under faculty guidance, implementation of designed modules, rigorous testing, test suites, system integration testing, user acceptance testing, edge-case testing, proper testing documentation and version-controlled source-code submission.
 
 **Scope caution:** the presence of a screen in the CP1 SRS does not prove its backend is implemented or that every screen must be activated in CP2. Confirm feature scope with the team and faculty guide. This plan distinguishes UI design coverage from backend readiness.
+
+
+---
+
+## 13. Expanded CP2 Functional Implementation Requirements
+
+This section extends the existing UI plan with the agreed CP2 feature requirements. It does not authorize an architectural rewrite or imply that a required backend capability already exists. Before implementation, inspect the repository and classify each requirement as **already supported**, **partially supported**, or **not implemented**.
+
+### 13.1 Core conversational assistant
+
+- Implement a complete question-to-answer workflow using the existing backend/API contracts.
+- Support progressive/streamed responses where the current model provider and server architecture allow it.
+- Provide clear pending, streaming, completed, cancelled, failed and retry states.
+- Prevent duplicate submissions while a request is in progress.
+- Preserve the user's unsent question after recoverable errors.
+- Support follow-up questions and preserve conversation context using the existing conversation mechanism.
+- Provide an accessible stop-generation action when streaming/cancellation is supported.
+- Render long answers safely and consistently, including headings, lists, tables and code only where appropriate.
+- Never expose provider secrets, internal prompts, raw stack traces or sensitive server details.
+
+### 13.2 Research evidence explorer
+
+- Present evidence associated with the current answer in a dedicated area.
+- Display only metadata actually returned by the backend/source: title, authors, publisher/source, publication date, abstract/snippet, DOI, URL and other available fields.
+- Distinguish research literature from general health-information sources when the source metadata permits it.
+- Support sorting/filtering only for fields actually available, such as source type, date or relevance.
+- Allow users to inspect an evidence item's available details and open its corresponding original source.
+- Handle missing metadata, unavailable links, duplicate records, no results, partial results and retrieval errors.
+- Do not fabricate papers, authors, publication dates, abstracts, relevance scores or evidence-quality labels.
+
+### 13.3 Citation-grounded answers and source traceability
+
+- Keep generated explanations visually distinct from retrieved evidence and citations.
+- Where the backend provides source/chunk associations, associate relevant answer claims or passages with those sources.
+- Ensure each source link opens the corresponding source, not a generic search page.
+- Preserve traceability from retrieved chunks to their originating document or publication where identifiers exist.
+- Provide copyable citation formatting only from available bibliographic metadata; do not invent missing fields.
+- Clearly indicate when a source URL or citation metadata is unavailable.
+- Do not claim that every generated statement is verified or fully supported unless the implementation can establish that.
+
+### 13.4 Document intelligence
+
+- Support the file formats, size limits and processing capabilities confirmed by the existing backend/configuration.
+- Provide upload selection and drag-and-drop where supported, with filename, size, progress and validation feedback based on real values.
+- Implement or integrate actual document extraction before presenting a document as processed.
+- Provide document metadata and an analysis area for summaries and extracted research information returned by the backend.
+- Support document-based questions only when the document content is actually available to the retrieval/answering pipeline.
+- Show queued/processing/completed/failed/unsupported states and allow retry where safe.
+- Preserve document/source context in displayed results.
+- Never show a fabricated summary, extracted passage or successful upload state.
+
+### 13.5 Conversation management
+
+When persistence and APIs support it:
+
+- List previous conversations with available title/preview and date metadata.
+- Search conversations using supported server-side or client-side fields.
+- Open a previous conversation and continue its context.
+- Support rename and delete only when the backend supports those operations.
+- Confirm destructive actions and handle failures without falsely removing records.
+- Provide loading, empty, no-match and error states.
+- Never show sample conversations as real user history.
+
+### 13.6 Authentication and authorization
+
+- Implement registration and login only through the existing or explicitly approved authentication service.
+- Use server-verified authentication state; do not rely on frontend-only role checks.
+- Enforce role-based access control for administrator routes and operations on the server/API.
+- Keep admin navigation and data inaccessible to ordinary users.
+- Provide validation, pending, success, expired-session and failure states based on actual authentication responses.
+- Do not create fake authentication, hardcode credentials or store passwords in application state or logs.
+- Review session handling and access control before exposing user-specific conversations or documents.
+
+### 13.7 Administrator dashboard and monitoring
+
+Subject to existing data, authorization and approved scope:
+
+- Provide user-management views and actions only when corresponding protected APIs exist.
+- Present operational/usage metrics only when calculated from real, authorized data.
+- Show service status, processing failures or system events only when reliable monitoring data is available.
+- Apply pagination/filtering where required for larger datasets.
+- Avoid exposing passwords, tokens, private medical questions or unnecessary personal information.
+- Label unavailable or not-yet-integrated panels as placeholders in development; do not present fabricated metrics as live data.
+
+## 14. RAG and Retrieval Quality Improvements
+
+Improve the existing RAG implementation incrementally. First inspect its current chunking, embedding, vector-store, retrieval, reranking (if any), context assembly and citation flow. Preserve working behavior and existing data unless a migration is justified and approved.
+
+Evaluate and implement where compatible with the current architecture:
+
+1. **Configurable top-K retrieval:** make the number of retrieved chunks configurable through an appropriate backend configuration, not arbitrary frontend controls.
+2. **Similarity threshold:** support a configurable relevance threshold if the current vector store exposes compatible scores; document score semantics and avoid misleading percentages.
+3. **Hybrid retrieval:** assess combining semantic and keyword retrieval where it improves recall and the existing stack supports it.
+4. **Metadata filtering:** use available metadata such as source/document identifiers and publication fields when relevant.
+5. **Deduplication:** avoid returning repeated or substantially overlapping chunks where practical.
+6. **Context preparation:** control context size, ordering and redundancy while preserving relevant source identifiers.
+7. **Source traceability:** retain document/source/chunk identifiers through retrieval and generation so evidence can be inspected.
+8. **Failure behavior:** distinguish no relevant evidence, retrieval unavailable and generation failure; do not silently imply that unsupported answers are evidence-grounded.
+9. **Evaluation:** build a representative set of medical/biomedical research queries and assess retrieval relevance, source correctness and answer grounding.
+10. **Regression protection:** compare changes against the current retrieval behavior before changing defaults or re-indexing data.
+
+Do not increase top-K blindly. Do not invent similarity scores, relevance percentages or evidence-quality ratings. Record the retrieval configuration used for evaluation and explain any limitations.
+
+## 15. Testing and Quality Assurance — Mandatory CP2 Milestone
+
+Testing is a required delivery phase, not an optional final polish task. Maintain repeatable test cases and record test case ID, feature, preconditions, input, expected result, actual result, status and notes/evidence.
+
+Required test categories:
+
+- Unit tests for core frontend and backend logic.
+- API and contract tests for request/response behavior.
+- Chat submission, streaming, cancellation and retry tests where supported.
+- Follow-up and conversation-context tests.
+- RAG retrieval relevance, deduplication and no-evidence tests.
+- Citation/source URL and metadata traceability tests.
+- Document type/size validation, extraction and processing failure tests.
+- Authentication, session and role-authorization tests.
+- Conversation persistence and management tests.
+- Integration tests across frontend, API, model provider, retrieval and database.
+- End-to-end tests for the principal user journeys.
+- Responsive UI, keyboard navigation, focus and accessibility checks.
+- Edge cases including empty input, malformed input, long responses, missing metadata, unavailable services, timeouts and network interruption.
+- Build, lint, type-check and deployment-preview checks compatible with the existing repository.
+
+Perform user acceptance testing against the agreed SRS/CP2 scope. Record known defects and limitations; do not mark untested features complete.
+
+## 16. Updated Delivery Milestones and Priority
+
+### Milestone 0 — Repository and scope audit
+- Inspect routes, components, API endpoints, database schema, authentication, RAG pipeline, document processing, tests and deployment configuration.
+- Map each requirement in this plan and the SRS to existing implementation status.
+- Identify dependencies, risks and missing contracts before editing.
+
+### Milestone 1 — Core assistant experience
+- Complete responsive dashboard and chat experience.
+- Follow-up/context behavior.
+- Streaming and cancellation where supported.
+- Structured answer presentation and safety messaging.
+- Evidence and citation/source interface.
+- Full loading, empty, error, retry and no-evidence states.
+
+### Milestone 2 — Research capabilities
+- Evidence inspection, sorting/filtering using available metadata.
+- Source traceability and citation correctness.
+- Document upload, extraction, analysis and document-based questions where supported.
+- RAG quality improvements and retrieval evaluation.
+
+### Milestone 3 — User and administration workflows
+- Authentication and server-enforced authorization.
+- Conversation history, search and management.
+- Protected administrator screens and real monitoring data where approved and supported.
+
+### Milestone 4 — Verification and submission readiness
+- Unit, API, retrieval, integration, end-to-end and user acceptance testing.
+- Accessibility, responsive and edge-case review.
+- Resolve regressions and document outstanding limitations.
+- Verify GitHub Actions and Vercel build/preview compatibility.
+- Update project documentation and test reports.
+
+Priority order: **correctness, medical safety, evidence/source traceability, reliable core workflows, test coverage, then visual polish and optional enhancements.**
+
+## 17. Explicitly Deferred Features
+
+Unless separately approved by the team and faculty guide, do not add voice interaction, autonomous diagnosis, prescription/treatment recommendations, multilingual interaction, team collaboration, notifications, advanced personalization or unrelated AI features as part of this plan.
+
+The product remains an educational medical and research assistant, not a clinical decision system.
+
+## 18. Definition of Done
+
+A feature is complete only when:
+
+- Its scope and SRS mapping are documented.
+- Its actual backend/API dependency has been verified.
+- It works with real services/data, or is explicitly marked as a non-production UI preview.
+- Loading, empty, validation, failure and recovery states are handled as applicable.
+- Authorization and medical-safety requirements are respected.
+- Relevant automated/manual tests have passed and results are recorded.
+- Existing functionality has not regressed.
+- Documentation and environment-variable requirements are updated.
+- The feature builds and is compatible with the existing deployment configuration.
+
+Gemini and other implementation tools must report unsupported dependencies and proposed architecture/database changes before making them. This plan does not authorize a second backend, duplicate database, unapproved schema migration or framework replacement.
