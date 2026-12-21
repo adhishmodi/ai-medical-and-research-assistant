@@ -1,17 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
-
-import { AnswerPanel, AnswerSkeleton } from "@/components/AnswerPanel";
-import { QuestionForm } from "@/components/QuestionForm";
-import {
-  ResearchHistory,
-  useResearchHistory,
-  type ResearchSession,
-} from "@/components/ResearchHistory";
-import { ResearchReport } from "@/components/ResearchReport";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowRight, BookOpen, FileText, History, MessageSquareText } from "lucide-react";
+import { useState } from "react";
+import { useResearchHistory } from "@/components/ResearchHistory";
 import { SafetyNotice } from "@/components/SafetyNotice";
-import type { AssistantAnswer } from "@/data/mockResponses";
-import { askAssistant } from "@/lib/assistant.functions";
+import { EXAMPLE_QUESTIONS } from "@/data/mockResponses";
 
 const TITLE = "AI Medical & Research Assistant";
 const DESCRIPTION =
@@ -28,227 +20,201 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Index,
+  component: HomeDashboard,
 });
 
-function Index() {
-  const [question, setQuestion] = useState("");
-  const [askedQuestion, setAskedQuestion] = useState("");
-  const [answer, setAnswer] = useState<AssistantAnswer | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [validationError, setValidationError] = useState<string | null>(null);
-  const [requestError, setRequestError] = useState<string | null>(null);
-  const [savedNotice, setSavedNotice] = useState(false);
-  const [showReport, setShowReport] = useState(false);
-  const answerRef = useRef<HTMLDivElement>(null);
-  const requestIdRef = useRef(0);
-  const { sessions, saveSession, deleteSession, clearHistory } = useResearchHistory();
+function HomeDashboard() {
+  const navigate = useNavigate();
+  const [quickQuestion, setQuickQuestion] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const { sessions } = useResearchHistory();
 
-  const handleSubmit = () => {
-    const trimmed = question.trim();
-    if (trimmed.length === 0) {
-      setValidationError("Please enter a question before asking the assistant.");
-      return;
-    }
+  const submitQuestion = (raw: string) => {
+    const trimmed = raw.trim();
     if (trimmed.length < 6) {
-      setValidationError(
-        "Please write a slightly longer question so the assistant can respond usefully.",
-      );
+      setError("Please enter a question of at least 6 characters.");
       return;
     }
-
-    setValidationError(null);
-    setRequestError(null);
-    setSavedNotice(false);
-    setAnswer(null);
-    setAskedQuestion(trimmed);
-    setIsLoading(true);
-
-    window.setTimeout(() => {
-      answerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 60);
-
-    const requestId = ++requestIdRef.current;
-    askAssistant({ data: { question: trimmed } })
-      .then((result) => {
-        if (requestIdRef.current !== requestId) return;
-        setAnswer(result);
-      })
-      .catch((error: unknown) => {
-        if (requestIdRef.current !== requestId) return;
-        console.error(error);
-        setRequestError(
-          error instanceof Error
-            ? error.message
-            : "Something went wrong while preparing the answer. Please try asking again.",
-        );
-      })
-      .finally(() => {
-        if (requestIdRef.current !== requestId) return;
-        setIsLoading(false);
-      });
-  };
-
-  const handleClear = () => {
-    requestIdRef.current += 1;
-    setQuestion("");
-    setAskedQuestion("");
-    setAnswer(null);
-    setIsLoading(false);
-    setValidationError(null);
-    setRequestError(null);
-    setSavedNotice(false);
-    setShowReport(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const handleOpenSession = (session: ResearchSession) => {
-    requestIdRef.current += 1;
-    setQuestion(session.question);
-    setAskedQuestion(session.question);
-    setAnswer(session.answer);
-    setIsLoading(false);
-    setRequestError(null);
-    setValidationError(null);
-    setSavedNotice(true);
-    setShowReport(false);
-    window.setTimeout(
-      () => answerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
-      60,
-    );
-  };
-
-  const handleSave = () => {
-    if (!answer || !askedQuestion) return;
-    saveSession(askedQuestion, answer);
-    setSavedNotice(true);
+    setError(null);
+    void navigate({ to: "/assistant", search: { q: trimmed } });
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
-          <div className="flex items-start justify-between gap-6">
-            <div>
-              <p className="rule-label">Educational research tool</p>
-              <h1 className="mt-3 font-display text-3xl leading-tight text-foreground sm:text-[2.6rem]">
-                AI Medical &amp; Research Assistant
-              </h1>
-              <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                Explore medical and biomedical information with an AI-powered research assistant.
-              </p>
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                The assistant explains concepts, summarises what the literature reports, and points
-                to reference sources. It does not diagnose conditions, interpret personal test
-                results, or advise on medication.
-              </p>
-            </div>
-            {sessions.length > 0 ? (
-              <span className="mt-1 shrink-0 rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground">
-                {sessions.length} saved
-              </span>
-            ) : null}
+    <div className="mx-auto max-w-5xl px-5 py-8 sm:px-8 sm:py-12 space-y-8">
+      {/* Hero & Quick Composer */}
+      <section className="rounded-xl border border-border bg-card p-6 shadow-sm sm:p-9">
+        <p className="rule-label">Educational medical &amp; biomedical research platform</p>
+        <h1 className="mt-3 font-display text-3xl leading-tight text-foreground sm:text-4xl">
+          AI Medical &amp; Research Assistant
+        </h1>
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
+          Ask medical or biomedical research questions, explore peer-reviewed PubMed studies and
+          WHO/MedlinePlus guidance, compare sources side by side, and analyze uploaded research
+          documents with grounded citations.
+        </p>
+
+        <form
+          className="mt-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submitQuestion(quickQuestion);
+          }}
+        >
+          <label htmlFor="home-quick-question" className="rule-label block">
+            Start a research question
+          </label>
+          <div className="mt-2.5 flex flex-col gap-3 sm:flex-row">
+            <input
+              id="home-quick-question"
+              type="text"
+              value={quickQuestion}
+              onChange={(e) => {
+                setQuickQuestion(e.target.value);
+                if (error) setError(null);
+              }}
+              placeholder="e.g., What does recent research report on insulin resistance?"
+              className="min-h-12 flex-1 rounded-lg border border-input bg-background px-4 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+            />
+            <button
+              type="submit"
+              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              Ask Assistant
+              <ArrowRight aria-hidden className="size-4" />
+            </button>
+          </div>
+          {error ? (
+            <p role="alert" className="mt-2 text-sm text-destructive">
+              {error}
+            </p>
+          ) : null}
+        </form>
+
+        <div className="mt-6 border-t border-border pt-5">
+          <p className="rule-label">Example prompts</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {EXAMPLE_QUESTIONS.map((example) => (
+              <button
+                key={example}
+                type="button"
+                onClick={() => submitQuestion(example)}
+                className="rounded-full border border-border bg-surface px-3.5 py-1.5 text-sm text-secondary-foreground transition-colors hover:border-ring hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {example}
+              </button>
+            ))}
           </div>
         </div>
-      </header>
+      </section>
 
-      <main className="mx-auto max-w-3xl space-y-8 px-5 py-8 sm:px-8 sm:py-12">
-        <ResearchHistory
-          sessions={sessions}
-          onOpen={handleOpenSession}
-          onDelete={deleteSession}
-          onClear={clearHistory}
-        />
+      <SafetyNotice compact />
 
-        <QuestionForm
-          question={question}
-          onQuestionChange={(value) => {
-            setQuestion(value);
-            if (validationError) setValidationError(null);
-          }}
-          onSubmit={handleSubmit}
-          onClear={handleClear}
-          isLoading={isLoading}
-          validationError={validationError}
-          hasAnswer={Boolean(answer) || isLoading}
-        />
-
-        <div ref={answerRef} className="scroll-mt-6">
-          {isLoading ? <AnswerSkeleton /> : null}
-
-          {!isLoading && requestError ? (
-            <div
-              role="alert"
-              className="rounded-xl border border-destructive/40 bg-card p-5 sm:p-7"
-            >
-              <h2 className="font-display text-lg text-foreground">
-                The answer could not be loaded
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{requestError}</p>
-              <button
-                type="button"
-                onClick={handleSubmit}
-                className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+      {/* Workspace Navigation Cards */}
+      <section aria-labelledby="workspace-heading">
+        <h2 id="workspace-heading" className="rule-label mb-4">
+          Research workspace
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            {
+              to: "/assistant" as const,
+              title: "AI Assistant",
+              desc: "Multi-turn conversation with progressive streaming, follow-up context, and verified citations.",
+              icon: MessageSquareText,
+            },
+            {
+              to: "/evidence" as const,
+              title: "Evidence Explorer",
+              desc: "Search PubMed, WHO, and MedlinePlus with filters, side-by-side comparison, and BibTeX export.",
+              icon: BookOpen,
+            },
+            {
+              to: "/documents" as const,
+              title: "Document Analysis",
+              desc: "Upload PDF, TXT, or Markdown papers for structured summarization and chunk-cited Q&A.",
+              icon: FileText,
+            },
+            {
+              to: "/history" as const,
+              title: "Research History",
+              desc: "Search, revisit, rename, export, or delete previous local and account-saved sessions.",
+              icon: History,
+            },
+          ].map((card) => {
+            const Icon = card.icon;
+            return (
+              <Link
+                key={card.to}
+                to={card.to}
+                className="group flex flex-col justify-between rounded-xl border border-border bg-card p-5 transition-colors hover:border-ring hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
-                Try again
-              </button>
-            </div>
-          ) : null}
-
-          {!isLoading && !requestError && answer ? (
-            <div className="space-y-3">
-              <AnswerPanel answer={answer} question={askedQuestion} />
-              <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card px-5 py-4 sm:px-6">
                 <div>
-                  <p className="text-sm font-medium text-foreground">Research report</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Turn this evidence set into a structured report.
+                  <span className="inline-flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+                    <Icon aria-hidden className="size-4" />
+                  </span>
+                  <h3 className="mt-4 font-display text-lg font-semibold text-foreground">
+                    {card.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                    {card.desc}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setShowReport((value) => !value)}
-                  className="shrink-0 rounded-lg border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-surface"
-                >
-                  {showReport ? "Hide report" : "View report"}
-                </button>
-              </div>
-              {showReport ? (
-                <ResearchReport
-                  question={askedQuestion}
-                  answer={answer}
-                  onClose={() => setShowReport(false)}
-                />
-              ) : null}
-              <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card px-5 py-4 sm:px-6">
-                <div>
-                  <p className="text-sm font-medium text-foreground">Research session</p>
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-primary">
+                  Open{" "}
+                  <ArrowRight
+                    aria-hidden
+                    className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                  />
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Recent Local Sessions (Real Only — No Fake Activity Stats) */}
+      <section className="rounded-xl border border-border bg-card p-6">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="rule-label">Recent sessions</p>
+            <h2 className="mt-1 font-display text-xl text-foreground">Continue your research</h2>
+          </div>
+          <Link
+            to="/history"
+            className="text-xs font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            View all history
+          </Link>
+        </div>
+        {sessions.length === 0 ? (
+          <div className="mt-4 rounded-lg border border-dashed border-border bg-surface px-5 py-6 text-center">
+            <p className="text-sm font-medium text-foreground">No saved conversations yet</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Ask a question in the AI Assistant and save it to build your research history.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-4 divide-y divide-border rounded-lg border border-border">
+            {sessions.slice(0, 3).map((session) => (
+              <Link
+                key={session.id}
+                to="/assistant"
+                search={{ q: session.question }}
+                className="flex items-center justify-between gap-4 px-4 py-3.5 transition-colors hover:bg-surface"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-foreground">{session.question}</p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    Save this question, answer, evidence, and sources locally for later.
+                    {new Date(session.createdAt).toLocaleString()} · {session.answer.sources.length}{" "}
+                    source(s)
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleSave}
-                  className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-                >
-                  {savedNotice ? "Saved" : "Save session"}
-                </button>
-              </div>
-            </div>
-          ) : null}
-
-          {!isLoading && !requestError && !answer ? <SafetyNotice compact /> : null}
-        </div>
-      </main>
-
-      <footer className="border-t border-border">
-        <div className="mx-auto max-w-3xl px-5 py-8 text-xs leading-relaxed text-muted-foreground sm:px-8">
-          Responses are generated by an AI model and are not a substitute for professional medical
-          advice. Always consult a qualified healthcare professional for personal medical questions,
-          and call your local emergency number for urgent symptoms.
-        </div>
-      </footer>
+                <ArrowRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

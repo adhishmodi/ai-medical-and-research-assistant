@@ -5,5 +5,13 @@ export type AIProviderName = "gemini-primary" | "gemini-fast" | "openai" | "anth
 export type AIProvider = {
   name: AIProviderName;
   label: string;
+  supportsStreaming?: boolean;
   generate: (question: string, systemPrompt: string) => Promise<AssistantAnswer>;
+  generateJson?: (question: string, systemPrompt: string) => Promise<unknown>;
+  streamGenerate?: (
+    question: string,
+    systemPrompt: string,
+    onDelta: (textChunk: string) => void,
+    signal?: AbortSignal,
+  ) => Promise<AssistantAnswer>;
 };

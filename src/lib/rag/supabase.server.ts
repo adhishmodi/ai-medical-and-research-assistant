@@ -107,6 +107,7 @@ export async function upsertMedicalChunk(row: {
 export type RagMatch = {
   id: number;
   document_id: number;
+  chunk_index?: number;
   content: string;
   similarity: number;
   source_url: string;
@@ -115,6 +116,13 @@ export type RagMatch = {
   title: string;
   publication_year?: string;
   study_type?: string;
+};
+
+export type RagRpcFilters = {
+  sourceType?: "pubmed" | "guidance";
+  organization?: string;
+  yearFrom?: string;
+  yearTo?: string;
 };
 
 export async function matchMedicalChunks(
@@ -137,5 +145,32 @@ export async function matchMedicalChunks(
         ": " +
         (await response.text().catch(() => "")),
     );
+  return (await response.json()) as RagMatch[];
+}
+
+export async function matchMedicalChunksV2(
+  embedding: number[],
+  threshold = 0.45,
+  count = 12,
+  filters: RagRpcFilters = {},
+): Promise<RagMatch[]> {
+  const response = await request("rpc/match_medical_chunks_v2", {
+    method: "POST",
+    body: JSON.stringify({
+      query_embedding: embedding,
+      match_threshold: threshold,
+      match_count: count,
+      filter_source_type: filters.sourceType ?? null,
+      filter_organization: filters.organization ?? null,
+      filter_year_from: filters.yearFrom ?? null,
+      filter_year_to: filters.yearTo ?? null,
+    }),
+  });
+  if (response.status === 404) {
+    return matchMedicalChunks(embedding, threshold, Math.min(count, 20));
+  }
+  if (!response.ok) {
+    return matchMedicalChunks(embedding, threshold, Math.min(count, 20));
+  }
   return (await response.json()) as RagMatch[];
 }

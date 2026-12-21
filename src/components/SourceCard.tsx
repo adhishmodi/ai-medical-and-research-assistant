@@ -1,5 +1,11 @@
 import { useState } from "react";
 import type { Source } from "@/data/mockResponses";
+import {
+  cleanTextEntities,
+  formatSourceCitation,
+  isSafeHttpUrl,
+  type CitationFormat,
+} from "@/lib/citations";
 
 type EvidenceSource = Source & {
   category?: "research" | "guidance";
@@ -9,23 +15,9 @@ type EvidenceSource = Source & {
   relevance?: number;
 };
 
-function cleanDescription(value: string): string {
-  const decoded = value
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#([0-9]+);/g, (_, code) => String.fromCodePoint(Number(code)))
-    .replace(/&beta;/gi, "β")
-    .replace(/&alpha;/gi, "α")
-    .replace(/&gamma;/gi, "γ")
-    .replace(/&ndash;/gi, "–")
-    .replace(/&mdash;/gi, "—")
-    .replace(/&amp;/gi, "&")
-    .replace(/&quot;/gi, '"')
-    .replace(/&apos;/gi, "'")
-    .replace(/\s+/g, " ")
-    .trim();
-
+function shortenDescription(value: string): string {
+  const decoded = cleanTextEntities(value);
   if (decoded.length <= 420) return decoded;
-
   const sentences = decoded.match(/^.{1,420}?(?:[.!?](?:\s|$))/);
   const shortened = sentences?.[0]?.trim() ?? decoded.slice(0, 400).trimEnd();
   return shortened + " …";
@@ -41,20 +33,15 @@ const levelLabel: Record<NonNullable<EvidenceSource["evidenceLevel"]>, string> =
 export function SourceCard({ source }: { source: Source }) {
   const evidence = source as EvidenceSource;
   const level = evidence.evidenceLevel;
+  const [citationFormat, setCitationFormat] = useState<CitationFormat>("plain");
   const [copied, setCopied] = useState(false);
 
-  const citation = [
-    source.title,
-    source.organization,
-    evidence.publicationYear ? String(evidence.publicationYear) : "",
-    source.url ?? "",
-  ]
-    .filter(Boolean)
-    .join(". ");
+  const safeUrl = isSafeHttpUrl(source.url) ? source.url : null;
 
   const handleCopyCitation = async () => {
     try {
-      await navigator.clipboard.writeText(citation);
+      const text = formatSourceCitation(source, citationFormat);
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -76,27 +63,38 @@ export function SourceCard({ source }: { source: Source }) {
           </span>
         ) : null}
       </div>
-      <div className="mt-2 flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
+      <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
         <div className="min-w-0 flex-1">
-          <h4 className="font-display text-base leading-snug font-semibold text-foreground">
-            {source.title}
+          <h4 className="font-display text-base leading-snug font-semibold text-foreground break-words">
+            {cleanTextEntities(source.title)}
           </h4>
           <p className="mt-1 text-xs font-medium tracking-wide text-primary">
-            {source.organization}
+            {cleanTextEntities(source.organization)}
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <select
+            aria-label="Citation format"
+            value={citationFormat}
+            onChange={(e) => setCitationFormat(e.target.value as CitationFormat)}
+            className="h-8 rounded-md border border-border bg-card px-2 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <option value="plain">Plain</option>
+            <option value="apa">APA</option>
+            <option value="vancouver">Vancouver</option>
+            <option value="bibtex">BibTeX</option>
+          </select>
           <button
             type="button"
             onClick={handleCopyCitation}
-            className="inline-flex items-center rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold text-foreground hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex h-8 items-center rounded-md border border-border px-2.5 text-xs font-semibold text-foreground hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             aria-label={copied ? "Citation copied" : "Copy citation"}
           >
-            {copied ? "Copied" : "Copy citation"}
+            {copied ? "Copied" : "Copy"}
           </button>
-          {source.url ? (
+          {safeUrl ? (
             <a
-              href={source.url}
+              href={safeUrl}
               target="_blank"
               rel="noreferrer noopener"
               className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -113,11 +111,13 @@ export function SourceCard({ source }: { source: Source }) {
       {level ? (
         <p className="mt-2 text-xs font-medium text-muted-foreground">{levelLabel[level]}</p>
       ) : null}
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        {cleanDescription(source.description)}
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground break-words">
+        {shortenDescription(source.description)}
       </p>
-      {!source.url ? (
-        <span className="mt-3 block text-xs text-muted-foreground">No public link available</span>
+      {!safeUrl ? (
+        <span className="mt-3 block text-xs text-muted-foreground">
+          No verified public link available
+        </span>
       ) : null}
     </article>
   );

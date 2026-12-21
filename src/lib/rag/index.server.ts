@@ -6,11 +6,12 @@ import {
   deleteMedicalChunks,
   getMedicalDocumentByUrl,
   isRagDatabaseConfigured,
-  matchMedicalChunks,
+  matchMedicalChunksV2,
   upsertMedicalChunk,
   upsertMedicalDocument,
   type RagMatch,
 } from "./supabase.server";
+import { normalizeRagOptions, selectRagChunks, type RagRetrievalOptions } from "./pipeline";
 
 async function hashContent(value: string): Promise<string> {
   const bytes = new TextEncoder().encode(value);
@@ -129,22 +130,67 @@ export async function indexRetrievedEvidence(
   }
 }
 
-export async function retrieveRagEvidence(question: string, count = 8): Promise<RagMatch[]> {
-  if (!isRagDatabaseConfigured()) return [];
-  const embedding = await embedText(question, "RETRIEVAL_QUERY");
-  const candidates = await matchMedicalChunks(embedding, 0.4, Math.min(count * 2, 20));
-  const chunksBySource = new Map<string, number>();
-  const selected: RagMatch[] = [];
+export type RagRetrievalDiagnostics = {
+  matches: RagMatch[];
+  options: ReturnType<typeof normalizeRagOptions>;
+  removedByThreshold: number;
+  removedByFilter: number;
+  removedAsDuplicate: number;
+  removedBySourceCap: number;
+  latencyMs: number;
+};
 
-  for (const match of candidates) {
-    const sourceCount = chunksBySource.get(match.source_url) ?? 0;
-    if (sourceCount >= 2) continue;
+export async function retrieveRagEvidenceDetailed(
+  question: string,
+  rawOptions: RagRetrievalOptions = {},
+): Promise<RagRetrievalDiagnostics> {
+  const envTopK = Number(process.env["RAG_TOP_K"]);
+  const envThreshold = Number(process.env["RAG_MIN_SIMILARITY"]);
+  const options = normalizeRagOptions({
+    ...(Number.isFinite(envTopK) && envTopK > 0 ? { topK: envTopK } : {}),
+    ...(Number.isFinite(envThreshold) && envThreshold >= 0 && envThreshold <= 1
+      ? { minSimilarity: envThreshold }
+      : {}),
+    ...rawOptions,
+  });
 
-    chunksBySource.set(match.source_url, sourceCount + 1);
-    selected.push(match);
-
-    if (selected.length >= count) break;
+  if (!isRagDatabaseConfigured()) {
+    return {
+      matches: [],
+      options,
+      removedByThreshold: 0,
+      removedByFilter: 0,
+      removedAsDuplicate: 0,
+      removedBySourceCap: 0,
+      latencyMs: 0,
+    };
   }
 
-  return selected;
+  const started = performance.now();
+  const embedding = await embedText(question, "RETRIEVAL_QUERY");
+  const fetchCount = Math.min(options.topK * 3, 30);
+  const candidates = await matchMedicalChunksV2(embedding, options.minSimilarity, fetchCount, {
+    ...(options.sourceType !== "all" ? { sourceType: options.sourceType } : {}),
+    ...(options.organization ? { organization: options.organization } : {}),
+    ...(options.yearFrom ? { yearFrom: options.yearFrom } : {}),
+    ...(options.yearTo ? { yearTo: options.yearTo } : {}),
+  });
+
+  const selection = selectRagChunks(candidates, options);
+  const latencyMs = Number((performance.now() - started).toFixed(1));
+
+  return {
+    matches: selection.matches,
+    options,
+    removedByThreshold: selection.removedByThreshold,
+    removedByFilter: selection.removedByFilter,
+    removedAsDuplicate: selection.removedAsDuplicate,
+    removedBySourceCap: selection.removedBySourceCap,
+    latencyMs,
+  };
+}
+
+export async function retrieveRagEvidence(question: string, count = 8): Promise<RagMatch[]> {
+  const result = await retrieveRagEvidenceDetailed(question, { topK: count });
+  return result.matches;
 }
