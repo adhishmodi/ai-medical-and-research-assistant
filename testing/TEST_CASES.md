@@ -127,9 +127,9 @@
 - **Preconditions:** A READY deployment for the tested commit; access permitted by deployment protection; no credentials included in evidence.
 - **Steps:** Open the deployment URL; load the home route; request `/api/health`; record HTTP status and sanitized response; confirm no secret values are returned.
 - **Expected result:** Home route renders; health endpoint returns the documented readiness status; response contains no secret values.
-- **Actual result / evidence:** Vercel reports a READY preview deployment for commit `50cc88fe7c904281f20a5a37f1eb11958c39875c`, but the available web access could not retrieve the home route or `/api/health`. HTTP status and response body were therefore not observed. The user must complete the authorized browser check.
-- **Status:** BLOCKED pending manual access.
-- **Deployment:** `https://ai-medical-and-research-assistant-9q5s5cu76-adhishmodi2006-4880.vercel.app`
+- **Actual result / evidence:** Vercel reports READY for commit `feb1a14073b113374d0efad3e39bbdcb5270e202`. Build logs confirm `bun install --frozen-lockfile`, 399 packages installed, and `bun run build` (`vite build && tsc --noEmit`) completed. However, the available web access could not retrieve the home route or `/api/health`; HTTP status and response body were not observed.
+- **Status:** BLOCKED pending manual runtime access; deployment build itself is READY.
+- **Deployment:** `https://ai-medical-and-research-assistant-cltzre4q9-adhishmodi2006-4880.vercel.app`
 
 ## Execution note
 

@@ -82,6 +82,7 @@ Use synthetic medical/research questions and non-identifying sample documents. U
 | Automated tests | Successful CI Vitest step | PASS — RUN-20261221-002 |
 | TypeScript and production build | Successful CI build step | PASS — RUN-20261221-002 |
 | Environment documentation | Every supported variable has a documented purpose, required/optional status and secret handling | REVIEW REQUIRED |
+| Vercel install-command consistency | Project setting and deployment logs use `bun install --frozen-lockfile` | PASS — RUN-20261221-003 |
 | Vercel deployment smoke test | Accessible deployment; home route and `/api/health` checked with sanitized result | BLOCKED — manual authorized browser access required |
 
 ## 10. Traceability and evidence

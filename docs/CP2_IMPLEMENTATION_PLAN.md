@@ -351,3 +351,22 @@ This update records the work performed on the separate branch `test/phase-a-bun-
 2. Finish the environment-variable documentation review.
 3. Proceed to unit and API/contract tests (Phase B), beginning with existing Vitest coverage and identifying uncovered request/response contracts.
 4. Continue integration, RAG/citation, authentication/authorization, document, UAT, edge-case, security and regression testing without promoting implementation evidence to test evidence.
+
+
+## 19. Vercel package-manager alignment — 2026-12-21
+
+A second Phase A review of the Vercel build logs found that Vercel had a custom install command of `npm install`, even though it detected the repository's `bun.lock`. This was a separate mismatch from GitHub Actions.
+
+### Corrective action and evidence
+
+- Updated the Vercel project's install command to `bun install --frozen-lockfile`.
+- Triggered a new preview deployment from branch `test/phase-a-bun-ci`, commit `feb1a14073b113374d0efad3e39bbdcb5270e202`.
+- Deployment `dpl_G4hvprDn6L3EiYRrHc8dXVFL7TG1` reached **READY**.
+- Its build logs confirm Bun 1.4.4 detected the committed `bun.lock`, installed 399 packages using frozen mode, then ran `bun run build` (`vite build && tsc --noEmit`).
+- Nitro reported the `nodejs24.x` runtime, matching the Vercel project configuration.
+- Detailed evidence is recorded in `testing/TEST_EXECUTION_LOG.md` under RUN-20261221-003.
+
+### Remaining runtime verification
+
+The available web access still cannot retrieve the Vercel preview's home route or `/api/health`. The deployment's READY state and successful build do not prove runtime route health. CI-005 remains BLOCKED until the team performs the authorized browser smoke test and records the HTTP status and sanitized health response.
+

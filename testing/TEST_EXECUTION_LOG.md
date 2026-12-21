@@ -69,3 +69,23 @@ A CI pass applies only to the automated checks that ran. Record manual UI review
 - **Reviewer:** Automated GitHub Actions; run reviewed through job and step summaries.
 - **Notes:** Three earlier push-triggered runs on intermediate commits in this branch were cancelled by the workflow concurrency rule when newer commits arrived; they are superseded, not test failures. This run is the final branch-head run. CI-005 remains BLOCKED pending a user-authorized browser check: the Vercel preview deployment is READY, but the available web access could not retrieve its home route or `/api/health`. No manual UI, system integration, UAT, live-provider, database persistence or security test is passed by this CI run.
 
+
+### RUN-20261221-003 — Vercel frozen-lockfile deployment verification
+
+- **Date/time (timezone):** 2026-12-21 21:57 IST (Vercel deployment created at 2026-12-21 16:26:47 UTC).
+- **Environment:** Vercel Preview, project `ai-medical-and-research-assistant`, Node.js 24 runtime.
+- **Environment URL or workflow run:** https://ai-medical-and-research-assistant-cltzre4q9-adhishmodi2006-4880.vercel.app
+- **Branch:** `test/phase-a-bun-ci`.
+- **Commit SHA:** `feb1a14073b113374d0efad3e39bbdcb5270e202`.
+- **Test IDs executed:** CI-001 dependency-install/build pipeline evidence; CI-005 runtime smoke test remains BLOCKED and was not executed.
+- **Preconditions:** Vercel project install command was updated to `bun install --frozen-lockfile`; the deployment was explicitly created from the branch-head GitHub commit.
+- **Synthetic test data:** No user/patient data used during build.
+- **Expected result:** Vercel installs dependencies from the committed Bun lockfile and completes the configured production build.
+- **Actual result:** Vercel build logs explicitly show detection of `bun.lock`, execution of `bun install --frozen-lockfile`, Bun 1.4.4 installing 399 packages, and `bun run build` executing `vite build && tsc --noEmit`. The deployment reached READY. The build log reports Nitro using `nodejs24.x`.
+- **Overall status:** PASS for Vercel frozen-lockfile installation and build pipeline only; BLOCKED for CI-005 route/health smoke test.
+- **Evidence:** Vercel deployment `dpl_G4hvprDn6L3EiYRrHc8dXVFL7TG1`; deployment inspector: https://vercel.com/adhishmodi2006-4880/ai-medical-and-research-assistant/G4hvprDn6L3EiYRrHc8dXVFL7TG1
+- **Defect/issue link:** No build defect observed.
+- **Retest of:** Vercel install-command mismatch found in the initial Phase A audit.
+- **Reviewer:** Vercel deployment/build log review.
+- **Notes:** The web access available to this testing session could not retrieve the preview home route or `/api/health`; no HTTP status or response body was observed. CI-005 remains BLOCKED pending the user's authorized browser check. This is build evidence, not runtime health evidence.
+
