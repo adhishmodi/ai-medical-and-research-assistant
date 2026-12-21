@@ -280,3 +280,41 @@ CP1 future-work ideas are not automatically mandatory CP2 features. Confirm the 
 6. Full verification — complete unit, integration, system, user acceptance, edge-case and regression testing. Record every actual result and relevant commit/environment evidence.
 
 The dedicated [testing workspace](../testing/README.md) is the authoritative location for the test plan, planned test inventory, actual execution log and defect-report template. Test statuses begin as NOT RUN; no test is considered passed until evidence is recorded.
+
+## 17. Repository implementation status audit — 2026-12-21
+
+This is a source-code review of the current `main` branch, not a claim that every feature has passed system or user testing. A checked item means implementation evidence exists in the repository. Testing and runtime verification remain separate gates.
+
+| Phase / area | Code status | Repository evidence | Still required |
+|---|---|---|---|
+| Phase 0 — Repository baseline | ☑ Partial | `package.json`, `bun.lock`, Vercel config and GitHub Actions CI exist. | Verify clean-checkout setup, environment configuration and live `/api/health`. |
+| Phase 1 — Requirements traceability | ☐ Not complete | The SRS and implementation plans exist. | Create the SRS-to-module-to-test traceability matrix; no `docs/REQUIREMENTS_TRACEABILITY.md` is present yet. |
+| Phase 2 — Backend core and safety | ☑ Partial | Query routing, request validation, server-side provider code, response validation and safety rules are present; query-router tests exist. | Exercise API contracts, provider timeouts/outages and safety cases in the approved cloud test environment. |
+| Phase 3 — Trusted-source retrieval | ☑ Partial | PubMed and trusted-source adapters, evidence-search API/UI and citation utilities are present. | Verify live upstream behavior, source-link correctness, partial failures and citation provenance. |
+| Phase 4 — RAG pipeline | ☑ Partial | Chunking, embeddings, Supabase/pgvector integration, configurable retrieval, filtering, deduplication, context assembly and evaluation fixtures/tests are present. | Verify against a configured database and representative, team-labelled queries; record real retrieval metrics and failure cases. |
+| Phase 5 — AI generation | ☑ Partial | Provider integration, structured response validation, stream events and retrieved-source handling are present. | Verify configured live providers, fallback order, malformed responses and all-provider outage behavior. |
+| Phase 6 — Frontend workflow | ☑ Implemented in code | Home, assistant, evidence, history, documents, account and admin routes/components exist. Chat streaming/cancel, evidence filters/export and responsive layouts are represented in code. | Complete manual responsive/accessibility review and end-to-end UI checks; do not treat route existence as acceptance. |
+| Phase 7 — Authentication and secondary modules | ☑ Partial | Registration/login, signed sessions, server-side admin authorization, conversation APIs and document upload/analysis APIs exist. | Verify persistent Supabase mode, session expiry, cross-user denial and admin/document authorization end-to-end. In-memory storage remains an explicitly supported fallback. |
+| Phase 8 — Integration and regression | ☑ Partial | Frontend/API modules are connected and automated CI runs lint, Vitest and production build/type-check. | Execute complete chat-to-evidence, RAG, document and account workflows in the deployed/cloud environment. |
+| Phase 9 — Acceptance and edge-case testing | ☐ In progress | Test plan and test-case inventory exist; the automated CI run below is recorded. | Execute manual system tests, UAT, security/authorization cases, edge cases and regression retests; record evidence for each ID. |
+| Phase 10 — Stabilization and handover | ☑ Partial | Latest GitHub Actions CI run is green. | Verify clean-checkout setup, configuration guide, deployment smoke test and another team member's handover. |
+
+### Verified CP2 UI-plan coverage
+
+- ☑ Home/dashboard and core chat workspace.
+- ☑ Progressive chat response and stop/cancel handling are implemented in the UI/API code.
+- ☑ Research evidence search, filters, source display and bibliography export.
+- ☑ Source/citation utilities and retrieved-source metadata handling.
+- ☑ PDF/TXT/Markdown upload, extraction, chunking, summary and document Q&A code.
+- ☑ Conversation history search, reopen, rename and delete code (account persistence depends on authentication/storage mode).
+- ☑ Registration/login and protected administrator APIs/dashboard code.
+- ☑ RAG configuration, metadata filters, similarity threshold, deduplication and deterministic evaluation fixtures.
+- ☐ Full responsive/accessibility acceptance, live-service integration, UAT and edge-case execution are not yet evidenced.
+
+### Current automated CI evidence
+
+The latest GitHub Actions run inspected during this audit completed successfully on `main` at commit `d4c20b08a17f89b7bd4460d156aca53b4cedc002`. Dependency installation, lint, Vitest and production build/type-check steps all reported success. This is automated CI evidence only; it does not pass manual UI, system integration, UAT, security or live-service tests.
+
+**Install-command discrepancy to resolve:** the workflow currently runs `npm install`, while the test plan describes `npm ci` and the repository contains `bun.lock` rather than a committed `package-lock.json`. The dependency-installation test must remain open until the team standardizes the package manager/lockfile and updates the workflow and test case consistently.
+
+**Next workstream:** begin with the testing workspace. Execute the existing cases in controlled cloud environments, record actual results in `testing/TEST_EXECUTION_LOG.md`, raise defects for failures, and only then change a test status to PASS.
