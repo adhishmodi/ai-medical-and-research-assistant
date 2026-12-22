@@ -59,6 +59,32 @@ describe("document upload and processing", () => {
     ).toThrow(/10 MB/);
   });
 
+  it("rejects MIME types that conflict with the file extension", () => {
+    expect(() =>
+      validateUploadFile({
+        name: "research.txt",
+        size: 100,
+        type: "application/pdf",
+      }),
+    ).toThrow(/content type does not match/);
+
+    expect(() =>
+      validateUploadFile({
+        name: "research.pdf",
+        size: 100,
+        type: "text/plain",
+      }),
+    ).toThrow(/content type does not match/);
+
+    expect(
+      validateUploadFile({
+        name: "generic.txt",
+        size: 100,
+        type: "application/octet-stream",
+      }).ext,
+    ).toBe(".txt");
+  });
+
   it("accepts the exact upload size limit and rejects non-finite sizes", () => {
     expect(
       validateUploadFile({
