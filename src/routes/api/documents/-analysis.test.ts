@@ -11,7 +11,9 @@ import {
 type DetailContext = { request: Request; params: { id: string } };
 type PostHandler = (context: DetailContext) => Promise<Response>;
 
-function getPostHandler(route: typeof AskDocumentRoute | typeof SummarizeDocumentRoute): PostHandler {
+function getPostHandler(
+  route: typeof AskDocumentRoute | typeof SummarizeDocumentRoute,
+): PostHandler {
   const server = route.options.server as unknown as {
     handlers: { POST: PostHandler };
   };
@@ -105,10 +107,7 @@ describe("document analysis API contract", () => {
     const handler = getPostHandler(AskDocumentRoute);
 
     const invalidQuestion = await handler({
-      request: makeRequest(
-        createSessionToken(owner),
-        JSON.stringify({ question: "abc" }),
-      ),
+      request: makeRequest(createSessionToken(owner), JSON.stringify({ question: "abc" })),
       params,
     });
     expect(invalidQuestion.status).toBe(400);
