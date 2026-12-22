@@ -497,3 +497,30 @@ Added `src/routes/api/auth/-auth-contract.test.ts` using synthetic in-memory use
 - API-005 verifies invalid-credential 401, deactivated-account 403, successful login, valid session signature and public user redaction.
 
 RUN-20261222-021 passed 63 tests across 15 files, frozen Bun installation, lint, production build and TypeScript check. API-004 and API-005 are PASS.
+
+
+## 31. Phase B conversation ownership and document upload contracts — 2026-12-22
+
+Added API-006, API-007 and API-008 route contract tests using synthetic in-memory users and documents.
+
+- Protected conversation routes reject missing/malformed sessions; owner CRUD works; another user cannot list, read, rename or delete the owner's conversation.
+- Document upload tests cover authorization, missing file, unsupported extension, MIME mismatch, spoofed PDF and valid synthetic TXT upload.
+- Fixed a validation gap: upload validation now rejects known MIME types that conflict with the filename extension. Generic application/octet-stream is allowed through to content extraction, where PDF magic bytes and readable text checks remain authoritative.
+
+RUN-20261222-022 preserves the initial lint failure; RUN-20261222-023 passed 69 tests across 17 files, lint, production build and TypeScript check. API-006, API-007 and API-008 are PASS.
+
+## 32. Phase B admin authorization and RAG evaluation — 2026-12-22
+
+Added admin API tests for standard-user denial, invalid role values, last-active-administrator protection, permitted role changes when another administrator remains, and deterministic RAG fixture evaluation.
+
+RUN-20261222-024 passed 72 tests across 18 files, frozen Bun installation, lint, production build and TypeScript check. API-010 and API-012 are PASS.
+
+## 33. Phase B document analysis API — 2026-12-22
+
+Added route-level tests for document Q&A and summarization with synthetic in-memory documents and all provider keys removed.
+
+- Owner question requests return extractive fallback answers with chunk citations.
+- Invalid questions return 400 and non-owner requests return 403.
+- Empty document chunks return 422; unavailable AI summarization returns 503.
+
+RUN-20261222-025 preserves the initial lint formatting failure; retest RUN-20261222-026 passed 74 tests across 19 files, lint, production build and TypeScript check. API-009 is PASS. All automated UNIT-001–UNIT-005 and API-001–API-012 cases now have PASS evidence. CI-005 remains blocked pending manual Vercel runtime verification.

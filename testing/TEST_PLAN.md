@@ -152,3 +152,18 @@ API-002 and API-003 are PASS. Added route-level tests for valid SSE stage/delta/
 ### Phase B progress — registration and login
 
 API-004 and API-005 are PASS. Synthetic in-memory route tests cover malformed/invalid registration, self-registration role escalation protection, duplicate registration, password-hash redaction, invalid credentials, deactivated accounts, successful login and session verification. RUN-20261222-021 passed all CI gates with 63 tests across 15 files. Remaining API-006 through API-010 and API-012 are still NOT RUN; API-011 remains PASS. Manual Vercel runtime smoke test CI-005 remains BLOCKED pending authorized browser access.
+
+
+### Phase B progress — conversation ownership and document upload
+
+API-006, API-007 and API-008 are PASS. Added protected-route tests for missing/malformed sessions, conversation owner CRUD and cross-user isolation, multipart upload authorization, extension/MIME validation, spoofed PDF rejection and valid synthetic TXT upload. The upload validator now rejects known MIME/extension mismatches while allowing generic octet-stream files to be checked by content extraction. The first lint attempt is retained as RUN-20261222-022; retest RUN-20261222-023 passed 69 tests across 17 files and all CI gates.
+
+### Phase B progress — admin authorization and RAG evaluation
+
+API-010 and API-012 are PASS. Tests cover anonymous/standard-user denial, deterministic RAG evaluation for admin, invalid roles, last-active-admin protection and permitted role change when another active administrator remains. RUN-20261222-024 passed 72 tests across 18 files and all CI gates.
+
+### Phase B progress — document analysis
+
+API-009 is PASS. Tests cover invalid question validation, cross-user denial, owner question answering with extractive chunk citations, empty-document 422 and unavailable summarization 503. The initial lint failure is preserved as RUN-20261222-025; retest RUN-20261222-026 passed 74 tests across 19 files and all CI gates.
+
+All automated UNIT-001–UNIT-005 and API-001–API-012 cases are now marked PASS with execution evidence. CI-005 (live Vercel home/health smoke test) remains BLOCKED pending manual authorized browser access; automated CI does not substitute for that runtime check.

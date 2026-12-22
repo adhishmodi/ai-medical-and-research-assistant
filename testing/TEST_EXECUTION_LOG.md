@@ -387,3 +387,80 @@ A CI pass applies only to the automated checks that ran. Record manual UI review
 - **Status:** PASS — API-004 and API-005; PASS — CI-001 through CI-004.
 - **Evidence:** Workflow run above; job ID 157389728197.
 - **Notes:** Lint has 8 existing warnings and 0 errors. Vitest retains the non-failing two-Vite-server cleanup warning.
+
+
+### RUN-20261222-022 — Initial conversation and document upload API test attempt (failed lint)
+
+- **Date/time (timezone):** 2026-12-22 11:01 IST (GitHub run created at 05:31:50 UTC).
+- **Environment:** GitHub Actions, Ubuntu, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50981771720
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 5e7009a9225023772462f0fb539c613acbbabc09.
+- **Test IDs:** UNIT-004, API-006, API-007, API-008.
+- **Expected result:** MIME mismatch validation, conversation ownership and document upload route tests pass all CI gates.
+- **Actual result:** Dependency installation passed. ESLint stopped on Prettier formatting errors in the new conversation and document upload test files; tests and build were skipped.
+- **Status:** FAIL — test formatting only.
+- **Evidence:** Workflow run above; job ID 157391315337.
+- **Defect reference:** Formatting corrected in commit 3db6018631fa1569bdc078b7e0909cbb22086cc6.
+- **Notes:** Failure retained for traceability.
+
+### RUN-20261222-023 — Conversation ownership and document upload retest (passed)
+
+- **Date/time (timezone):** 2026-12-22 11:03 IST (GitHub run created at 05:33:22 UTC).
+- **Environment:** GitHub Actions, Ubuntu, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50982005737
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 3db6018631fa1569bdc078b7e0909cbb22086cc6.
+- **Test IDs:** UNIT-004 extension; API-006, API-007, API-008; CI-001 through CI-004.
+- **Preconditions:** Synthetic in-memory users and files; no live Supabase, provider, or patient data.
+- **Expected result:** MIME mismatch is rejected; protected conversation and document routes enforce authentication and ownership; valid upload succeeds; full CI passes.
+- **Actual result:** Added MIME-to-extension validation while allowing generic application/octet-stream uploads to proceed to content validation. Tested conflicting text/PDF MIME values. Conversation owner CRUD succeeded; cross-user list/read/rename/delete isolation returned expected empty/403 results. Upload tests verified unauthenticated 401, missing file 400, unsupported extension 400, MIME mismatch 400, spoofed PDF 422, valid TXT 201 and owner-scoped listing. All 69 tests across 17 files passed; frozen install, lint, production build and TypeScript check passed.
+- **Status:** PASS — UNIT-004 MIME extension; PASS — API-006, API-007 and API-008; PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 157392075056.
+- **Defect reference:** Initial lint failure from RUN-20261222-022 closed by retest.
+- **Notes:** Lint has 8 existing warnings and 0 errors. Vitest reports a non-failing two-Vite-server cleanup warning.
+
+### RUN-20261222-024 — Admin authorization and RAG evaluation API execution (passed)
+
+- **Date/time (timezone):** 2026-12-22 11:04 IST (GitHub run created at 05:34:26 UTC).
+- **Environment:** GitHub Actions, Ubuntu, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50982170068
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 9a807a8f8d5f6de8d4844857af690f8304f34108.
+- **Test IDs:** API-010, API-012; CI-001 through CI-004.
+- **Preconditions:** Synthetic in-memory standard/admin users; deterministic RAG fixtures; no live provider, Supabase, or patient data.
+- **Expected result:** Admin-only routes deny anonymous and standard users; invalid role and last-admin changes are rejected; deterministic RAG evaluation succeeds for admin; full CI passes.
+- **Actual result:** RAG evaluation returned 401 anonymously, 403 for a standard user and 200 for an admin with the expected deterministic fixture summary. Admin user changes rejected invalid roles with 400 and prevented demoting/deactivating the last active administrator with 409; changing a target role succeeded when another active administrator remained. All 72 tests across 18 files passed; frozen install, lint, production build and TypeScript check passed.
+- **Status:** PASS — API-010 and API-012; PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 157392607424.
+- **Notes:** Lint has 8 existing warnings and 0 errors. Vitest reports a non-failing two-Vite-server cleanup warning.
+
+### RUN-20261222-025 — Initial document analysis API test attempt (failed lint)
+
+- **Date/time (timezone):** 2026-12-22 11:05 IST (GitHub run created at 05:35:40 UTC).
+- **Environment:** GitHub Actions, Ubuntu, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50982363197
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 5d1ef4a7a2df58f75e24f2e8d26cfac0c168f211.
+- **Test ID:** API-009.
+- **Expected result:** Document ask/summarize contract tests pass all CI gates.
+- **Actual result:** Dependency installation passed. ESLint stopped on two Prettier formatting errors in the new document analysis test file; Vitest and build were skipped.
+- **Status:** FAIL — test formatting only.
+- **Evidence:** Workflow run above; job ID 157393229859.
+- **Defect reference:** Formatting corrected in commit f700249e25ae34ed4f821b92170ab2f4d57461db.
+- **Notes:** Failure retained for traceability.
+
+### RUN-20261222-026 — Document analysis API contract retest (passed)
+
+- **Date/time (timezone):** 2026-12-22 11:06 IST (GitHub run created at 05:36:15 UTC).
+- **Environment:** GitHub Actions, Ubuntu, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50982453146
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** f700249e25ae34ed4f821b92170ab2f4d57461db.
+- **Test ID:** API-009; CI-001 through CI-004.
+- **Preconditions:** Synthetic in-memory documents and users; all provider API keys removed; no external AI provider or patient data.
+- **Expected result:** Owner-only document question and summary contracts, safe empty/provider-unavailable errors and full CI pass.
+- **Actual result:** Invalid question returned 400; non-owner access returned 403; owner question returned extractive fallback with document chunk citations; empty document chunks returned 422; unavailable AI summarization returned 503. All 74 tests across 19 files passed; frozen install, lint, production build and TypeScript check passed.
+- **Status:** PASS — API-009; PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 157393529994.
+- **Notes:** Lint has 8 existing warnings and 0 errors. Vitest reports a non-failing two-Vite-server cleanup warning.
