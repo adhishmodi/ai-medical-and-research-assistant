@@ -151,7 +151,7 @@ API-002 and API-003 are PASS. Added route-level tests for valid SSE stage/delta/
 
 ### Phase B progress — registration and login
 
-API-004 and API-005 are PASS. Synthetic in-memory route tests cover malformed/invalid registration, self-registration role escalation protection, duplicate registration, password-hash redaction, invalid credentials, deactivated accounts, successful login and session verification. RUN-20261222-021 passed all CI gates with 63 tests across 15 files. Remaining API-006 through API-010 and API-012 are still NOT RUN; API-011 remains PASS. Manual Vercel runtime smoke test CI-005 remains BLOCKED pending authorized browser access.
+API-004 and API-005 are PASS. Synthetic in-memory route tests cover malformed/invalid registration, self-registration role escalation protection, duplicate registration, password-hash redaction, invalid credentials, deactivated accounts, successful login and session verification. RUN-20261222-021 passed all CI gates with 63 tests across 15 files. At that checkpoint API-006 through API-010 and API-012 were not yet executed; subsequent sections record their later passing runs. API-011 remains PASS. Manual Vercel runtime smoke test CI-005 remains BLOCKED pending authorized browser access.
 
 
 ### Phase B progress — conversation ownership and document upload
@@ -167,3 +167,8 @@ API-010 and API-012 are PASS. Tests cover anonymous/standard-user denial, determ
 API-009 is PASS. Tests cover invalid question validation, cross-user denial, owner question answering with extractive chunk citations, empty-document 422 and unavailable summarization 503. The initial lint failure is preserved as RUN-20261222-025; retest RUN-20261222-026 passed 74 tests across 19 files and all CI gates.
 
 All automated UNIT-001–UNIT-005 and API-001–API-012 cases are now marked PASS with execution evidence. CI-005 (live Vercel home/health smoke test) remains BLOCKED pending manual authorized browser access; automated CI does not substitute for that runtime check.
+
+
+### Subcase coverage notes — 2026-12-22
+
+The automated case IDs UNIT-001–UNIT-005 and API-001–API-012 have passing evidence for the executed acceptance paths. The following optional/extended subcases remain follow-up work and must not be inferred as passed: API-003 year/study-type/RAG-option normalization; API-004 display-name/password boundary variants; API-005 malformed JSON and missing/invalid email variants; API-008 non-multipart and empty/oversized multipart route variants (file-size boundaries are covered by UNIT-004); API-009 over-limit question and live provider-timeout behavior; API-010/API-012 independent audit-log content assertions. CI-005 remains blocked pending authorized manual Vercel home and health-route verification.
