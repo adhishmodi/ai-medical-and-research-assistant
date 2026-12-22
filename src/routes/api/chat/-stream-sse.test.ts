@@ -54,14 +54,14 @@ describe("POST /api/chat/stream SSE contract", () => {
       meta: {},
     };
 
-    runAssistantPipelineMock.mockImplementation(async (input: {
-      onEvent: (event: unknown) => void;
-    }) => {
-      input.onEvent({ type: "stage", stage: "routing", message: "Routing" });
-      input.onEvent({ type: "delta", text: "A clinical trial " });
-      input.onEvent({ type: "complete", result });
-      return result;
-    });
+    runAssistantPipelineMock.mockImplementation(
+      async (input: { onEvent: (event: unknown) => void }) => {
+        input.onEvent({ type: "stage", stage: "routing", message: "Routing" });
+        input.onEvent({ type: "delta", text: "A clinical trial " });
+        input.onEvent({ type: "complete", result });
+        return result;
+      },
+    );
 
     const response = await getPostHandler()({ request: makeRequest() });
     const body = await response.text();
@@ -104,9 +104,7 @@ describe("POST /api/chat/stream SSE contract", () => {
       .map((frame) => JSON.parse(frame.slice(6)) as { type: string; message?: string });
 
     expect(response.status).toBe(200);
-    expect(frames).toEqual([
-      { type: "error", message: "Synthetic pipeline failure" },
-    ]);
+    expect(frames).toEqual([{ type: "error", message: "Synthetic pipeline failure" }]);
   });
 
   it("passes request cancellation through to the assistant pipeline", async () => {
