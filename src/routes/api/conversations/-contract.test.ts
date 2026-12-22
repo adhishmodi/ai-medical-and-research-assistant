@@ -1,14 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Route as ConversationDetailRoute } from "./$id";
 import { Route as ConversationsRoute } from "./index";
-import {
-  createSessionToken,
-  hashPassword,
-} from "@/lib/platform/auth.server";
-import {
-  createUser,
-  resetMemoryStoreForTests,
-} from "@/lib/platform/store.server";
+import { createSessionToken, hashPassword } from "@/lib/platform/auth.server";
+import { createUser, resetMemoryStoreForTests } from "@/lib/platform/store.server";
 
 type RequestContext = { request: Request };
 type PostHandler = (context: RequestContext) => Promise<Response>;
@@ -32,7 +26,11 @@ function getDetailHandlers(): {
   }).handlers;
 }
 
-function request(method: string, token?: string, body?: string): Request {
+function request(
+  method: string,
+  token?: string,
+  body?: string,
+): Request {
   return new Request("https://example.test/api/conversations", {
     method,
     headers: {

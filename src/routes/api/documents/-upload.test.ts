@@ -8,9 +8,10 @@ type PostHandler = (context: HandlerContext) => Promise<Response>;
 type GetHandler = (context: HandlerContext) => Promise<Response>;
 
 function getHandlers(): { GET: GetHandler; POST: PostHandler } {
-  return (Route.options.server as unknown as {
+  const server = Route.options.server as unknown as {
     handlers: { GET: GetHandler; POST: PostHandler };
-  }).handlers;
+  };
+  return server.handlers;
 }
 
 function makeUploadRequest(token: string | undefined, file?: File): Request {
