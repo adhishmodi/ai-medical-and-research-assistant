@@ -11,9 +11,10 @@ type DetailContext = { request: Request; params: { id: string } };
 type DetailHandler = (context: DetailContext) => Promise<Response>;
 
 function getIndexHandlers(): { GET: GetHandler; POST: PostHandler } {
-  return (ConversationsRoute.options.server as unknown as {
+  const server = ConversationsRoute.options.server as unknown as {
     handlers: { GET: GetHandler; POST: PostHandler };
-  }).handlers;
+  };
+  return server.handlers;
 }
 
 function getDetailHandlers(): {
@@ -21,16 +22,13 @@ function getDetailHandlers(): {
   PATCH: DetailHandler;
   DELETE: DetailHandler;
 } {
-  return (ConversationDetailRoute.options.server as unknown as {
+  const server = ConversationDetailRoute.options.server as unknown as {
     handlers: { GET: DetailHandler; PATCH: DetailHandler; DELETE: DetailHandler };
-  }).handlers;
+  };
+  return server.handlers;
 }
 
-function request(
-  method: string,
-  token?: string,
-  body?: string,
-): Request {
+function request(method: string, token?: string, body?: string): Request {
   return new Request("https://example.test/api/conversations", {
     method,
     headers: {
