@@ -49,3 +49,418 @@ Copy this section for each test run:
 ## Important
 
 A CI pass applies only to the automated checks that ran. Record manual UI review, system integration, UAT and edge-case testing as separate execution records.
+
+### RUN-20261221-002 — Frozen Bun CI quality gate
+
+- **Date/time (timezone):** 2026-12-21 21:54 IST (GitHub run created at 2026-12-21 16:23:42 UTC; completion observed shortly afterward).
+- **Environment:** GitHub Actions, `ubuntu-latest`, Node.js 24 and Bun.
+- **Environment URL or workflow run:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50845348665
+- **Branch:** `test/phase-a-bun-ci` (pull request #3; base `main`).
+- **Commit SHA:** `50cc88fe7c904281f20a5a37f1eb11958c39875c`.
+- **Test IDs executed:** CI-001, CI-002, CI-003, CI-004.
+- **Preconditions:** The run checked out the exact branch-head commit. The repository contains `package.json` and committed `bun.lock`; no `package-lock.json` is used.
+- **Synthetic test data:** Existing Vitest fixtures; no patient data used.
+- **Expected result:** Frozen Bun dependency installation, lint, automated tests, production build and TypeScript check complete successfully.
+- **Actual result:** All workflow steps completed successfully. The `bun install --frozen-lockfile` step passed; lint passed; Vitest passed; `bun run build` passed, including the production build and type check.
+- **Overall status:** PASS for CI-001, CI-002, CI-003 and CI-004 only.
+- **Evidence:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50845348665
+- **Defect/issue link:** No defect raised by this run.
+- **Retest of:** Package-manager/lockfile inconsistency identified in the initial Phase A audit. The CI workflow now uses Bun and the committed lockfile in frozen mode.
+- **Reviewer:** Automated GitHub Actions; run reviewed through job and step summaries.
+- **Notes:** Three earlier push-triggered runs on intermediate commits in this branch were cancelled by the workflow concurrency rule when newer commits arrived; they are superseded, not test failures. This run is the final branch-head run. CI-005 remains BLOCKED pending a user-authorized browser check: the Vercel preview deployment is READY, but the available web access could not retrieve its home route or `/api/health`. No manual UI, system integration, UAT, live-provider, database persistence or security test is passed by this CI run.
+
+
+### RUN-20261221-003 — Vercel frozen-lockfile deployment verification
+
+- **Date/time (timezone):** 2026-12-21 21:57 IST (Vercel deployment created at 2026-12-21 16:26:47 UTC).
+- **Environment:** Vercel Preview, project `ai-medical-and-research-assistant`, Node.js 24 runtime.
+- **Environment URL or workflow run:** https://ai-medical-and-research-assistant-cltzre4q9-adhishmodi2006-4880.vercel.app
+- **Branch:** `test/phase-a-bun-ci`.
+- **Commit SHA:** `feb1a14073b113374d0efad3e39bbdcb5270e202`.
+- **Test IDs executed:** CI-001 dependency-install/build pipeline evidence; CI-005 runtime smoke test remains BLOCKED and was not executed.
+- **Preconditions:** Vercel project install command was updated to `bun install --frozen-lockfile`; the deployment was explicitly created from the branch-head GitHub commit.
+- **Synthetic test data:** No user/patient data used during build.
+- **Expected result:** Vercel installs dependencies from the committed Bun lockfile and completes the configured production build.
+- **Actual result:** Vercel build logs explicitly show detection of `bun.lock`, execution of `bun install --frozen-lockfile`, Bun 1.4.4 installing 399 packages, and `bun run build` executing `vite build && tsc --noEmit`. The deployment reached READY. The build log reports Nitro using `nodejs24.x`.
+- **Overall status:** PASS for Vercel frozen-lockfile installation and build pipeline only; BLOCKED for CI-005 route/health smoke test.
+- **Evidence:** Vercel deployment `dpl_G4hvprDn6L3EiYRrHc8dXVFL7TG1`; deployment inspector: https://vercel.com/adhishmodi2006-4880/ai-medical-and-research-assistant/G4hvprDn6L3EiYRrHc8dXVFL7TG1
+- **Defect/issue link:** No build defect observed.
+- **Retest of:** Vercel install-command mismatch found in the initial Phase A audit.
+- **Reviewer:** Vercel deployment/build log review.
+- **Notes:** The web access available to this testing session could not retrieve the preview home route or `/api/health`; no HTTP status or response body was observed. CI-005 remains BLOCKED pending the user's authorized browser check. This is build evidence, not runtime health evidence.
+
+
+### RUN-20261221-004 — Environment-variable documentation consistency review
+
+- **Date/time:** 2026-12-21 (IST).
+- **Environment:** GitHub source review; branch test/phase-a-bun-ci.
+- **Commit reviewed:** 3d7299fc8bc5a5ec309a2ca84f45f010e5d7e44c.
+- **Test ID:** CI-006.
+- **Objective:** Compare server-side environment variable reads against .env.example, BACKEND.md and README setup guidance.
+- **Preconditions:** Source files available at the same repository baseline; no secret values read or exposed.
+- **Steps:** Reviewed environment reads in AI provider configuration, health readiness, authentication, embedding, Supabase and RAG retrieval modules; compared variable names and behavior to the example and documentation.
+- **Expected result:** Every referenced variable is listed and documented with purpose, required/optional conditions and safe handling.
+- **Actual result:** Found AUTH_TOKEN_SECRET referenced by authentication code but missing from .env.example and backend documentation. Added it to .env.example; documented minimum length and in-memory fallback behavior; added a complete environment variable matrix; documented health readiness requiring Gemini, Supabase and compatible embedding configuration; aligned backend verification commands with Bun.
+- **Status:** PASS — static documentation/source consistency review complete. CI for the resulting commit is tracked separately and is not implied by this review.
+- **Evidence:** Commit 3d7299fc8bc5a5ec309a2ca84f45f010e5d7e44c; files .env.example, BACKEND.md and README.md.
+- **Defect reference:** No runtime defect raised. Production deployments should configure a stable AUTH_TOKEN_SECRET; fallback behavior is documented.
+
+### RUN-20261221-005 — Post-documentation CI baseline
+
+- **Date/time (timezone):** 2026-12-21 22:02 IST (GitHub run created 16:31:57 UTC).
+- **Environment:** GitHub Actions, Ubuntu 26.04 runner, Node.js 24.24.0, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50846968480
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** f71ec69345e569a06569538889f0d6cde9a3ed22.
+- **Test IDs:** CI-001, CI-002, CI-003, CI-004.
+- **Preconditions:** Frozen Bun lockfile install from committed bun.lock; synthetic unit fixtures; no live provider credentials required.
+- **Expected result:** Install, lint, automated tests, production build and TypeScript check all succeed.
+- **Actual result:** bun install --frozen-lockfile passed (399 packages installed); lint passed with 8 warnings and 0 errors; Vitest passed 9 test files and 36 tests; production Vite build and tsc --noEmit passed.
+- **Overall status:** PASS for CI-001 through CI-004.
+- **Evidence:** GitHub Actions run above; job ID 156933645022.
+- **Defect reference:** No failing test. Observation for investigation: Vitest printed "Tests closed successfully but something prevents 2 Vite servers from exiting" after the 36 tests passed. The workflow still completed successfully. Track this as a test-process cleanup warning until its source is identified.
+- **Retest of:** CI quality gates after environment documentation and Phase B test inventory changes.
+- **Notes:** This is a baseline run, not evidence that the newly planned UNIT-* or API-* cases have executed. Vercel preview for this commit reached READY, but HTTP route smoke testing remains blocked.
+
+
+### RUN-20261221-006 — Embedding response validation and regression
+
+- **Date/time (timezone):** 2026-12-21 22:05 IST (GitHub run created at 16:33:49 UTC).
+- **Environment:** GitHub Actions, Ubuntu 26.04, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50847341339
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 41d1831f5ae5caa6842a17f32e0a7f0afe90dba1.
+- **Test IDs:** UNIT-005; CI-001 through CI-004 regression gates.
+- **Preconditions:** Mocked Gemini embedding HTTP response; synthetic input only; no live API key used.
+- **Expected result:** A successful embedding response must contain exactly 768 finite numeric values, matching the Supabase pgvector schema; missing, empty, wrong-length and non-finite vectors must fail safely. Full CI remains green.
+- **Actual result:** Added tests for a valid 768-dimensional vector, a wrong-length vector and a vector containing a non-numeric/null value. Updated embedText to reject non-array/empty vectors and any vector whose length differs from configured dimensions or contains non-finite values. GitHub Actions passed frozen install, lint, all 38 Vitest tests across 9 files, production build and TypeScript check.
+- **Status:** PASS — UNIT-005; PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 156934968979.
+- **Defect reference:** No defect record opened; the response-shape validation gap was found during source review and closed with regression tests.
+- **Retest of:** RAG embedding response validation; full automated regression gates.
+- **Notes:** Lint still reports 8 warnings and 0 errors. Vitest still prints the two-Vite-server process cleanup warning after the 38 tests pass. This cleanup warning remains open for investigation and is not being hidden by the passing exit status. Vercel preview deployment for this commit reached READY; route smoke testing remains blocked.
+
+
+### RUN-20261221-007 — AI provider configuration unit tests
+
+- **Date/time (timezone):** 2026-12-21 22:07 IST (GitHub run created at 16:35:55 UTC).
+- **Environment:** GitHub Actions, Ubuntu 26.04, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50847760282
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 395e4189824f2d25ac0cfa0dda1dfdb11960be93.
+- **Test IDs:** UNIT-001; CI-001 through CI-004 regression gates.
+- **Preconditions:** Isolated synthetic environment variables; provider generation methods were not invoked; no live provider credentials or network calls.
+- **Expected result:** Provider availability, ordering and labels reflect configured credentials and model overrides; blank credentials are ignored.
+- **Actual result:** Added providers.server.test.ts with cases for no configured providers, all provider keys configured together, deterministic provider ordering, model overrides, default Gemini model labels and blank/whitespace credentials. All 41 tests across 10 Vitest files passed. Frozen install, lint, production build and TypeScript check passed.
+- **Status:** PASS — UNIT-001; PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 156936419331.
+- **Defect reference:** No defect raised.
+- **Retest of:** Full automated suite after adding provider configuration tests.
+- **Notes:** The test validates provider selection/configuration only; it does not test live AI provider HTTP behavior, retry behavior or provider outage integration. Lint has 8 warnings and 0 errors. Vitest still prints the two-Vite-server cleanup warning after successful completion.
+
+
+### RUN-20261221-008 — Session expiry and signing-secret unit tests
+
+- **Date/time (timezone):** 2026-12-21 22:09 IST (GitHub run created at 16:37:35 UTC).
+- **Environment:** GitHub Actions, Ubuntu 26.04, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50848088878
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 48e64bee72099c79944343deb8561bd198581aae.
+- **Test IDs:** UNIT-002; CI-001 through CI-004 regression gates.
+- **Preconditions:** Synthetic user identifiers; test-only signing secrets; no real account credentials.
+- **Expected result:** Correctly signed but expired tokens are rejected; token verification succeeds only with the signing secret used to create the token.
+- **Actual result:** Added tests that create an expired token with a valid HMAC signature and verify rejection; added a stable-secret test that accepts a token under its configured secret and rejects it after the secret is changed. All 43 tests across 10 files passed; install, lint, production build and TypeScript check passed.
+- **Status:** PASS — UNIT-002; PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 156937582594.
+- **Defect reference:** No defect raised.
+- **Retest of:** Session token expiry/signature behavior and full automated suite.
+- **Notes:** This verifies token helper behavior, not browser cookie handling or deployed cross-instance persistence. Lint has 8 warnings and 0 errors. The two-Vite-server Vitest cleanup warning persists after successful test completion.
+
+
+### RUN-20261221-009 — Conversation storage list isolation
+
+- **Date/time (timezone):** 2026-12-21 22:11 IST (GitHub run created at 16:39:26 UTC).
+- **Environment:** GitHub Actions, Ubuntu 26.04, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50848438157
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** e7a4135f6ed847ad8e16215a7e46d1097fa8d63e.
+- **Test IDs:** UNIT-003; CI-001 through CI-004 regression gates.
+- **Preconditions:** In-memory test store explicitly selected by removing Supabase test configuration; two synthetic users; synthetic conversation content.
+- **Expected result:** Each user's conversation listing contains only their own records; independent records remain unchanged when another user's record is renamed or deleted.
+- **Actual result:** Added test creating two synthetic users and separate conversations, asserting each user list contains only its own conversation, renaming/deleting user A's conversation, and verifying user B's conversation remains intact. All 44 tests across 10 files passed; frozen install, lint, production build and TypeScript check passed.
+- **Status:** PASS — UNIT-003 (store-level list isolation); PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 156938841040.
+- **Defect reference:** No defect raised.
+- **Retest of:** User-scoped conversation listing and store persistence regression.
+- **Notes:** API-level cross-user GET/PATCH/DELETE authorization remains NOT RUN under API-007. Lint has 8 warnings and 0 errors. Vitest still emits the two-Vite-server cleanup warning after successful completion.
+
+
+### RUN-20261221-010 — Initial health API contract test attempt (failed)
+
+- **Date/time (timezone):** 2026-12-21 22:13 IST.
+- **Environment:** GitHub Actions, Ubuntu 26.04, Node.js 24, Bun.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50848803636
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 7ca818801356cd5ffb8d06764129ee877e452464.
+- **Test ID:** API-011.
+- **Preconditions:** Synthetic health environment variables; route handler invoked directly through the route object.
+- **Expected result:** Health endpoint tests execute and full CI build/type-check passes.
+- **Actual result:** The two health endpoint assertions executed and passed. The overall workflow failed at production build/type-check because the test file was placed at a route-discovered filename and TanStack's constrained server-handler type did not expose GET on the union type. The route generator also warned that the test file was not a route.
+- **Status:** FAIL — test harness/build integration failure, not a failed health assertion.
+- **Evidence:** Workflow run above; job ID 156940082579.
+- **Defect reference:** Test harness correction completed in commit b287940821534b953c11f816334aea4ef807f3f6.
+- **Retest of:** API-011 in RUN-20261221-011.
+- **Notes:** Failure retained for traceability; the test was moved to a hyphen-prefixed ignored route filename and the handler was accessed through a narrow explicit type cast.
+
+### RUN-20261221-011 — Health endpoint API contract retest (passed)
+
+- **Date/time (timezone):** 2026-12-21 22:14 IST (GitHub run created at 16:42:14 UTC).
+- **Environment:** GitHub Actions, Ubuntu 26.04, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50849024176
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** b287940821534b953c11f816334aea4ef807f3f6.
+- **Test IDs:** API-011; CI-001 through CI-004 regression gates.
+- **Preconditions:** Synthetic environment variables only; route test file uses ignored route prefix; no live secrets or database.
+- **Expected result:** Complete configuration returns 200; missing required configuration returns 503; no-store header present; secret values and Supabase URL are absent from the payload; full CI passes.
+- **Actual result:** Both API health route tests passed. Complete synthetic configuration returned 200 and ready=true; missing Supabase returned 503 and ready=false; no-store header and secret/URL redaction assertions passed. Full suite passed 11 files and 46 tests; frozen install, lint, production build and TypeScript check passed.
+- **Status:** PASS — API-011; PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 156940811662.
+- **Defect reference:** Initial test harness issue from RUN-20261221-010 is closed by retest.
+- **Retest of:** RUN-20261221-010.
+- **Notes:** Lint has 8 warnings and 0 errors. Vitest continues to print the two-Vite-server cleanup warning after successful test completion. This test covers complete and missing-Supabase health responses; invalid URL and embedding-dimension cases remain unit-tested in health-status.test.ts.
+
+
+### RUN-20261221-012 — Initial document extraction test CI attempt (failed lint)
+
+- **Date/time (timezone):** 2026-12-21 22:16 IST.
+- **Environment:** GitHub Actions, Ubuntu 26.04, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50849619823
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 15f4e9e5e610bc717dfa8deac0beb93e68ea5107.
+- **Test ID:** UNIT-004.
+- **Expected result:** New synthetic document extraction tests and all CI quality gates pass.
+- **Actual result:** Frozen dependency installation passed. ESLint failed on four Prettier formatting errors in the new document test file; test and build steps were skipped.
+- **Status:** FAIL — test-file formatting only; no application runtime failure was observed.
+- **Evidence:** Workflow run above; job ID 156942975294.
+- **Defect reference:** Formatting correction committed as fa1fd651f3b577ebe2318e11590cd5b3a9208657 and retested in RUN-20261221-013.
+- **Notes:** Failure retained for traceability.
+
+### RUN-20261221-013 — Document extraction and upload boundary retest (passed)
+
+- **Date/time (timezone):** 2026-12-21 22:17 IST (GitHub run created at 16:46:05 UTC).
+- **Environment:** GitHub Actions, Ubuntu 26.04, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50849805085
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** fa1fd651f3b577ebe2318e11590cd5b3a9208657.
+- **Test IDs:** UNIT-004; CI-001 through CI-004 regression gates.
+- **Preconditions:** Synthetic PDF/TXT/Markdown fixtures; no real documents or patient data; in-memory processing only.
+- **Expected result:** Valid supported files extract readable text, metadata, hashes and chunks; malformed/short/unsupported/oversized inputs fail safely; exact configured size boundary is accepted.
+- **Actual result:** Added tests for a generated one-page text PDF, TXT normalization including NUL removal and repeated-newline collapse, short unreadable text rejection, exact 10 MB acceptance, 10 MB + 1 byte rejection, infinite size rejection, and existing Markdown extraction/ranking and spoofed-PDF/unsupported/empty/oversize cases. All 49 tests across 11 files passed. Frozen install, lint, production build and TypeScript check passed.
+- **Status:** PASS — UNIT-004; PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 156943509271.
+- **Defect reference:** Initial Prettier failure from RUN-20261221-012 closed by retest.
+- **Retest of:** RUN-20261221-012.
+- **Notes:** MIME spoofing and multipart request contract remain API-008. Lint has 8 warnings and 0 errors. Vitest still prints the two-Vite-server cleanup warning after successful completion.
+
+
+### RUN-20261221-014 — Initial chat stream validation test CI attempt (failed lint)
+
+- **Date/time (timezone):** 2026-12-21 22:18 IST.
+- **Environment:** GitHub Actions, Ubuntu 26.04, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50850116824
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 56ad2fbbac8c9e24a9aa2e36ff834d0852ec1424.
+- **Test ID:** API-001.
+- **Expected result:** New chat stream request validation tests and all CI gates pass.
+- **Actual result:** Dependency installation passed. ESLint failed on one Prettier formatting error in the new chat stream test; tests and build were skipped.
+- **Status:** FAIL — test-file formatting only; no application runtime failure was observed.
+- **Evidence:** Workflow run above; job ID 156944727648.
+- **Defect reference:** Formatting corrected in commit 5cb8c3811d87bf57f7b6cd92cd0aa7d0600495bc and retested in RUN-20261221-015.
+- **Notes:** Failure retained for traceability.
+
+### RUN-20261221-015 — Chat stream request validation retest (passed)
+
+- **Date/time (timezone):** 2026-12-21 22:19 IST (GitHub run created at 16:48:33 UTC).
+- **Environment:** GitHub Actions, Ubuntu 26.04, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50850274232
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 5cb8c3811d87bf57f7b6cd92cd0aa7d0600495bc.
+- **Test IDs:** API-001; CI-001 through CI-004 regression gates.
+- **Preconditions:** Direct POST handler invocation; synthetic JSON request bodies; no AI provider invocation or external credentials.
+- **Expected result:** Malformed JSON, missing/empty/short question and over-limit question return HTTP 400 with the documented error; full CI passes.
+- **Actual result:** Added route contract tests for malformed JSON, missing/empty/short question and a question one character above MAX_QUESTION_LENGTH. All invalid requests returned 400 with expected error payloads. Full suite passed 12 files and 52 tests; frozen install, lint, production build and TypeScript check passed.
+- **Status:** PASS — API-001; PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 156945147154.
+- **Defect reference:** Initial Prettier failure from RUN-20261221-014 closed by retest.
+- **Retest of:** RUN-20261221-014.
+- **Notes:** Valid request SSE streaming and cancellation are not covered here; tracked separately under API-002. Lint has 8 warnings and 0 errors. Vitest still prints the two-Vite-server cleanup warning after successful completion.
+
+
+
+### RUN-20261222-016 — Initial chat SSE test attempt (failed lint)
+
+- **Date/time (timezone):** 2026-12-22 10:54 IST (GitHub run created at 05:24:12 UTC).
+- **Environment:** GitHub Actions, Ubuntu, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50980610284
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 0eab960c75dd8a81d0d9de86bc59f1ff7872a8ce.
+- **Test ID:** API-002.
+- **Expected result:** SSE contract tests pass lint, Vitest, production build and TypeScript checks.
+- **Actual result:** Frozen dependency installation passed. ESLint stopped on seven Prettier formatting errors in the new SSE test file; Vitest and build were skipped.
+- **Status:** FAIL — test-file formatting only.
+- **Evidence:** Workflow run above; job ID 157387543651.
+- **Defect reference:** Formatting corrected in commit c6a211922b4d753b12e495b0a5ea073692d4b9c1.
+- **Notes:** Failure retained for traceability.
+
+### RUN-20261222-017 — Chat SSE cancellation assertion attempt (failed test)
+
+- **Date/time (timezone):** 2026-12-22 10:54 IST (GitHub run created at 05:24:58 UTC).
+- **Environment:** GitHub Actions, Ubuntu, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50980724427
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** c6a211922b4d753b12e495b0a5ea073692d4b9c1.
+- **Test ID:** API-002.
+- **Expected result:** Valid SSE framing, pipeline error framing and request cancellation propagation pass.
+- **Actual result:** 54 tests passed and one failed. The cancellation test incorrectly asserted object identity between the original AbortSignal and Request.signal; Request exposes a dependent signal with the same abort state, not the same object.
+- **Status:** FAIL — incorrect test assertion; no application behavior failure was established.
+- **Evidence:** Workflow run above; job ID 157387921417.
+- **Defect reference:** Assertion changed to verify AbortSignal type and aborted state in commit 19ff6d66fba3b2c0135f651c365556cd6b165643.
+- **Notes:** Failure retained; the same assertion was observed again during the subsequent API-003 test run.
+
+### RUN-20261222-018 — Evidence search and SSE regression attempt (failed test)
+
+- **Date/time (timezone):** 2026-12-22 10:55 IST (GitHub run created at 05:25:36 UTC).
+- **Environment:** GitHub Actions, Ubuntu, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50980824489
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** feac6521dc6ad9ff374b150ef1e359a0a6682be3.
+- **Test IDs:** API-002 and API-003.
+- **Expected result:** SSE and evidence-search contract tests pass with full regression checks.
+- **Actual result:** Evidence-search tests passed. Overall suite had 57 passing tests and one failing cancellation assertion (the same signal identity mistake recorded in RUN-20261222-017).
+- **Status:** FAIL — repeated test assertion defect; API-003 assertions passed.
+- **Evidence:** Workflow run above; job ID 157388235941.
+- **Defect reference:** Corrected in commit 19ff6d66fba3b2c0135f651c365556cd6b165643.
+- **Notes:** Failure retained; not treated as an application outage or provider defect.
+
+### RUN-20261222-019 — Chat SSE test TypeScript correction (failed build)
+
+- **Date/time (timezone):** 2026-12-22 10:56 IST (GitHub run created at 05:26:21 UTC).
+- **Environment:** GitHub Actions, Ubuntu, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50980937607
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 19ff6d66fba3b2c0135f651c365556cd6b165643.
+- **Test IDs:** API-002, API-003; CI-004.
+- **Expected result:** All tests, lint, production build and TypeScript checks pass.
+- **Actual result:** Vitest passed 58 tests across 14 files. Production build completed, but TypeScript rejected an explicitly present `signal: AbortSignal | undefined` under exact optional property typing.
+- **Status:** FAIL — test helper typing/build integration only; all 58 test assertions passed.
+- **Evidence:** Workflow run above; job ID 157388622158.
+- **Defect reference:** RequestInit now conditionally spreads the signal only when defined in commit 71753c75adf29d4754a2f8edc30a7fb35b9370d4.
+- **Notes:** Failure retained for traceability.
+
+### RUN-20261222-020 — Chat SSE and evidence-search API retest (passed)
+
+- **Date/time (timezone):** 2026-12-22 10:57 IST (GitHub run created at 05:27:16 UTC).
+- **Environment:** GitHub Actions, Ubuntu, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50981071496
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 71753c75adf29d4754a2f8edc30a7fb35b9370d4.
+- **Test IDs:** API-002, API-003; CI-001 through CI-004.
+- **Preconditions:** Mocked assistant pipeline, PubMed, trusted-source and RAG boundaries; synthetic query/evidence fixtures; no live AI provider or external user data.
+- **Expected result:** SSE success/error/cancellation contract and evidence search validation/partial-failure contract pass; frozen install, lint, tests, build and type-check all pass.
+- **Actual result:** SSE stage/delta/complete frames, headers, error event and request abort propagation passed. Evidence search malformed JSON and query bounds, whitespace normalization, source limit clamping and partial PubMed failure with trusted-source success passed. All 58 tests across 14 files passed; frozen install, lint, production build and TypeScript check passed.
+- **Status:** PASS — API-002 and API-003; PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 157389053826.
+- **Retest of:** RUN-20261222-016 through RUN-20261222-019.
+- **Notes:** Lint has 8 existing warnings and 0 errors. Vitest reports that two Vite servers remain during cleanup after successful test completion; the workflow nevertheless exits successfully.
+
+### RUN-20261222-021 — Registration and login API contract execution (passed)
+
+- **Date/time (timezone):** 2026-12-22 10:58 IST (GitHub run created at 05:28:38 UTC).
+- **Environment:** GitHub Actions, Ubuntu, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50981278666
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** cb69d1f0236225431ddfab0fd4e6f599885ffa1e.
+- **Test IDs:** API-004, API-005; CI-001 through CI-004.
+- **Preconditions:** Synthetic in-memory users only; stable test signing secret; Supabase environment variables removed for the test; no real credentials or live authentication service.
+- **Expected result:** Registration enforces user role and public DTO redaction; login returns correct 401/403/success contracts and valid sessions; full CI passes.
+- **Actual result:** Malformed/invalid registration returned 400; self-registration ignored an attempted admin role and returned a public user without passwordHash; duplicate registration returned 409. Invalid login returned generic 401, inactive account returned 403, and successful login returned a verifiable session and public user only. All 63 tests across 15 files passed; frozen install, lint, production build and TypeScript check passed.
+- **Status:** PASS — API-004 and API-005; PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 157389728197.
+- **Notes:** Lint has 8 existing warnings and 0 errors. Vitest retains the non-failing two-Vite-server cleanup warning.
+
+
+### RUN-20261222-022 — Initial conversation and document upload API test attempt (failed lint)
+
+- **Date/time (timezone):** 2026-12-22 11:01 IST (GitHub run created at 05:31:50 UTC).
+- **Environment:** GitHub Actions, Ubuntu, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50981771720
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 5e7009a9225023772462f0fb539c613acbbabc09.
+- **Test IDs:** UNIT-004, API-006, API-007, API-008.
+- **Expected result:** MIME mismatch validation, conversation ownership and document upload route tests pass all CI gates.
+- **Actual result:** Dependency installation passed. ESLint stopped on Prettier formatting errors in the new conversation and document upload test files; tests and build were skipped.
+- **Status:** FAIL — test formatting only.
+- **Evidence:** Workflow run above; job ID 157391315337.
+- **Defect reference:** Formatting corrected in commit 3db6018631fa1569bdc078b7e0909cbb22086cc6.
+- **Notes:** Failure retained for traceability.
+
+### RUN-20261222-023 — Conversation ownership and document upload retest (passed)
+
+- **Date/time (timezone):** 2026-12-22 11:03 IST (GitHub run created at 05:33:22 UTC).
+- **Environment:** GitHub Actions, Ubuntu, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50982005737
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 3db6018631fa1569bdc078b7e0909cbb22086cc6.
+- **Test IDs:** UNIT-004 extension; API-006, API-007, API-008; CI-001 through CI-004.
+- **Preconditions:** Synthetic in-memory users and files; no live Supabase, provider, or patient data.
+- **Expected result:** MIME mismatch is rejected; protected conversation and document routes enforce authentication and ownership; valid upload succeeds; full CI passes.
+- **Actual result:** Added MIME-to-extension validation while allowing generic application/octet-stream uploads to proceed to content validation. Tested conflicting text/PDF MIME values. Conversation owner CRUD succeeded; cross-user list/read/rename/delete isolation returned expected empty/403 results. Upload tests verified unauthenticated 401, missing file 400, unsupported extension 400, MIME mismatch 400, spoofed PDF 422, valid TXT 201 and owner-scoped listing. All 69 tests across 17 files passed; frozen install, lint, production build and TypeScript check passed.
+- **Status:** PASS — UNIT-004 MIME extension; PASS — API-006, API-007 and API-008; PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 157392075056.
+- **Defect reference:** Initial lint failure from RUN-20261222-022 closed by retest.
+- **Notes:** Lint has 8 existing warnings and 0 errors. Vitest reports a non-failing two-Vite-server cleanup warning.
+
+### RUN-20261222-024 — Admin authorization and RAG evaluation API execution (passed)
+
+- **Date/time (timezone):** 2026-12-22 11:04 IST (GitHub run created at 05:34:26 UTC).
+- **Environment:** GitHub Actions, Ubuntu, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50982170068
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 9a807a8f8d5f6de8d4844857af690f8304f34108.
+- **Test IDs:** API-010, API-012; CI-001 through CI-004.
+- **Preconditions:** Synthetic in-memory standard/admin users; deterministic RAG fixtures; no live provider, Supabase, or patient data.
+- **Expected result:** Admin-only routes deny anonymous and standard users; invalid role and last-admin changes are rejected; deterministic RAG evaluation succeeds for admin; full CI passes.
+- **Actual result:** RAG evaluation returned 401 anonymously, 403 for a standard user and 200 for an admin with the expected deterministic fixture summary. Admin user changes rejected invalid roles with 400 and prevented demoting/deactivating the last active administrator with 409; changing a target role succeeded when another active administrator remained. All 72 tests across 18 files passed; frozen install, lint, production build and TypeScript check passed.
+- **Status:** PASS — API-010 and API-012; PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 157392607424.
+- **Notes:** Lint has 8 existing warnings and 0 errors. Vitest reports a non-failing two-Vite-server cleanup warning.
+
+### RUN-20261222-025 — Initial document analysis API test attempt (failed lint)
+
+- **Date/time (timezone):** 2026-12-22 11:05 IST (GitHub run created at 05:35:40 UTC).
+- **Environment:** GitHub Actions, Ubuntu, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50982363197
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** 5d1ef4a7a2df58f75e24f2e8d26cfac0c168f211.
+- **Test ID:** API-009.
+- **Expected result:** Document ask/summarize contract tests pass all CI gates.
+- **Actual result:** Dependency installation passed. ESLint stopped on two Prettier formatting errors in the new document analysis test file; Vitest and build were skipped.
+- **Status:** FAIL — test formatting only.
+- **Evidence:** Workflow run above; job ID 157393229859.
+- **Defect reference:** Formatting corrected in commit f700249e25ae34ed4f821b92170ab2f4d57461db.
+- **Notes:** Failure retained for traceability.
+
+### RUN-20261222-026 — Document analysis API contract retest (passed)
+
+- **Date/time (timezone):** 2026-12-22 11:06 IST (GitHub run created at 05:36:15 UTC).
+- **Environment:** GitHub Actions, Ubuntu, Node.js 24, Bun 1.5.0.
+- **Workflow URL:** https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50982453146
+- **Branch:** test/phase-a-bun-ci.
+- **Commit SHA:** f700249e25ae34ed4f821b92170ab2f4d57461db.
+- **Test ID:** API-009; CI-001 through CI-004.
+- **Preconditions:** Synthetic in-memory documents and users; all provider API keys removed; no external AI provider or patient data.
+- **Expected result:** Owner-only document question and summary contracts, safe empty/provider-unavailable errors and full CI pass.
+- **Actual result:** Invalid question returned 400; non-owner access returned 403; owner question returned extractive fallback with document chunk citations; empty document chunks returned 422; unavailable AI summarization returned 503. All 74 tests across 19 files passed; frozen install, lint, production build and TypeScript check passed.
+- **Status:** PASS — API-009; PASS — CI-001 through CI-004.
+- **Evidence:** Workflow run above; job ID 157393529994.
+- **Notes:** Lint has 8 existing warnings and 0 errors. Vitest reports a non-failing two-Vite-server cleanup warning.

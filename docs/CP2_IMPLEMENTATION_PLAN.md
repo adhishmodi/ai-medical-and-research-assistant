@@ -318,3 +318,209 @@ The latest GitHub Actions run inspected during this audit completed successfully
 **Install-command discrepancy to resolve:** the workflow currently runs `npm install`, while the test plan describes `npm ci` and the repository contains `bun.lock` rather than a committed `package-lock.json`. The dependency-installation test must remain open until the team standardizes the package manager/lockfile and updates the workflow and test case consistently.
 
 **Next workstream:** begin with the testing workspace. Execute the existing cases in controlled cloud environments, record actual results in `testing/TEST_EXECUTION_LOG.md`, raise defects for failures, and only then change a test status to PASS.
+
+
+## 18. Phase A testing infrastructure execution update — 2026-12-21
+
+This update records the work performed on the separate branch `test/phase-a-bun-ci` and proposed in [PR #3](https://github.com/adhishmodi/ai-medical-and-research-assistant/pull/3). It does not modify the historical 2026-12-21 implementation audit above or claim that this branch has been merged into `main`.
+
+### Package manager and CI correction
+
+- Confirmed that the repository commits `bun.lock` and does not commit `package-lock.json`.
+- Standardized GitHub Actions on Bun with `bun install --frozen-lockfile`.
+- Updated CI to use Node.js 24, matching the Vercel project's configured Node runtime.
+- Updated CI script invocations to `bun run lint`, `bun run test` and `bun run build`.
+- Updated README package-manager instructions and Phase A test protocols.
+
+### Actual automated evidence
+
+- **Branch-head commit:** `50cc88fe7c904281f20a5a37f1eb11958c39875c`.
+- **Workflow:** [RUN-20261221-002](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/50845348665).
+- **Result:** GitHub Actions completed successfully. Frozen dependency installation, lint, Vitest and production build/type-check all passed.
+- **Test IDs:** CI-001, CI-002, CI-003 and CI-004 are PASS for this run only. Full details are in `testing/TEST_EXECUTION_LOG.md`.
+
+### Remaining Phase A work
+
+- **Environment-variable documentation:** `.env.example` lists the current variables, but `BACKEND.md` documents only a subset. Review each variable against its actual code usage and document purpose, required/optional status and server-only handling before marking this check complete.
+- **Vercel smoke test:** Vercel reports a READY preview deployment for the branch-head commit. The available web access could not retrieve the preview home route or `/api/health`; CI-005 remains BLOCKED pending an authorized manual browser test. Do not infer runtime health from deployment state alone.
+- **Merge gate:** Keep PR #3 unmerged until the team reviews the CI configuration and the remaining Phase A items are dispositioned.
+
+### Prioritized next sequence
+
+1. Complete CI-005 through an authorized browser session and record the home-route and `/api/health` results.
+2. Finish the environment-variable documentation review.
+3. Proceed to unit and API/contract tests (Phase B), beginning with existing Vitest coverage and identifying uncovered request/response contracts.
+4. Continue integration, RAG/citation, authentication/authorization, document, UAT, edge-case, security and regression testing without promoting implementation evidence to test evidence.
+
+
+## 19. Vercel package-manager alignment — 2026-12-21
+
+A second Phase A review of the Vercel build logs found that Vercel had a custom install command of `npm install`, even though it detected the repository's `bun.lock`. This was a separate mismatch from GitHub Actions.
+
+### Corrective action and evidence
+
+- Updated the Vercel project's install command to `bun install --frozen-lockfile`.
+- Triggered a new preview deployment from branch `test/phase-a-bun-ci`, commit `feb1a14073b113374d0efad3e39bbdcb5270e202`.
+- Deployment `dpl_G4hvprDn6L3EiYRrHc8dXVFL7TG1` reached **READY**.
+- Its build logs confirm Bun 1.4.4 detected the committed `bun.lock`, installed 399 packages using frozen mode, then ran `bun run build` (`vite build && tsc --noEmit`).
+- Nitro reported the `nodejs24.x` runtime, matching the Vercel project configuration.
+- Detailed evidence is recorded in `testing/TEST_EXECUTION_LOG.md` under RUN-20261221-003.
+
+### Remaining runtime verification
+
+The available web access still cannot retrieve the Vercel preview's home route or `/api/health`. The deployment's READY state and successful build do not prove runtime route health. CI-005 remains BLOCKED until the team performs the authorized browser smoke test and records the HTTP status and sanitized health response.
+
+
+## 20. Phase A environment audit and Phase B test inventory — 2026-12-21
+
+### Environment-variable documentation audit
+
+A source-to-document review compared environment reads in providers.server.ts, health-status.server.ts, auth.server.ts, embeddings.server.ts, supabase.server.ts and rag/index.server.ts with .env.example, BACKEND.md and README setup guidance.
+
+- Found AUTH_TOKEN_SECRET missing from the environment example and backend documentation.
+- Added it to .env.example and documented that a stable random value of at least 16 characters is strongly recommended in production; otherwise the implementation uses a process-local generated fallback.
+- Added the complete environment variable reference with required/optional conditions, provider/model overrides, RAG tuning and admin bootstrap details.
+- Clarified that current /api/health readiness requires Gemini, Supabase and valid RAG embedding configuration, even though non-RAG evidence retrieval can run without Supabase.
+- Updated backend commands to Bun.
+- Static review evidence is CI-006 / RUN-20261221-004. This is documentation review, not runtime authentication testing.
+
+### Phase B test inventory findings
+
+The current source tree contains nine Vitest test files covering citations, health status, authentication/store basics, document processing, query routing, RAG chunking, embedding requests, RAG pipeline/evaluation and Supabase vector retrieval.
+
+The initial inventory review did not find dedicated HTTP API route contract test files. Added planned cases UNIT-001–UNIT-005 and API-001–API-012 to testing/TEST_CASES.md, all NOT RUN. They cover provider configuration, session expiry, user data isolation, document extraction, embedding response validation, chat SSE, evidence search, auth, conversations, uploads, document analysis, admin controls, health and RAG evaluation.
+
+Next: execute existing Vitest baseline, then implement and execute the new unit/API tests incrementally. No API, integration, security, UAT or system case is being marked PASS from code inspection alone.
+
+## 21. Phase B automated baseline — 2026-12-21
+
+After documenting the planned Phase B cases, the standardized CI pipeline was rerun on commit f71ec69345e569a06569538889f0d6cde9a3ed22.
+
+- GitHub Actions run 50846968480 completed successfully.
+- Frozen Bun install passed (399 packages).
+- ESLint passed with 8 warnings and no errors.
+- Vitest passed 9 files and 36 tests.
+- Vite production build and TypeScript check passed.
+- Vitest emitted a cleanup warning after successful tests: two Vite servers prevented clean process exit. This is recorded for investigation; it is not currently classified as a test failure.
+- Execution details: testing/TEST_EXECUTION_LOG.md, RUN-20261221-005.
+
+The 36-test baseline is not a substitute for the planned UNIT-001–UNIT-005 or API-001–API-012 cases; those remain NOT RUN.
+
+## 22. Phase B first unit gap closed — embedding response contract
+
+Source review found that the Gemini embedding client accepted any non-empty vector, even though the configured Supabase pgvector schema and health configuration require 768 dimensions. This could defer a malformed vector failure to the database RPC.
+
+Correction on branch test/phase-a-bun-ci:
+- Validate that the returned embedding is a non-empty array.
+- Require exactly the configured dimension (currently 768).
+- Require every vector element to be finite.
+- Add regression tests for valid 768-dimensional data, wrong vector length and non-numeric/null values.
+
+Evidence: RUN-20261221-006, GitHub Actions run 50847341339, commit 41d1831f5ae5caa6842a17f32e0a7f0afe90dba1. The run passed all 38 tests across 9 files, lint, production build and TypeScript check. UNIT-005 is PASS; all other new UNIT/API cases remain NOT RUN.
+
+The test-runner warning about two Vite servers preventing clean exit remains an open observation for investigation.
+
+## 23. Phase B provider configuration tests — 2026-12-21
+
+Added src/lib/ai/providers.server.test.ts. The tests validate provider configuration without making external network calls:
+- no configured provider keys returns an empty provider list;
+- Gemini, OpenAI, Anthropic and Groq are selected in deterministic order when configured;
+- primary/fallback model overrides are applied;
+- default Gemini model labels are used when no overrides are set;
+- blank and whitespace credentials are ignored.
+
+GitHub Actions run 50847760282 on commit 395e4189824f2d25ac0cfa0dda1dfdb11960be93 passed all 41 tests across 10 files, lint, production build and TypeScript check. UNIT-001 is PASS. Live provider request/response behavior remains untested.
+
+## 24. Phase B session token tests — 2026-12-21
+
+Extended src/lib/platform/auth.server.test.ts to cover:
+- a correctly signed but expired session token is rejected;
+- a token created with a configured stable AUTH_TOKEN_SECRET verifies under that secret;
+- changing the configured secret invalidates the existing token.
+
+Tests use synthetic IDs and test-only secrets. GitHub Actions run 50848088878 on commit 48e64bee72099c79944343deb8561bd198581aae passed 43 tests across 10 files, lint, production build and TypeScript check. UNIT-002 is PASS. Browser cookie/session persistence and cross-instance deployment behavior remain untested.
+
+## 25. Phase B conversation storage isolation test — 2026-12-21
+
+Extended src/lib/platform/auth.server.test.ts with a synthetic two-user storage test:
+- create two users and one conversation for each;
+- verify listConversationsForUser returns only the owning user's record;
+- rename and delete one user's conversation;
+- verify the second user's record remains intact.
+
+The test explicitly removes Supabase test configuration so the synthetic in-memory store is used. GitHub Actions run 50848438157 on commit e7a4135f6ed847ad8e16215a7e46d1097fa8d63e passed 44 tests across 10 files, lint, production build and TypeScript check. UNIT-003 is PASS for store-level listing/isolation only. API route cross-user authorization remains untested and is tracked as API-007.
+
+## 26. Phase B health endpoint API contract test — 2026-12-21
+
+Added src/routes/api/-health.test.ts (hyphen prefix prevents TanStack route generation from treating a test file as a route). The test invokes the actual GET handler with synthetic environment configuration and verifies:
+- complete configuration returns HTTP 200 and ready=true;
+- missing Supabase configuration returns HTTP 503 and ready=false;
+- Cache-Control is no-store;
+- Gemini key, Supabase key and Supabase URL are not disclosed.
+
+Initial attempt RUN-20261221-010 failed the build/type-check due to route-file discovery and handler union typing, although the two assertions passed. The issue was fixed by moving the test to the route-ignored filename and narrowing the handler type. Retest RUN-20261221-011 passed the full suite (11 files / 46 tests), lint, production build and TypeScript check. API-011 is PASS. Historical failure remains documented.
+
+## 27. Phase B document extraction tests — 2026-12-21
+
+Extended src/lib/platform/documents.server.test.ts:
+- built a minimal valid one-page synthetic PDF fixture and verified text extraction, page count, hash and chunks;
+- tested TXT extraction, NUL removal, repeated-newline normalization and short/unreadable text rejection;
+- tested exact 10 MB upload boundary, one byte over the limit and non-finite size;
+- retained Markdown extraction/ranking, spoofed PDF, unsupported extension, empty and oversized file tests.
+
+Initial CI attempt RUN-20261221-012 failed on four Prettier formatting errors in the new test file; formatting was corrected and retest RUN-20261221-013 passed all 49 tests across 11 files, lint, production build and TypeScript check. UNIT-004 is PASS. HTTP multipart/MIME spoofing remains API-008 and has not yet been executed.
+
+## 28. Phase B chat stream request validation — 2026-12-21
+
+Added src/routes/api/chat/-stream.test.ts to invoke the actual POST handler. It verifies:
+- malformed JSON returns HTTP 400;
+- missing, empty and too-short questions return HTTP 400;
+- a question exceeding MAX_QUESTION_LENGTH returns HTTP 400 with the configured boundary in the error message.
+
+Initial CI run RUN-20261221-014 failed on one Prettier formatting issue in the new test file; the formatting was corrected and retest RUN-20261221-015 passed 52 tests across 12 files, lint, production build and TypeScript check. API-001 is PASS. Valid SSE stream framing, provider completion and cancellation remain API-002 and are not yet tested.
+
+
+## 29. Phase B chat streaming and evidence search contracts — 2026-12-22
+
+Added route-level contract tests for `/api/chat/stream` and `/api/evidence/search`.
+
+- API-002 verifies SSE response headers and framing for stage, delta and complete events; pipeline errors are represented as error events; request abort state reaches the assistant pipeline.
+- API-003 verifies malformed JSON, query-length bounds, whitespace normalization, source limit clamping and partial PubMed outage behavior while trusted guidance remains available. No failure message is converted into a fabricated source.
+
+Initial attempts exposed test-only Prettier, AbortSignal identity and exact optional-property typing defects. They are preserved in RUN-20261222-016 through RUN-20261222-019. Retest RUN-20261222-020 passed all 58 tests across 14 files, lint, production build and TypeScript check. API-002 and API-003 are PASS.
+
+## 30. Phase B registration and login API contracts — 2026-12-22
+
+Added `src/routes/api/auth/-auth-contract.test.ts` using synthetic in-memory users and a stable synthetic signing secret.
+
+- API-004 verifies malformed/invalid registration, self-registration forced to the user role, duplicate email conflict and password-hash redaction.
+- API-005 verifies invalid-credential 401, deactivated-account 403, successful login, valid session signature and public user redaction.
+
+RUN-20261222-021 passed 63 tests across 15 files, frozen Bun installation, lint, production build and TypeScript check. API-004 and API-005 are PASS.
+
+
+## 31. Phase B conversation ownership and document upload contracts — 2026-12-22
+
+Added API-006, API-007 and API-008 route contract tests using synthetic in-memory users and documents.
+
+- Protected conversation routes reject missing/malformed sessions; owner CRUD works; another user cannot list, read, rename or delete the owner's conversation.
+- Document upload tests cover authorization, missing file, unsupported extension, MIME mismatch, spoofed PDF and valid synthetic TXT upload.
+- Fixed a validation gap: upload validation now rejects known MIME types that conflict with the filename extension. Generic application/octet-stream is allowed through to content extraction, where PDF magic bytes and readable text checks remain authoritative.
+
+RUN-20261222-022 preserves the initial lint failure; RUN-20261222-023 passed 69 tests across 17 files, lint, production build and TypeScript check. API-006, API-007 and API-008 are PASS.
+
+## 32. Phase B admin authorization and RAG evaluation — 2026-12-22
+
+Added admin API tests for standard-user denial, invalid role values, last-active-administrator protection, permitted role changes when another administrator remains, and deterministic RAG fixture evaluation.
+
+RUN-20261222-024 passed 72 tests across 18 files, frozen Bun installation, lint, production build and TypeScript check. API-010 and API-012 are PASS.
+
+## 33. Phase B document analysis API — 2026-12-22
+
+Added route-level tests for document Q&A and summarization with synthetic in-memory documents and all provider keys removed.
+
+- Owner question requests return extractive fallback answers with chunk citations.
+- Invalid questions return 400 and non-owner requests return 403.
+- Empty document chunks return 422; unavailable AI summarization returns 503.
+
+RUN-20261222-025 preserves the initial lint formatting failure; retest RUN-20261222-026 passed 74 tests across 19 files, lint, production build and TypeScript check. API-009 is PASS. All automated UNIT-001–UNIT-005 and API-001–API-012 cases now have PASS evidence. CI-005 remains blocked pending manual Vercel runtime verification.

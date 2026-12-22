@@ -7,7 +7,9 @@ An educational full-stack web application for exploring medical and biomedical q
 ## Project documentation
 
 - [CP2 Implementation & Testing Plan](docs/CP2_IMPLEMENTATION_PLAN.md) — phased engineering roadmap, module ownership, integration, test strategy, acceptance scenarios and release gates.
-- [CP1 SRS Engineering Baseline](docs/CP1_SRS_BASELINE.md) — concise requirements/scope baseline derived from the CP1 SRS for CP2 traceability. The original signed SRS PDF remains the authoritative source document.\n- [CP2 UI Feature Plan](docs/CP2_UI_FEATURE_PLAN.md) — UI-first feature scope and Google AI Studio instructions; use this as the frontend planning source.\n- [Testing Workspace](testing/README.md) — test strategy, planned test cases, execution evidence log and defect template.
+- [CP1 SRS Engineering Baseline](docs/CP1_SRS_BASELINE.md) — concise requirements/scope baseline derived from the CP1 SRS for CP2 traceability. The original signed SRS PDF remains the authoritative source document.
+- [CP2 UI Feature Plan](docs/CP2_UI_FEATURE_PLAN.md) — UI-first feature scope and Google AI Studio instructions; use this as the frontend planning source.
+- [Testing Workspace](testing/README.md) — test strategy, planned test cases, execution evidence log and defect template.
 
 ## Current architecture
 
@@ -76,14 +78,18 @@ vite.config.ts                 # TanStack Start + Nitro + Tailwind + React
 vercel.json                    # Vercel framework declaration
 ```
 
-## Local development
+## Package manager and runtime
 
-Requirements: Node.js 20+ is recommended.
+- Package manager: **Bun**, using the committed `bun.lock`.
+- CI installs dependencies with `bun install --frozen-lockfile`.
+- Node.js 24 is used by CI and is configured for the Vercel project.
+
+Install Bun using the [official Bun installation instructions](https://bun.sh/docs/installation), then run:
 
 ```bash
 git clone https://github.com/adhishmodi/ai-medical-and-research-assistant.git
 cd ai-medical-and-research-assistant
-npm install
+bun install --frozen-lockfile
 ```
 
 Create a local environment file:
@@ -92,10 +98,11 @@ Create a local environment file:
 cp .env.example .env
 ```
 
-At minimum, configure:
+For live Gemini generation, configure `GEMINI_API_KEY`. For persistent RAG, also configure the Supabase values below. The health endpoint currently reports `ready: true` only when Gemini, Supabase and compatible RAG embedding configuration are all present; see [BACKEND.md](BACKEND.md) for the full variable matrix and session-secret guidance.
 
 ```env
 GEMINI_API_KEY=your_server_side_key
+AUTH_TOKEN_SECRET=your_stable_random_secret_at_least_16_characters
 ```
 
 For RAG, also configure:
@@ -105,23 +112,23 @@ SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_SECRET_KEY=your-server-side-secret-key
 ```
 
-Optional provider keys are documented in .env.example.
+Optional provider keys, RAG tuning settings, administrator bootstrap configuration and all other supported variables are listed in `.env.example`. Keep all secrets server-side; never use a `VITE_` prefix for credentials.
 
 Start development:
 
 ```bash
-npm run dev
+bun run dev
 ```
 
 Quality checks:
 
 ```bash
-npm run lint
-npm test
-npm run build
+bun run lint
+bun run test
+bun run build
 ```
 
-npm run build performs both the Vite production build and a strict TypeScript check.
+The build script performs both the Vite production build and a strict TypeScript check.
 
 ## Backend health
 
@@ -147,7 +154,6 @@ Embeddings use gemini-embedding-001 with 768 dimensions by default. The server u
 ## Safety and grounding
 
 The server:
-
 - validates and normalizes incoming questions;
 - routes urgent and medication queries through safety-focused instructions;
 - retrieves authoritative sources before generation;
@@ -160,6 +166,6 @@ This is an educational research assistant, not a clinical decision system.
 
 ## Deployment
 
-The project is configured for Vercel/TanStack Start through Nitro. Add server-side environment variables in the hosting provider; do not prefix secrets with VITE_.
+The project is configured for Vercel/TanStack Start through Nitro. Add server-side environment variables in the hosting provider.
 
-See BACKEND.md for the backend contract and environment details.
+See [BACKEND.md](BACKEND.md) for the backend contract and environment details.

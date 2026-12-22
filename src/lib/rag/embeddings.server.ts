@@ -40,6 +40,13 @@ export async function embedText(
     );
   const payload = (await response.json()) as { embedding?: { values?: number[] } };
   const values = payload.embedding?.values;
-  if (!values?.length) throw new Error("Gemini embedding response contained no vector.");
+  if (!Array.isArray(values) || values.length === 0) {
+    throw new Error("Gemini embedding response contained no vector.");
+  }
+  if (values.length !== dimensions || !values.every((value) => Number.isFinite(value))) {
+    throw new Error(
+      `Gemini embedding response must contain exactly ${dimensions} finite numeric values.`,
+    );
+  }
   return values;
 }

@@ -57,6 +57,15 @@ export function validateUploadFile(file: { name: string; size: number; type: str
       "Unsupported file type. Upload a PDF (.pdf), plain text (.txt), or Markdown (.md) file.",
     );
   }
+  const mimeType = file.type.split(";")[0]?.trim().toLowerCase() ?? "";
+  const allowedMimeTypes: Record<typeof ext, readonly string[]> = {
+    ".pdf": ["application/pdf", "application/x-pdf", "application/octet-stream"],
+    ".txt": ["text/plain", "application/octet-stream"],
+    ".md": ["text/markdown", "text/x-markdown", "text/plain", "application/octet-stream"],
+  };
+  if (mimeType && !allowedMimeTypes[ext].includes(mimeType)) {
+    throw new Error("File content type does not match the file extension.");
+  }
   if (!Number.isFinite(file.size) || file.size <= 0) {
     throw new Error("The selected file is empty.");
   }
