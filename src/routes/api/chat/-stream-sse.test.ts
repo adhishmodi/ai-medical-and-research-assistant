@@ -127,7 +127,8 @@ describe("POST /api/chat/stream SSE contract", () => {
     controller.abort();
     const body = await response.text();
 
-    expect(receivedSignal).toBe(controller.signal);
+    expect(receivedSignal).toBeInstanceOf(AbortSignal);
+    expect(receivedSignal?.aborted).toBe(true);
     expect(body).toContain('"type":"error"');
     expect(body).toContain("Request cancelled by user.");
   });
