@@ -31,7 +31,7 @@ function makeRequest(signal?: AbortSignal): Request {
       history: [{ role: "user", content: "Earlier question" }],
       ragOptions: { topK: 5 },
     }),
-    signal,
+    ...(signal ? { signal } : {}),
   });
 }
 
