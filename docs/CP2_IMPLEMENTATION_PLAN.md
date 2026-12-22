@@ -478,3 +478,22 @@ Added src/routes/api/chat/-stream.test.ts to invoke the actual POST handler. It 
 - a question exceeding MAX_QUESTION_LENGTH returns HTTP 400 with the configured boundary in the error message.
 
 Initial CI run RUN-20261221-014 failed on one Prettier formatting issue in the new test file; the formatting was corrected and retest RUN-20261221-015 passed 52 tests across 12 files, lint, production build and TypeScript check. API-001 is PASS. Valid SSE stream framing, provider completion and cancellation remain API-002 and are not yet tested.
+
+
+## 29. Phase B chat streaming and evidence search contracts — 2026-12-22
+
+Added route-level contract tests for `/api/chat/stream` and `/api/evidence/search`.
+
+- API-002 verifies SSE response headers and framing for stage, delta and complete events; pipeline errors are represented as error events; request abort state reaches the assistant pipeline.
+- API-003 verifies malformed JSON, query-length bounds, whitespace normalization, source limit clamping and partial PubMed outage behavior while trusted guidance remains available. No failure message is converted into a fabricated source.
+
+Initial attempts exposed test-only Prettier, AbortSignal identity and exact optional-property typing defects. They are preserved in RUN-20261222-016 through RUN-20261222-019. Retest RUN-20261222-020 passed all 58 tests across 14 files, lint, production build and TypeScript check. API-002 and API-003 are PASS.
+
+## 30. Phase B registration and login API contracts — 2026-12-22
+
+Added `src/routes/api/auth/-auth-contract.test.ts` using synthetic in-memory users and a stable synthetic signing secret.
+
+- API-004 verifies malformed/invalid registration, self-registration forced to the user role, duplicate email conflict and password-hash redaction.
+- API-005 verifies invalid-credential 401, deactivated-account 403, successful login, valid session signature and public user redaction.
+
+RUN-20261222-021 passed 63 tests across 15 files, frozen Bun installation, lint, production build and TypeScript check. API-004 and API-005 are PASS.

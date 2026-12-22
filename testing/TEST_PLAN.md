@@ -143,3 +143,12 @@ UNIT-004 is PASS. Tests now exercise a generated one-page text PDF, TXT normaliz
 ### Phase B progress — chat stream validation
 
 API-001 is PASS after correcting one Prettier formatting issue. The route contract test invokes the actual POST handler with malformed JSON, missing/empty/short questions and a question above MAX_QUESTION_LENGTH; each returned 400 with the expected error payload. Evidence: RUN-20261221-015. The suite now has 12 files and 52 passing tests. Valid request SSE streaming/cancellation remains API-002 and NOT RUN.
+
+
+### Phase B progress — chat streaming and evidence search
+
+API-002 and API-003 are PASS. Added route-level tests for valid SSE stage/delta/complete frames, headers, pipeline error framing and request abort propagation; evidence search now tests malformed JSON, query boundaries, whitespace normalization, limit clamping and partial upstream failure without fabricated sources. The initial formatting, assertion and exact-optional-property failures are retained in RUN-20261222-016 through RUN-20261222-019. Retest RUN-20261222-020 passed all CI gates with 58 tests across 14 files.
+
+### Phase B progress — registration and login
+
+API-004 and API-005 are PASS. Synthetic in-memory route tests cover malformed/invalid registration, self-registration role escalation protection, duplicate registration, password-hash redaction, invalid credentials, deactivated accounts, successful login and session verification. RUN-20261222-021 passed all CI gates with 63 tests across 15 files. Remaining API-006 through API-010 and API-012 are still NOT RUN; API-011 remains PASS. Manual Vercel runtime smoke test CI-005 remains BLOCKED pending authorized browser access.
