@@ -105,7 +105,7 @@ These limits are observations from the evaluator's account and access period. Th
 - The evaluator could open original publications where access was available.
 
 **AI limitations and privacy:**
-
+https://docs.consensus.app/api-comparison/pricing-and-privacy#data-privacy-what-happens-to-your-queries
 - The evaluator found that Consensus explicitly explains AI limitations in its official documentation.
 - The evaluator reviewed the privacy policy and recorded that it describes collection of account details, search queries and usage data; encryption for data protection; no use of user data to train AI models; sharing with third-party service providers; and user controls to delete search history and accounts.
 - These privacy statements are recorded as the evaluator's summary of the policy. The exact policy URL and relevant passages should be added to the references before final submission.
