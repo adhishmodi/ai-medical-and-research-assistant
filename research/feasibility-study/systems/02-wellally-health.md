@@ -1,192 +1,216 @@
-# WellAlly Health: Source-Code Repository Investigation
+# WellAlly Health — Feasibility Study
 
 **Project:** AI Medical and Research Assistant  
+**System evaluated:** WellAlly Health  
 **Repository:** https://github.com/huifer/WellAlly-health  
-**Branch investigated:** `main`  
-**Investigation date:** December 24, 2026  
-**Method:** GitHub-only inspection of repository files, command definitions, configuration listings, and documentation  
-**Execution status:** Not executed, cloned, installed, downloaded, or deployed  
-**Target report:** `research/feasibility-study/systems/02-wellally-health.md`
+**Repository branch inspected:** `main`  
+**Evaluation date:** December 24, 2026  
+**Evaluation method:** GitHub-only source-code and documentation inspection  
+**Execution status:** Not cloned, downloaded, installed, configured, or executed
 
-> **Evidence limitation:** This investigation examined the contents of several actual Claude Code command files, specialist definitions, package metadata, and repository directories. It did not exhaustively inspect every file or verify runtime behavior. Findings distinguish implementation instructions from executable source code, documentation claims, and unverified functionality.
-
-## Executive Summary
-
-**WellAlly Health is primarily a Claude Code-based personal health-record management system, not a conventional standalone medical chatbot or scientific research assistant.**
-
-The repository uses Markdown-defined Claude Code commands, specialist instructions, and analysis skills to organize medical records and request AI-assisted analysis. It stores health information in local JSON files and directories rather than requiring a conventional database server.
-
-Three architectural findings are particularly important:
-
-1. **AI integration is command-driven.** Commands such as `/ai`, `/query`, `/consult`, and `/specialist` are defined in Markdown instruction files.
-2. **Document understanding explicitly invokes an AI image-analysis tool.** The `/save-report` instructions name `mcp__4_5v_mcp__analyze_image`, contradicting any assumption that all processing is necessarily offline.
-3. **The repository is primarily a health-record workflow system.** Its inspected commands focus on personal medical records, health analysis, and multidisciplinary consultation rather than scholarly literature retrieval.
-
-Evidence: [AI command](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/ai.md), [query command](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/query.md), [specialist command](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/specialist.md), [save-report command](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/save-report.md), [consultation coordinator](https://github.com/huifer/WellAlly-health/blob/main/specialists/consultation-coordinator.md).
+> **Scope and evidence note:** This report is based on the project's public GitHub repository, including its README, selected Claude Code command definitions, specialist instructions, technical documentation, data-structure documentation, drug-interaction documentation, and package metadata. The repository was inspected remotely through GitHub. No local copy was created and no commands were run. Therefore, this report distinguishes documented features and observed configuration from runtime-verified behavior. The existence of an instruction file does not prove that the described workflow executes correctly.
 
 ---
 
-## 1. AI Integration and Interaction
+## 1. Executive Summary
 
-### 1.1 How Claude Code Is Integrated
+**WellAlly Health is a local-first personal health record (PHR) and personal health information management system that uses AI through Claude Code workflows.** It is not simply a static medical-record database: the repository explicitly defines AI-assisted health question answering, analysis, risk-assessment instructions, report generation, image-based medical document extraction, and specialist consultation workflows.
 
-The repository explicitly identifies Claude Code as its operating environment. The README's quick-start instructions require Claude Code to be opened in the project directory. The repository also contains a `.claude` directory with command definitions, skills, specialists, and local settings.
+However, it is also **not a conventional standalone web chatbot or a scientific medical research assistant**. Its primary purpose is to organize and interpret an individual's own health records, rather than search academic literature, retrieve clinical trials, or synthesize evidence across research papers.
 
-| Finding | Evidence / Explanation | GitHub File Path | Evidence Type |
-| --- | --- | --- | --- |
-| Claude Code is the primary AI interface | README identifies Claude Code as a prerequisite | [`README.md`](https://github.com/huifer/WellAlly-health/blob/main/README.md) | Official repository documentation |
-| Slash commands are used | Markdown command definitions exist under `.claude/commands/` | [`.claude/commands/`](https://github.com/huifer/WellAlly-health/tree/main/.claude/commands) | Configuration observed |
-| Specialist instructions exist | Dedicated specialist Markdown files define roles and analysis requirements | [`specialists/`](https://github.com/huifer/WellAlly-health/tree/main/specialists) | Configuration observed |
-| AI operations are instruction-driven | `/ai` defines operations, inputs, processing instructions, and expected output | [`.claude/commands/ai.md`](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/ai.md) | Configuration observed |
-| Conventional chatbot UI | No standalone chatbot implementation established from inspected files | Repository inspection | Not verified |
+The most important findings are:
 
-**Interpretation:** WellAlly's AI integration is best characterized as a **Claude Code-hosted, instruction-driven workflow**. This differs from a conventional web application in which a frontend communicates with a separately implemented backend API.
+1. **AI integration exists, but it is command- and instruction-driven.** The project is built around Claude Code slash commands, skills, specialist definitions, and subagent-oriented workflows. The `/ai` command explicitly defines a natural-language health chat operation.
+2. **Medical document understanding is a central feature.** The `/save-report` command describes image analysis and extraction of structured laboratory and imaging information. It explicitly names an MCP image-analysis tool, `mcp__4_5v_mcp__analyze_image`.
+3. **The project is data-centric but does not use a conventional database server in its documented design.** Its records are stored as JSON files and organized through filesystem directories and a global `data/index.json` file.
+4. **Specialist and multidisciplinary workflows are specified.** The repository describes 16 clinical specialty domains, specialist instructions, and a coordinator that is instructed to start relevant subagents in parallel and combine their opinions. Runtime execution was not tested.
+5. **Its privacy positioning needs qualification.** The README claims that data stays local and is not uploaded. However, the documented use of Claude Code and a named MCP image-analysis integration means that local file storage alone does not prove that every AI operation is processed entirely offline or that no data is transmitted to an external AI service.
+6. **It is not a direct replacement for our capstone's research-oriented functions.** The inspected repository does not establish scholarly-paper retrieval, PubMed integration, evidence ranking, or citation-grounded synthesis across academic publications.
 
-The inspected [`package.json`](https://github.com/huifer/WellAlly-health/blob/main/package.json) contains empty dependency sections and several scripts that print placeholder messages rather than performing substantive build, lint, or type-check operations. This supports caution against treating the repository as a conventional Node.js application with a verified backend.
-
-### 1.2 `/ai` Command
-
-**File:** [`.claude/commands/ai.md`](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/ai.md)
-
-The command definition lists five operations: `analyze`, `predict`, `chat`, `report`, and `status`.
-
-The inspected instructions describe comprehensive health analysis, risk prediction, question answering, and report generation. For example, `/ai analyze` instructs the AI to read health records, examine correlations and trends, identify anomalies, and generate recommendations.
-
-The document mentions statistical methods including Pearson and Spearman correlation, linear regression, moving averages, CUSUM, and Z-scores. However, these are **specified processing instructions**. Their presence does not establish that independently tested statistical implementations exist for every operation.
-
-| Question | Finding |
-| --- | --- |
-| Is the command AI-oriented? | Yes, according to its definition |
-| Does it support a chat operation? | `chat` is listed |
-| Is it a standalone chatbot? | Not established |
-| Does it process personal health data? | Explicitly instructed |
-| Are all analytical algorithms implemented in executable code? | Not verified |
-| Can it answer arbitrary medical questions? | Not established by the inspected evidence |
-| Does it retrieve academic publications? | Not established |
-
-**Conclusion:** `/ai` is a general health-analysis command interface within Claude Code. Its documented chat operation should not be confused with a separately implemented conversational medical research application.
-
-### 1.3 `/query` Command
-
-**File:** [`.claude/commands/query.md`](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/query.md)
-
-The command defines structured personal-record queries.
-
-| Query | Intended Function |
-| --- | --- |
-| `/query all` | List all records |
-| `/query biochemical` | Retrieve biochemical examination records |
-| `/query imaging` | Retrieve imaging records |
-| `/query recent 5` | Retrieve recent records |
-| `/query date ...` | Filter records by date |
-| `/query abnormal` | Identify abnormal biochemical results |
-
-The instructions explicitly require reading `data/index.json`, selecting relevant records, opening corresponding JSON files, and formatting the results. The command also specifies a default recent-record count and pagination behavior. These are file-oriented retrieval instructions, not evidence of embedding-based semantic search.
-
-**Classification:** Structured file lookup, orchestrated through Claude Code instructions.
-
-### 1.4 `/consult` and `/specialist`
-
-The repository defines multidisciplinary consultation and individual specialist analysis. The [`/specialist` command](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/specialist.md) instructs Claude Code to:
-
-1. Validate the requested specialty.
-2. Read the corresponding specialist definition.
-3. Retrieve relevant health records.
-4. Include chronic-disease records where applicable.
-5. Invoke a specialist subagent through the Task tool.
-6. Display the resulting report.
-
-The instruction explicitly names the Task tool and provides a specialist prompt template. The [consultation coordinator](https://github.com/huifer/WellAlly-health/blob/main/specialists/consultation-coordinator.md) describes selecting specialties based on abnormal findings and symptoms, starting relevant specialist analyses, combining their findings, resolving disagreements, and producing a multidisciplinary report.
-
-**Parallel execution:** Multiple specialist subagents are intended to run concurrently, according to the coordinator. The inspected file specifies parallel invocation as an instruction. Actual concurrent execution, task scheduling behavior, execution traces, and whether every consultation successfully invokes multiple agents were **not verified**.
-
-**Classification:** Parallel specialist analysis is instruction-defined but not runtime-verified.
-
-### 1.5 Multiple AI Providers and Access Costs
-
-The README identifies Claude Code as a prerequisite and names a GLM image-analysis MCP tool. This demonstrates that the design references more than one AI-related component. It does not establish a configurable multi-provider abstraction, automatic fallback, or provider-selection interface.
-
-The inspected repository evidence does not establish exact subscription requirements, supported API-key configuration, model routing, billing arrangements, whether the GLM MCP tool is included with another service, or whether alternative providers can replace Claude Code.
-
-**Classification:** Not verified.
+**Overall classification:** AI-assisted, Claude Code-based personal health record and health-management workflow system.
 
 ---
 
-## 2. Actual Architecture
+## 2. System Overview
 
-### 2.1 Repository Components
+### 2.1 Purpose
 
-| Component | Responsibility | Evidence | Evidence Type |
-| --- | --- | --- | --- |
-| `.claude/commands/` | Claude Code command definitions | Directory and command contents | Configuration observed |
-| `commands/` | Additional command definitions | Repository directory | Configuration observed |
-| `.claude/specialists/` | Specialist role instructions | Referenced by `/specialist` | Configuration observed |
-| `specialists/` | Specialist definitions and consultation coordinator | Repository files | Configuration observed |
-| `skills/` | Specialized health-analysis instructions | Skill directories | Configuration observed |
-| `data-example/` | Example health data and index | Repository directory | Configuration observed |
-| `scripts/` | Supporting scripts | Directory identified; execution not tested | Not verified |
-| `docs/` | Data structures, technical details, and user guides | Documentation files | Official repository documentation |
-| `todo/` | Proposed functionality and implementation plans | TODO documentation | Official repository documentation |
-| `package.json` | Project metadata and npm scripts | Inspected file | Configuration observed |
+The repository describes WellAlly Health as a personal health record system that organizes medical reports, prescriptions, imaging records, medications, allergies, health measurements, and other personal health information.
 
-### 2.2 Architecture Flow
+The stated goal is to convert information that may be scattered across paper reports, images, and other records into a structured, searchable local knowledge base.
 
-The following represents the **documented workflow**, not a runtime trace.
+Its intended users are individuals who want to maintain and review their own health information. The project also provides workflows for AI-assisted interpretation and multidisciplinary health analysis.
+
+**Source:** [Project README](https://github.com/huifer/WellAlly-health/blob/main/README.md)
+
+### 2.2 Main Feature Areas
+
+| Feature area | Repository-described capability |
+|---|---|
+| Personal health records | Store profile information, allergies, medications, medical reports, imaging, surgeries, and other records |
+| Medical document understanding | Extract structured information from images of laboratory reports and medical documents |
+| AI health interaction | Natural-language question answering through the `/ai chat` command |
+| Health analysis | Analyze personal health records, trends, and correlations according to command instructions |
+| Risk assessment | Define risk-prediction workflows for selected health risks |
+| Specialist analysis | Use specialist-specific instructions for focused analysis |
+| Multidisciplinary consultation | Coordinate multiple specialty analyses and combine their findings |
+| Drug-interaction management | Maintain and query a structured drug-interaction rules file |
+| Radiation tracking | Record imaging-related radiation information and calculate cumulative exposure according to documented formulas |
+| Lifestyle and wellness | Provide analysis skills for areas such as sleep, nutrition, fitness, and mental health |
+
+These are capabilities described in the repository. They were not functionally tested in this evaluation.
+
+---
+
+## 3. AI Integration and User Interaction
+
+### 3.1 Claude Code as the AI Interface
+
+The README identifies Claude Code as a prerequisite. Its quick-start instructions ask the user to open Claude Code in the project directory and interact with the system using slash commands.
+
+The repository contains:
+- `.claude/commands/` — command definitions.
+- `specialists/` and related specialist instruction files — specialty roles and consultation guidance.
+- `skills/` — reusable analysis instructions.
+- `data-example/` — example health-data structures.
+
+This architecture differs from a conventional chatbot application with a dedicated browser-based chat interface, frontend, backend API, and separately deployed model service.
+
+**Important distinction:** WellAlly does have a documented conversational AI operation, but the inspected repository does not establish a standalone chatbot UI. Its interaction model is primarily Claude Code's command-line interface and instruction files.
+
+### 3.2 The `/ai` Command
+
+**Source:** [`.claude/commands/ai.md`](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/ai.md)
+
+The `/ai` command definition lists five operations:
+
+| Operation | Intended purpose |
+|---|---|
+| `/ai analyze` | Analyze personal health data, identify patterns, trends, and anomalies, and generate suggestions |
+| `/ai predict` | Estimate selected health risks using named risk-scoring approaches |
+| `/ai chat` | Answer natural-language questions about the user's health data |
+| `/ai report` | Generate a health report, with an HTML report-generation workflow described |
+| `/ai status` | Display AI feature configuration and status information |
+
+The command file describes `/ai chat` as a natural-language health question-answering operation. Its examples include questions about average sleep duration, recent weight, blood-pressure trends, relationships between exercise and sleep, and personal health risks.
+
+The specified chat workflow is:
+
+1. Parse the user's query and identify intent and entities.
+2. Retrieve relevant personal health data.
+3. Perform the required analysis, such as statistical, trend, or correlation analysis.
+4. Generate a natural-language response.
+5. Provide relevant suggestions and possible follow-up operations.
+
+This is evidence of an explicitly documented AI chat workflow. It should not be dismissed as a database-only project. At the same time, the command file is a Markdown instruction specification; the evaluation did not execute it or verify the quality of its answers.
+
+### 3.3 Analysis and Risk-Prediction Instructions
+
+The `/ai analyze` definition describes reading user profile and health data, performing correlation analysis, trend analysis, and anomaly detection, and generating a report.
+
+It names methods including:
+- Pearson and Spearman correlation.
+- Linear regression and moving averages.
+- CUSUM and Z-score anomaly detection.
+
+The `/ai predict` definition names Framingham risk scoring and ADA risk scoring for selected risk categories.
+
+These are methods and workflows specified by the command documentation. Their inclusion does **not** prove that every calculation is implemented in executable code, validated against clinical datasets, or clinically accurate. No risk-prediction experiment was performed.
+
+### 3.4 Specialist and Multidisciplinary Consultation
+
+**Sources:**
+- [Specialist command](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/specialist.md)
+- [Consultation coordinator](https://github.com/huifer/WellAlly-health/blob/main/specialists/consultation-coordinator.md)
+
+The specialist command describes a workflow that:
+1. Validates the requested specialty.
+2. Reads the corresponding specialist definition.
+3. Retrieves relevant health records and, where applicable, chronic-disease tracking data.
+4. Uses the Claude Code Task tool to start a specialist subagent.
+5. Displays the resulting analysis.
+
+The consultation coordinator describes a multidisciplinary process:
+1. Assess the case and identify relevant specialties.
+2. Select specialists based on symptoms and abnormal findings.
+3. Start relevant specialist subagents in parallel.
+4. Collect and integrate the separate analyses.
+5. Prioritize findings and produce an overall report and follow-up suggestions.
+
+The README lists 16 specialty domains, including cardiology, dermatology, endocrinology, gastroenterology, geriatrics, gynecology, hematology, neurology, oncology, orthopedics, pediatrics, psychiatry, respiratory medicine, urology, and nephrology, as well as general practice.
+
+**Evaluation limitation:** Parallel subagent execution is specified in the instructions, but no live consultation was run. Actual task scheduling, successful parallel execution, cross-agent state handling, and the clinical quality of the combined report remain unverified.
+
+### 3.5 Is It a Chatbot?
+
+The answer depends on what is meant by chatbot:
+
+- **AI conversational capability:** Yes. The `/ai chat` command explicitly describes natural-language question answering.
+- **Standalone chatbot interface:** Not established by the inspected repository. The documented interface is Claude Code and its slash commands.
+- **General medical research chatbot:** Not established. The primary context is the user's personal health record, not a scholarly literature corpus.
+- **AI-powered workflow system:** Yes, according to the command, skill, and specialist definitions.
+
+Therefore, the most accurate description is **an AI-assisted personal health management system with command-based conversational interaction**, rather than a conventional standalone medical chatbot.
+
+---
+
+## 4. Technical Architecture
+
+### 4.1 Architecture Components
+
+| Component | Responsibility | Evidence |
+|---|---|---|
+| Claude Code | Main AI interaction environment | README prerequisite and command workflow |
+| Slash commands | Define user-facing operations and instructions | `.claude/commands/` |
+| Skills | Reusable domain-specific analysis instructions | `skills/` |
+| Specialist definitions | Define specialty-specific analysis roles | `specialists/` and `.claude/specialists/` |
+| Consultation coordinator | Describe specialty selection and opinion integration | `specialists/consultation-coordinator.md` |
+| JSON files | Store structured personal health information | README and technical documentation |
+| Filesystem directories | Organize records by category and date | README and technical documentation |
+| Global index | Locate records and support file-oriented queries | `data/index.json` and query command |
+| MCP image-analysis tool | Support image-based medical document understanding | `save-report.md` |
+
+### 4.2 Documented Workflow
+
+The following diagram represents the repository's documented design, not a runtime trace.
 
 ```mermaid
 flowchart TD
-    A[User in Claude Code] --> B[Slash Command]
-    B --> C[Markdown Command Instructions]
-    C --> D[Read Local Health Records]
-    D --> E[JSON Files and Global Index]
-    C --> F[AI Analysis or File Processing]
-    F --> G[Specialist Instructions]
-    G --> H[Subagent Analysis]
-    H --> I[Consultation Coordinator]
-    I --> J[Combined Health Report]
-    F --> K[Structured Record Updates]
-    K --> E
+    A[User] --> B[Claude Code]
+    B --> C[Slash Command]
+    C --> D[Command Instructions and Skills]
+    D --> E[Read Personal Health Records]
+    E --> F[JSON Files and Global Index]
+    D --> G[AI Analysis or Image Analysis]
+    G --> H[Specialist Instructions]
+    H --> I[Specialist Subagents]
+    I --> J[Consultation Coordinator]
+    J --> K[Combined Health Analysis]
+    G --> L[Structured Report or Record]
+    L --> F
 ```
 
-The diagram is based on the command definitions and specialist documentation. It does not establish that every described step has been executed successfully.
+### 4.3 Conventional Backend and Application Stack
 
-### 2.3 Consultation Coordinator
+The inspected repository is primarily organized around Claude Code configuration, Markdown instructions, local data files, and supporting scripts. The inspected `package.json` declares no npm runtime dependencies and its build, lint, type-check, test, and formatting scripts are placeholder commands that print messages and exit successfully.
 
-**File:** [`specialists/consultation-coordinator.md`](https://github.com/huifer/WellAlly-health/blob/main/specialists/consultation-coordinator.md)
+This does not prove that no executable Python or shell scripts exist elsewhere in the repository. It does mean that the package metadata does not demonstrate a conventional, fully implemented Node.js backend or a meaningful automated test pipeline.
 
-The coordinator defines five stages:
-
-1. Case assessment.
-2. Specialist selection.
-3. Parallel consultation.
-4. Opinion integration.
-5. Recommendation generation.
-
-Specialist selection is described using mappings between symptoms or abnormal findings and relevant specialties. For example, the coordinator associates glucose-related abnormalities with endocrinology and cardiovascular indicators with cardiology.
-
-Its output template includes patient summary, participating specialties, individual analyses, prioritized findings, integrated recommendations, monitoring suggestions, follow-up plans, and medical disclaimers.
-
-**Important:** This is a Markdown role-and-workflow specification, not evidence of an independently implemented scheduling engine or validated medical decision algorithm.
-
-### 2.4 Conventional Backend Assessment
-
-The inspected evidence supports a Claude Code workflow architecture rather than a conventional deployed application backend. Notably, `package.json` exposes placeholder build and quality-check scripts and no declared runtime dependencies.
-
-This does not prove that no executable scripts exist elsewhere in the repository. It does mean that a complete conventional backend was **not established by the files inspected**.
-
-**Architectural classification:** Claude Code-centered personal health information workflow with local file persistence.
+**Architecture classification:** Claude Code-centered AI workflow with local file-based persistence, rather than a verified deployed web application with a conventional database-backed API.
 
 ---
 
-## 3. Storage and Database
+## 5. Database and Data Storage
 
-### 3.1 Storage Model
+### 5.1 Storage Model
 
-The [technical documentation](https://github.com/huifer/WellAlly-health/blob/main/docs/technical-details.md) describes JSON files, filesystem directories, date-based organization, a global index, and backups of original report images. The README also identifies Markdown as part of the storage and reporting approach.
+The README and technical documentation describe JSON files and a filesystem directory structure. The project explicitly states that it does not require a database server.
 
-### 3.2 Directory Structure
+The data is organized by record type and, for medical reports, by date or month. The system uses a global index file to locate records.
 
-The documented personal-data layout includes:
+### 5.2 Example Data Structure
+
+The repository describes a data layout similar to:
 
 ```text
 data/
@@ -195,6 +219,8 @@ data/
   radiation-records.json
   index.json
   interactions/
+    interaction-db.json
+    interaction-logs/
   medications/
   生化检查/
   影像检查/
@@ -202,339 +228,306 @@ data/
   出院小结/
 ```
 
-This is the structure described by the repository, not a claim that populated user records are present in GitHub.
+This is the documented structure. It does not mean that populated personal health records are publicly available in the repository.
 
-### 3.3 Global Index
+### 5.3 Global Index and Query Mechanism
 
-The `/save-report` instructions define an index containing record identifiers, types, dates, and relative file paths. The `/query` command reads this index to locate stored records. Consequently, the index serves as a **file-based record locator**, not a vector index or relational database index.
+**Sources:**
+- [Query command](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/query.md)
+- [Save-report command](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/save-report.md)
+- [Data structure documentation](https://github.com/huifer/WellAlly-health/blob/main/docs/data-structures.en.md)
 
-Evidence: [save-report](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/save-report.md), [query](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/query.md), [example index](https://github.com/huifer/WellAlly-health/blob/main/data-example/index.json).
+The `/query` command instructs Claude Code to read `data/index.json`, select matching records, open their corresponding JSON files, and format the results.
 
-### 3.4 Record Operations
+Documented query types include:
+- All records.
+- Biochemical records.
+- Imaging records.
+- Most recent records.
+- Records for a specified date.
+- Abnormal biochemical results.
 
-| Operation | Evidence | Classification |
-| --- | --- | --- |
-| Create | `/save-report` specifies generating JSON and copying images | Instruction-defined |
-| Read | `/query` specifies index lookup and JSON reads | Instruction-defined |
-| Update | `/save-report` specifies updating the global index | Instruction-defined |
-| Delete | General record-deletion implementation not verified | Not verified |
-| Date filtering | Explicitly specified in `/query` | Instruction-defined |
-| Abnormal-result filtering | Explicitly specified in `/query` | Instruction-defined |
-| Semantic retrieval | No embedding-based implementation established | Not verified |
+This is structured, index-based file retrieval. The inspected files do not establish vector embeddings, semantic retrieval, or a vector database.
 
-### 3.5 Database Classification
+### 5.4 Database Classification
 
-WellAlly is **data-centric**, but the inspected design is not **database-server-centric**. It manages structured records, yet its documented persistence mechanism is JSON and filesystem storage.
+| Database concept | Finding |
+|---|---|
+| Relational database server | Not established |
+| NoSQL database server | Not established |
+| Vector database | Not established |
+| JSON-based structured storage | Documented |
+| Filesystem-based record organization | Documented |
+| Global file index | Documented |
+| Semantic vector search | Not established |
 
-The reviewed files did not establish a relational database, NoSQL server, vector database, or embedding index.
-
-- **Data-centric:** The application revolves around stored health information.
-- **Database-server-centric:** The application depends on a dedicated database management system.
-
-WellAlly fits the first description based on the available evidence.
-
-### 3.6 Academic Literature Retrieval
-
-The inspected personal-record query command searches local health records, not academic publications. No PubMed, Crossref, Semantic Scholar, or scholarly literature retrieval integration was established in the reviewed implementation files.
-
-**Conclusion:** Academic research-paper retrieval and citation-grounded literature synthesis remain **not verified**.
+WellAlly is **data-centric**, because its workflows depend on personal health records. However, it is not database-server-centric in the conventional sense. Its documented storage model is JSON and filesystem-based.
 
 ---
 
-## 4. Medical Document Understanding
+## 6. Medical Document Understanding
 
-### 4.1 `/save-report` Implementation
+### 6.1 Image-Based Record Ingestion
 
-**File:** [`.claude/commands/save-report.md`](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/save-report.md)
+**Source:** [`.claude/commands/save-report.md`](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/save-report.md)
 
-This is one of the strongest pieces of implementation-level evidence in the repository. The command instructs Claude Code to:
+The `/save-report` command describes accepting an image path and extracting structured information from a medical report.
 
-1. Accept a local image path.
-2. Validate an optional examination date.
-3. Read the image.
-4. Invoke an image-analysis tool.
-5. Identify the report category.
-6. Extract structured information.
-7. Generate a JSON record.
-8. Preserve the original image.
-9. Update the global index.
+The documented workflow includes:
+1. Validate an optional examination date.
+2. Read the image.
+3. Invoke the named image-analysis tool `mcp__4_5v_mcp__analyze_image`.
+4. Identify whether the report is biochemical or imaging-related.
+5. Extract the relevant fields.
+6. Generate a JSON record.
+7. Preserve a copy of the original image.
+8. Update the global index.
+9. Report the saved record and extracted summary to the user.
 
-The named image-analysis tool is `mcp__4_5v_mcp__analyze_image`. This invocation appears directly in the command instructions.
+### 6.2 Types of Information to Extract
 
-### 4.2 Extracted Information
+For biochemical reports, the command specifies extraction of:
+- Examination date and institution.
+- Test names and measured values.
+- Units and reference ranges.
+- Abnormality indicators.
 
-| Data Category | Specified Fields |
-| --- | --- |
-| Examination date | Sampling, submission, testing, or report date |
-| Institution | Hospital or laboratory name |
-| Laboratory tests | Test name, value, unit |
-| Reference intervals | Minimum and maximum values |
-| Abnormal results | Abnormality markers |
-| Imaging | Examination type and anatomical region |
-| Imaging findings | Descriptions and measurements |
-| Lesions | Location, size, morphology, characteristics |
-| Conclusion | Report impression or conclusion |
+For imaging reports, it specifies extraction of:
+- Examination type and body part.
+- Findings and descriptions.
+- Measurements and lesion dimensions.
+- Relevant imaging characteristics.
+- Report conclusion or diagnostic impression.
 
-The command provides distinct prompt templates for biochemical reports and multiple imaging categories.
+The command contains different prompt templates for modalities such as ultrasound, X-ray, CT, MRI, endoscopy, pathology, ECG, mammography, and PET-CT.
 
-### 4.3 Validation
+### 6.3 Validation Instructions and Limitations
 
-The command specifies date-format checking, date-source priority rules, standardized date representation, missing-value handling, preservation of original numerical formats, and asking the user when the report type cannot be identified.
+The command specifies date-priority rules, date-format normalization, missing-value handling, preservation of original numerical values, and asking the user when the report type cannot be identified.
 
-These are useful validation instructions. However, the inspected evidence does not establish an independently tested OCR accuracy benchmark, deterministic schema validator, or clinician-reviewed extraction process.
+These are useful documented safeguards. However:
+- OCR or image-extraction accuracy was not measured.
+- No benchmark or test dataset was evaluated.
+- No clinician-reviewed extraction results were inspected.
+- The reliability of the extracted medical information was not established.
 
-**Classification:** AI instruction with specified validation procedures; runtime accuracy not verified.
-
-### 4.4 Image Processing and Privacy
-
-The report-processing workflow explicitly names an MCP image-analysis tool. Therefore, it is inaccurate to assume that image recognition is performed entirely locally.
-
-At the same time, the command file alone does not prove the exact network destination, provider infrastructure, or payload transmitted during an actual invocation.
-
-- **Verified:** An external-tool-style AI image-analysis integration is specified.
-- **Not verified:** Whether the tool transmits complete images externally in every configuration, where processing occurs, or whether local alternatives are available.
+**Classification:** AI image-analysis integration and structured extraction are explicitly specified; runtime accuracy is not verified.
 
 ---
 
-## 5. Medical Intelligence Features
+## 7. Other Health-Management Features
 
-The repository mixes instruction-driven AI workflows, structured record lookups, and documented calculations. These categories must remain separate.
+### 7.1 Drug-Interaction Database
 
-| Feature | Evidence / Explanation | Relevant Path | Classification |
-| --- | --- | --- | --- |
-| Drug interactions | README advertises interaction database and severity system | [`README.md`](https://github.com/huifer/WellAlly-health/blob/main/README.md); [`docs/drug-interaction-database.md`](https://github.com/huifer/WellAlly-health/blob/main/docs/drug-interaction-database.md) | File/database-oriented feature documented; detailed implementation not fully verified |
-| Drug-disease interactions | Advertised in README | `README.md` | Official repository documentation |
-| Drug-food interactions | Advertised in README | `README.md` | Official repository documentation |
-| Severity levels | A/B/C/D/X described | `README.md` | Documented classification |
-| Radiation calculations | BSA adjustment and decay model described | [`docs/technical-details.md`](https://github.com/huifer/WellAlly-health/blob/main/docs/technical-details.md) | Deterministic calculation design documented |
-| Health trends | Statistical analysis described in AI instructions | `.claude/commands/ai.md` | AI instructions plus proposed analytical methods |
-| Symptom tracking | Dedicated command and data-source documentation | `commands/symptom.md`; `skills/health-trend-analyzer/data-sources.md` | Structured record workflow documented |
-| Multispecialty consultation | Coordinator defines specialist selection and synthesis | `specialists/consultation-coordinator.md` | AI/subagent instruction |
-| Individual specialist analysis | Task-based specialist invocation specified | `.claude/commands/specialist.md` | AI/subagent instruction |
-| Health recommendations | Included in specialist and AI report templates | `.claude/commands/ai.md`; `specialists/consultation-coordinator.md` | AI-generated recommendation workflow |
-| Follow-up suggestions | Coordinator output template includes follow-up plans | `specialists/consultation-coordinator.md` | AI instruction |
+**Source:** [Drug interaction database documentation](https://github.com/huifer/WellAlly-health/blob/main/docs/drug-interaction-database.md)
 
-The source documents establish intended behavior, but not clinical accuracy or successful execution.
+The repository documents a structured interaction rules file at `data/interactions/interaction-db.json`.
 
-### 5.1 Radiation Dose Calculation
+The documentation describes four categories:
+- Drug–drug interactions.
+- Drug–disease interactions.
+- Drug–dose conflicts.
+- Drug–food interactions.
 
-The technical documentation describes examination-type dose values, body surface area adjustment, Mosteller BSA formula, cumulative exposure tracking, and a historical decay model.
+It also describes five severity levels: A, B, C, D, and X, with associated management recommendations and monitoring information.
 
-This is a **documented deterministic calculation design**, not necessarily an LLM-powered operation. The documentation's decay assumptions should not be interpreted as independently validated patient-specific radiation-risk estimates.
+The documentation describes a data format with interaction type, drug or disease information, severity, mechanism, clinical impact, recommendations, management, evidence references, and metadata.
 
-### 5.2 Health Trend Analysis
+The presence of this documentation and data format does not establish that the database is comprehensive, current, clinically validated, or equivalent to a professional drug-information service. The underlying rule set was not exhaustively audited in this evaluation.
 
-The repository contains a [health-trend analysis skill](https://github.com/huifer/WellAlly-health/blob/main/skills/health-trend-analyzer/data-sources.md) with documented data sources, including profile information, symptoms, mood, diet, medication logs, laboratory results, and radiation records.
+### 7.2 Radiation Tracking
 
-The documentation describes time-series record structures and examples of file-reading logic. However, examples inside Markdown documentation do not establish that every analytical function is implemented as executable source code.
+The README and technical documentation describe radiation-record tracking, body-surface-area adjustment, cumulative exposure, and a decay model. The technical documentation names the Mosteller formula for body surface area and describes a 50% per year decay assumption.
 
----
+These are repository-described calculation methods. Their clinical appropriateness, implementation accuracy, and validation were not tested.
 
-## 6. Privacy and Security Verification
+### 7.3 Lifestyle and Wellness Skills
 
-### 6.1 The Main Privacy Concern
+The README lists 20 reusable analysis skills, covering areas such as:
+- Sleep.
+- Nutrition and diet.
+- Fitness.
+- Mental health.
+- Health trends.
+- Infection.
+- Rehabilitation.
+- Occupational health.
+- Traditional Chinese Medicine constitution analysis.
 
-The README describes WellAlly as local-first and claims that data remains on the user's machine. That claim requires qualification because the project also depends on Claude Code and explicitly references an AI image-analysis MCP tool.
+The project also describes workflows for child and family health, women's and men's health, chronic disease management, and lifestyle tracking.
 
-| Area | Evidence | Assessment |
-| --- | --- | --- |
-| Local storage | JSON and filesystem design documented | Supported |
-| Local record organization | Date-based directories and index | Supported |
-| Local-only AI inference | Not established | Not verified |
-| External AI provider communication | Claude Code is required | External inference risk; exact data flow not audited |
-| Image-analysis service | MCP image-analysis tool explicitly named | External-tool integration specified |
-| Image transmission | Exact payload and destination not inspected | Not verified |
-| Local encryption | Technical documentation describes encryption as future work | Not established as implemented |
-| Authentication | No standalone application authentication established | Not verified |
-| Filesystem permissions | Documentation relies on OS permissions | Documented |
-| Retention policy | No enforceable policy established | Not verified |
-| Telemetry | README claims none | Not independently verified |
-| External health integrations | WellAlly skill describes Fitbit/Oura integration concepts | Documented; actual communication not tested |
-
-The technical documentation explicitly identifies file-level encryption as a future capability rather than a completed feature.
-
-### 6.2 External Integrations
-
-The [`skills/wellally-tech/SKILL.md`](https://github.com/huifer/WellAlly-health/blob/main/skills/wellally-tech/SKILL.md) file describes integrations involving Apple Health, Fitbit, Oura Ring, and the WellAlly knowledge base. It references API-oriented integrations, OAuth, imports, and external article links.
-
-These descriptions demonstrate that the project's broader design is not exclusively concerned with offline data sources. However, the reviewed skill is primarily an instruction document. Actual API communication was not executed or independently verified.
-
-### 6.3 Security Conclusion
-
-**Local file storage does not establish local-only processing.**
-
-> WellAlly Health uses a local-first file storage design, but the inspected AI command architecture does not substantiate the README's blanket claim that no data leaves the user's machine.
-
-The exact external data flows require further configuration and runtime inspection, which was outside the permitted evaluation scope.
+These features broaden WellAlly beyond a simple document archive, but their output quality and runtime behavior remain untested.
 
 ---
 
-## 7. Documentation Inconsistencies
+## 8. Privacy, Security, and Medical Safety
 
-### 7.1 Specialist Counts
+### 8.1 Local Storage Claims
 
-The documentation contains different specialist counts. The README advertises 16 specialty domains. The specialist README lists 13 specialties plus a general coordinator. The older technical documentation mentions nine major specialties.
+The README describes the system as local-first and states that health records are stored in local files, without cloud uploads or an external database.
 
-However, the currently inspected root `specialists/` directory contains **16 specialty/domain files**, excluding `consultation-coordinator.md` and `README.md`. Those files include `general.md`, `geriatrics.md`, and `urology.md`.
+The technical documentation also describes local filesystem storage and operating-system file permissions. It identifies file-level encryption as a future possibility rather than an already implemented protection.
 
-| Source | Count | Assessment |
-| --- | --- | --- |
-| README | 16 | Consistent with the inspected directory count |
-| Specialist README | 13 plus general | Appears outdated relative to directory listing |
-| Technical details | 9 | Appears to describe an earlier or narrower design |
-| Root specialist directory | 16 specialist/domain Markdown files | Directly observed |
-| Consultation coordinator | 1 additional file | Directly observed |
+### 8.2 Important Qualification About AI Processing
 
-The directory count establishes file presence, not that all 16 specialists are correctly routed or functionally operational.
+The repository's privacy statements must be interpreted carefully.
 
-Sources: [specialists directory](https://github.com/huifer/WellAlly-health/tree/main/specialists), [specialists README](https://github.com/huifer/WellAlly-health/blob/main/specialists/README.md), [technical details](https://github.com/huifer/WellAlly-health/blob/main/docs/technical-details.md).
+- Personal records are documented as being stored locally in JSON files and directories.
+- The system relies on Claude Code for its AI interaction model.
+- The `/save-report` command explicitly invokes `mcp__4_5v_mcp__analyze_image` for image analysis.
+- The README also identifies Claude Code and an AI image-recognition integration as part of the project.
 
-### 7.2 Slash Command Count
+Therefore, **local data storage does not by itself prove that every AI operation is fully offline**. The inspected repository does not establish the exact network behavior, data-transmission configuration, provider retention policy, or whether all AI processing can be performed locally.
 
-The README claims 62 slash commands. The `.claude/commands/` directory visibly contains numerous Markdown command definitions, and the root `commands/` directory contains a corresponding collection.
+The roadmap mentions a local LLM option for fully offline operation, which should be treated as a planned direction rather than an already verified feature.
 
-However, the retrieved directory listings do not establish a complete, independently validated count of active, unique commands.
+### 8.3 Security and Medical Safety
 
-**Conclusion:** The claim of 62 commands is documented, but a definitive active-command count was not established during this inspection.
+The README states that the project is not a medical device and that its analysis must not replace professional medical advice. It also states that the system does not provide specific medication dosages, directly prescribe prescription medicines, or predict life prognosis.
 
-### 7.3 Analysis Skill Count
-
-The README advertises 20 specialized analysis skills. The inspected root [`skills/` directory](https://github.com/huifer/WellAlly-health/tree/main/skills) lists **19 named directories**, including `wellally-tech` and `emergency-card`.
-
-This creates a counting ambiguity: some directories may be supporting utilities rather than analysis skills, additional skills may exist under `.claude/skills/`, and the README may use a different classification.
-
-Therefore, the correct finding is **19 root skill directories observed**, not proof that the repository contains only 19 skills overall.
-
-### 7.4 Local Privacy Claim
-
-The README's local-only statement conflicts with the broader architectural implication of Claude Code and named AI image-analysis tooling. This is a **documentation qualification issue**, not evidence that a particular image was transmitted externally during this investigation.
-
-### 7.5 Planned Versus Implemented Features
-
-The technical documentation identifies future capabilities including file encryption, additional export formats, expanded trend visualization, data synchronization, and backup functionality.
-
-These must not be reported as completed implementations based solely on their appearance in documentation. The [`todo/` directory](https://github.com/huifer/WellAlly-health/tree/main/todo) also contains feature proposals. Their presence should not be treated as implementation evidence.
+These disclaimers are important, but they do not constitute independent clinical validation or a security audit.
 
 ---
 
-## 8. Comparison With Our Capstone
+## 9. Technical Strengths and Limitations
 
-Our project aims to provide conversational medical question answering, RAG, semantic search, scientific paper retrieval, citations, and cross-study evidence synthesis. WellAlly has a different primary emphasis.
+### 9.1 Strengths
 
-| Capability | WellAlly Health | Our Project Objective |
-| --- | --- | --- |
-| Primary purpose | Personal health-record management | Medical and scientific research assistance |
-| Main interaction | Claude Code commands | Conversational medical interface |
-| Data source | Local personal health records | Scientific publications and medical information |
-| Storage | JSON and filesystem | Architecture determined by our implementation |
-| Medical document processing | AI image-analysis instructions | Research-oriented document understanding |
-| Medical QA | Health-oriented AI command documented | Core requirement |
-| Scientific paper retrieval | Not established | Core requirement |
-| Semantic search | Not established | Core requirement |
-| RAG | Not established as a dedicated research retrieval pipeline | Core requirement |
-| Scientific citations | Not established | Core requirement |
-| Multi-paper comparison | Not established | Core requirement |
-| Specialist consultation | Instruction-defined | Possible future capability |
-| Personal health tracking | Major documented focus | Not a stated primary objective |
+1. **AI-assisted interaction:** The `/ai chat` command defines natural-language questions about personal health information.
+2. **Structured personal health records:** JSON and filesystem organization provide a portable and inspectable data format.
+3. **Medical document extraction workflow:** The project specifies image-based extraction of laboratory and imaging reports.
+4. **Specialist-oriented analysis:** Specialty-specific instructions organize analysis by clinical domain.
+5. **Multidisciplinary coordination design:** A coordinator is specified to combine findings from multiple specialist subagents.
+6. **Broad health-management scope:** The repository covers medication, allergies, radiation tracking, chronic disease, and lifestyle-related information.
+7. **Open-source availability:** The repository is published under the MIT License.
+8. **No database-server requirement:** The documented file-based storage model avoids the need to configure a separate database server.
 
-### 8.1 Areas of Overlap
+### 9.2 Limitations and Risks
 
-Potentially relevant ideas include AI-assisted document extraction, structured medical information storage, health-oriented question answering, specialized analysis instructions, multi-agent coordination, and user-specific contextual information.
+1. **Claude Code dependency:** The documented interaction model requires Claude Code, rather than providing a clearly established independent web chatbot.
+2. **Runtime behavior not verified:** Command files and workflow instructions were inspected but not executed.
+3. **No established academic research retrieval:** The inspected files do not demonstrate scientific-paper search or citation-grounded evidence synthesis.
+4. **File-based storage constraints:** JSON and filesystem storage may require additional engineering for concurrent access, large datasets, advanced querying, and multi-user deployment.
+5. **Unverified AI extraction accuracy:** Medical document extraction was not benchmarked.
+6. **Unverified specialist execution:** Parallel subagent behavior and the quality of integrated recommendations were not tested.
+7. **Clinical database quality not established:** Drug-interaction documentation does not prove completeness or clinical validation of all rules.
+8. **Privacy claims require qualification:** Local storage does not establish that external AI inference never receives user data.
+9. **No meaningful automated test suite established by package scripts:** The inspected npm test, lint, type-check, and build commands are placeholders that exit successfully after printing messages.
+10. **Encryption not established:** The technical documentation lists file-level encryption as a future capability.
 
-### 8.2 Fundamental Differences
+### 9.3 Evaluation Limitations
 
-The most important difference is the **information being managed**. WellAlly primarily organizes an individual's health records. Our project aims to retrieve, interpret, and compare published medical research.
+The following were not tested:
+- Installation and setup.
+- Claude Code authentication or account requirements.
+- Actual execution of `/ai chat`, `/ai analyze`, or `/ai predict`.
+- Image-analysis integration and extraction accuracy.
+- Drug-interaction results.
+- Specialist or multidisciplinary consultation.
+- Parallel agent execution.
+- Data persistence after command execution.
+- Network traffic or external AI data handling.
+- Security, privacy, and clinical safety in operation.
 
-A specialist analyzing stored laboratory results is performing a different task from a research assistant comparing randomized controlled trials. Similarly, a JSON record index is not equivalent to a scientific literature retrieval system.
-
-### 8.3 Useful Technical Ideas
-
-- Modular, task-specific AI instructions.
-- Specialist agents with explicit responsibilities.
-- A coordinator for combining outputs.
-- Structured data extraction from documents.
-- Separation of raw documents and extracted metadata.
-- Clear medical safety restrictions.
-- Explicit differentiation between data storage and AI inference.
-
-These are architectural lessons, not evidence that WellAlly's implementation is clinically validated.
-
----
-
-## 9. Evidence and Investigation Limitations
-
-### 9.1 Evidence Classification
-
-| Evidence Type | Meaning |
-| --- | --- |
-| Source-code observed | Actual executable implementation inspected |
-| Configuration observed | Command definitions, settings, or declarative files inspected |
-| Official repository documentation | README, technical guides, and project descriptions |
-| Inference | Interpretation derived from inspected evidence |
-| Not verified | Insufficient evidence for a reliable conclusion |
-
-**Important:** Most of the central AI behavior inspected in this repository is specified in Markdown instructions. It should be classified as **configuration observed**, not automatically as independently implemented executable code.
-
-### 9.2 What Was Not Verified
-
-This investigation did not establish successful execution of any command; actual parallel agent scheduling; OCR extraction accuracy; correctness of medical recommendations; exact Claude Code subscription requirements; exact MCP image transmission behavior; complete runtime network traffic; a full repository-wide active command count; complete implementation coverage of every skill; or production deployment readiness.
-
-These are evaluation limitations, not demonstrated failures.
+These are **not tested**, not demonstrated failures.
 
 ---
 
-## 10. Evidence and References
+## 10. Comparison with Our AI Medical and Research Assistant
 
-**Investigation date:** December 24, 2026
+Our capstone focuses on medical information retrieval and research assistance, including research-question answering, academic paper retrieval, evidence comparison, and citation-supported responses.
 
-### Core Repository
+WellAlly focuses on personal health information management and AI-assisted interpretation of a user's own records.
 
-1. [WellAlly Health repository](https://github.com/huifer/WellAlly-health)
+| Capability | WellAlly Health | Our AI Medical and Research Assistant |
+|---|---|---|
+| Personal medical record management | Core focus | Not the primary focus |
+| Structured JSON health-record storage | Documented | Different project data model |
+| AI natural-language interaction | Documented through Claude Code `/ai chat` | Conversational research interface is a core objective |
+| Medical report image extraction | Documented | Potential future enhancement |
+| Specialist-oriented health analysis | Documented through skills and subagent instructions | Not the same primary workflow |
+| Multidisciplinary consultation | Documented workflow | Not the same primary workflow |
+| Drug-interaction rule management | Documented | Not the primary focus |
+| Academic paper retrieval | Not established | Core objective |
+| Research evidence comparison | Not established | Core objective |
+| Research-paper citation support | Not established | Core objective |
+| Dedicated vector database for scholarly retrieval | Not established | Evaluated as part of our research architecture |
+
+### 10.1 What We Can Learn from WellAlly
+
+- Organize AI functionality into modular task-specific workflows.
+- Separate structured data storage from AI reasoning instructions.
+- Use specialist roles for domain-specific analysis.
+- Preserve original medical documents alongside extracted structured data.
+- Use a coordinator to combine separate specialist outputs.
+- Make medical safety disclaimers and uncertainty explicit.
+- Distinguish local storage from the location where AI inference is performed.
+
+### 10.2 What WellAlly Does Not Demonstrate for Our Core Requirements
+
+The inspected repository does not establish a scientific literature search pipeline, scholarly metadata retrieval, paper ranking, research-paper deduplication, or claim-level citation verification.
+
+A system that analyzes a person's laboratory reports is performing a different task from a system that retrieves randomized controlled trials and compares their findings. Similarly, a local health-record index is not equivalent to a semantic research-paper index.
+
+---
+
+## 11. Evidence Classification
+
+| Evidence category | Meaning in this report |
+|---|---|
+| Repository documentation | Claims and features described in README or technical documentation |
+| Configuration observed | Actual Markdown command definitions, specialist instructions, or package metadata inspected |
+| Data structure observed | JSON schemas and file organization described in repository files |
+| Inference | Interpretation based on the inspected repository contents |
+| Not verified | No adequate evidence to make a reliable conclusion |
+| Not tested | No runtime experiment was performed |
+
+Most AI behavior described in this report is defined in Markdown command and specialist instruction files. It is therefore classified as documented or configuration-observed behavior, not as independently runtime-verified functionality.
+
+---
+
+## 12. References
+
+### Primary Repository
+
+1. [WellAlly Health — GitHub repository](https://github.com/huifer/WellAlly-health)
 2. [README.md](https://github.com/huifer/WellAlly-health/blob/main/README.md)
-3. [.claude directory](https://github.com/huifer/WellAlly-health/tree/main/.claude)
-4. [package.json](https://github.com/huifer/WellAlly-health/blob/main/package.json)
+3. [package.json](https://github.com/huifer/WellAlly-health/blob/main/package.json)
+4. [MIT License](https://github.com/huifer/WellAlly-health/blob/main/LICENSE)
 
-### AI Integration
+### AI Integration and Specialist Workflows
 
-5. [/ai command](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/ai.md)
-6. [/query command](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/query.md)
-7. [/consult command](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/consult.md)
-8. [/specialist command](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/specialist.md)
+5. [AI command definition](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/ai.md)
+6. [Query command definition](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/query.md)
+7. [Save-report command definition](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/save-report.md)
+8. [Specialist command definition](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/specialist.md)
 9. [Consultation coordinator](https://github.com/huifer/WellAlly-health/blob/main/specialists/consultation-coordinator.md)
-10. [Specialist definitions](https://github.com/huifer/WellAlly-health/tree/main/specialists)
+10. [Specialist directory](https://github.com/huifer/WellAlly-health/tree/main/specialists)
+11. [Skills directory](https://github.com/huifer/WellAlly-health/tree/main/skills)
 
-### Medical Documents and Data
+### Data, Architecture, and Safety
 
-11. [/save-report command](https://github.com/huifer/WellAlly-health/blob/main/.claude/commands/save-report.md)
-12. [Example global index](https://github.com/huifer/WellAlly-health/blob/main/data-example/index.json)
+12. [Technical implementation details](https://github.com/huifer/WellAlly-health/blob/main/docs/technical-details.md)
 13. [Data structure documentation](https://github.com/huifer/WellAlly-health/blob/main/docs/data-structures.en.md)
-14. [Technical details](https://github.com/huifer/WellAlly-health/blob/main/docs/technical-details.md)
-15. [Health trend data sources](https://github.com/huifer/WellAlly-health/blob/main/skills/health-trend-analyzer/data-sources.md)
+14. [Drug interaction database documentation](https://github.com/huifer/WellAlly-health/blob/main/docs/drug-interaction-database.md)
+15. [English user guide](https://github.com/huifer/WellAlly-health/blob/main/docs/user-guide.en.md)
+16. [Changelog](https://github.com/huifer/WellAlly-health/blob/main/CHANGELOG.md)
 
-### Skills, Integrations, and Planning
+### External Project Information
 
-16. [Skills directory](https://github.com/huifer/WellAlly-health/tree/main/skills)
-17. [WellAlly integration skill](https://github.com/huifer/WellAlly-health/blob/main/skills/wellally-tech/SKILL.md)
-18. [Specialist documentation](https://github.com/huifer/WellAlly-health/blob/main/specialists/README.md)
-19. [Changelog](https://github.com/huifer/WellAlly-health/blob/main/CHANGELOG.md)
-20. [TODO documentation](https://github.com/huifer/WellAlly-health/blob/main/todo/README.md)
+17. [WellAlly Health official website](https://www.wellally.tech/)
+18. [WellAlly Health pricing and project information](https://www.wellally.tech/pricing)
 
 ---
 
 ## Final Conclusion
 
-**WellAlly Health is best understood as a local-first personal health-record system built around Claude Code workflows.**
+WellAlly Health is **not merely a database**. Its GitHub repository documents AI-powered natural-language health interaction, personal health analysis, risk-assessment workflows, image-based medical document extraction, and specialist-oriented consultation using Claude Code commands, skills, and subagent instructions.
 
-Its AI functionality is primarily integrated through Markdown slash commands, specialist instructions, skills, and subagent-oriented consultation workflows. The repository also specifies AI image analysis for extracting structured medical information.
+At the same time, it is **not a conventional standalone chatbot or a scientific medical research assistant**. Its central purpose is personal health-record management and AI-assisted interpretation of a user's own health data. The documented storage layer is JSON and filesystem-based, not a demonstrated relational or vector database.
 
-Its storage design uses JSON files and a global record index rather than an established relational or vector database.
+For our AI Medical and Research Assistant capstone, WellAlly is a useful reference for modular AI workflows, medical-document understanding, structured health-data management, and specialist coordination. It does not establish the scholarly literature retrieval and evidence-synthesis capabilities that distinguish our project's research-assistant focus.
 
-However, local storage should not be confused with guaranteed offline AI processing. The project's reliance on Claude Code and its named image-analysis integration makes the README's absolute privacy claims insufficiently supported by the inspected architecture.
+**Overall classification:** Claude Code-based AI-assisted personal health record and health-management system.
 
-For our **AI Medical and Research Assistant** capstone, WellAlly is most relevant as an example of modular AI workflows, medical document extraction, structured personal records, and specialist coordination.
-
-It is **not established as a scientific research retrieval or citation-grounded evidence synthesis platform**.
-
-**Overall classification:** Claude Code-based personal health information management system with AI-assisted analysis.
-
-**Repository status:** No files modified or commits created.
+**Evaluation result:** GitHub source and documentation review completed; runtime experiments not performed.
