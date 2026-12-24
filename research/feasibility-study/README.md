@@ -6,14 +6,15 @@ This directory contains the feasibility study for the **AI Medical and Research 
 
 ## Study status
 
-- [x] Initial hands-on evaluation: Consensus
-- [ ] Remaining system evaluations
-- [ ] Cross-system comparative analysis
+- [x] Individual system evaluations: all eight selected systems have completed reports
+- [ ] Cross-system comparative analysis — next stage
 - [ ] Technical feasibility assessment
 - [ ] Economic feasibility assessment
 - [ ] Operational feasibility assessment
 - [ ] Schedule feasibility assessment
 - [ ] Final conclusion
+
+**Current phase:** Individual system evaluations are closed. The study is moving to the cross-system comparative analysis. The eight reports use different evidence methods: some include hands-on or public-interface observations, while others are based on desk research or repository/documentation review. A completed report does not mean every feature was tested or independently verified.
 
 ## Directory guide
 
@@ -28,23 +29,31 @@ This directory contains the feasibility study for the **AI Medical and Research 
 | `test-results/` | Common experiment records and cross-system observations |
 | `screenshots/` | Screenshots and supporting visual evidence |
 
-## Systems selected for evaluation
+## Systems evaluated
 
-| System | Evaluation report | Status |
+| System | Evaluation report | Evaluation method / status |
 |---|---|---|
-| Consensus | [05-consensus.md](systems/05-consensus.md) | Hands-on evaluation recorded; evidence review pending |
-| Elicit | [06-elicit.md](systems/06-elicit.md) | Pending |
-| OpenEvidence | [04-openevidence.md](systems/04-openevidence.md) | Pending |
-| Multi-Agent Medical Assistant | [01-multi-agent-medical-assistant.md](systems/01-multi-agent-medical-assistant.md) | Pending |
-| WellAlly Health | [02-wellally-health.md](systems/02-wellally-health.md) | Pending |
-| MIRA | [03-mira.md](systems/03-mira.md) | Pending |
-| PubMed | [07-pubmed.md](systems/07-pubmed.md) | Pending |
-| Medical Assistants AI | [08-medical-assistants-ai.md](systems/08-medical-assistants-ai.md) | Pending |
+| Multi-Agent Medical Assistant | [01-multi-agent-medical-assistant.md](systems/01-multi-agent-medical-assistant.md) | Complete — GitHub source-code and documentation review |
+| WellAlly Health | [02-wellally-health.md](systems/02-wellally-health.md) | Complete — GitHub source-code and documentation review |
+| MIRA | [03-mira.md](systems/03-mira.md) | Complete — official website, documentation and GitHub review |
+| OpenEvidence | [04-openevidence.md](systems/04-openevidence.md) | Complete — desk research; authenticated access not obtained |
+| Consensus | [05-consensus.md](systems/05-consensus.md) | Complete — hands-on practical evaluation |
+| Elicit | [06-elicit.md](systems/06-elicit.md) | Complete — accessible workspace/page inspection; no new prompts submitted |
+| PubMed | [07-pubmed.md](systems/07-pubmed.md) | Complete — hands-on public search-interface evaluation |
+| Medical Assistants AI | [08-medical-assistants-ai.md](systems/08-medical-assistants-ai.md) | Complete — desk research and public-interface inspection |
 
 ## Important evaluation note
 
 Record what was actually observed. Clearly label assumptions, unverified explanations and information taken from official documentation. Use **Not tested** when a feature could not be evaluated. A website demonstration does not establish clinical safety, diagnostic accuracy or medical validity.
 
+A system report being marked **Complete** means its evaluation write-up is complete; it does not mean that all capabilities were tested. Desk-research findings, hands-on observations and unverified claims must remain clearly distinguished in the comparative analysis.
+
+## Next steps
+
+1. Complete the cross-system comparative analysis using the common evaluation criteria.
+2. Assess the technical, economic, operational and schedule feasibility of the proposed project.
+3. Prepare the final conclusion and recommendations based on the evidence gathered.
+
 ## Evidence
 
-Each system report should include the test date, exact queries, observed results, source URLs and links to screenshots. Do not upload real patient information or other sensitive personal data.
+Each system report should include the test date, exact queries where applicable, observed results, source URLs and links to screenshots. Do not upload real patient information or other sensitive personal data.
