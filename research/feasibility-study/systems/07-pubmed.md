@@ -13,8 +13,6 @@
 | **Repository** | https://github.com/adhishmodi/ai-medical-and-research-assistant |
 | **Document Location** | `research/feasibility-study/systems/07-pubmed.md` |
 
-> **Note on Reference Documents:** Prior evaluation files (`05-consensus.md` and `06-elicit.md`) in the GitHub repository were not accessible during this session and could not be verified for exact formatting details. This document follows the structure and academic rigor specified in the project evaluation guidelines.
-
 ---
 
 ## 2. Purpose of the System
@@ -32,7 +30,7 @@ The table below categorizes capabilities based strictly on what was visible acro
 | Feature | Status | Notes |
 | :--- | :--- | :--- |
 | **Keyword-based search** | Observed | Returned 1,237 results for the keyword query in Experiment 2. |
-| **Natural-language question search** | Observed (Ineffective) | Both full-sentence queries (Experiments 1 and 3) returned 0 results with the notice: *"Your search was processed without automatic term mapping because it retrieved zero results."* |
+| **Full-sentence query attempts** | Observed (0 results in both tests) | The two tested full-sentence prompts (Experiments 1 and 3) returned 0 results and displayed a notice that automatic term mapping was not applied because the searches retrieved zero results. This does not establish how PubMed handles every natural-language query. |
 | **Publication date filtering** | Observed | Filters visible for `1 year`, `5 years`, `10 years`, and `Custom Range`. |
 | **Text availability filtering** | Observed | Checkboxes visible for `Abstract`, `Free full text`, and `Full text`. |
 | **Article attribute filtering** | Observed | Checkbox visible for `Associated data`. |
@@ -46,7 +44,7 @@ The table below categorizes capabilities based strictly on what was visible acro
 | **Automatic term mapping / search details** | Observed (Partial) | Mentioned in the zero-result warning banner; however, expanded search details or query translation strings were not displayed on the results pages. |
 | **Citation export (`Cite` button)** | Observed | A `[Cite]` action appears next to each individual search result in Experiment 2. |
 | **Free full-text indicators** | Observed | Specific results in Experiment 2 explicitly display `*Free PMC article.*`. |
-| **Full abstracts inline on search page** | Not displayed | Only truncated snippet excerpts appear beneath each result; full abstracts require opening individual paper pages (not tested). |
+| **Full abstracts in default results view** | Not displayed | The default summary view showed truncated snippets. The Display options control was visible, but switching to the Abstract format was not tested in this evaluation. PubMed help documentation states that Abstract format can display the full abstract. |
 | **Direct AI-generated answer** | Not displayed | No direct answer or summary box is generated for any query. |
 | **Multi-paper synthesis / comparison** | Not displayed | No cross-study synthesis or contradiction comparison is provided. |
 | **Claim-level citations** | Not displayed | No synthesized claims or claim-linked citations appear on the search-result pages. |
@@ -78,7 +76,7 @@ The table below categorizes capabilities based strictly on what was visible acro
 - Not applicable (0 results returned).
 
 #### Result and Interpretation
-- PubMed failed to retrieve any literature when given a conversational, natural-language medical research question. Because PubMed relies on Boolean/keyword indexing and Automatic Term Mapping (ATM) rather than semantic or LLM-based query understanding, exact natural-language sentences can fall back to literal phrase matching and yield zero results.
+- This exact conversational query returned no records. The page displayed a notice that automatic term mapping was not applied because the search retrieved zero results. This is evidence about the tested query, not proof that all natural-language queries fail. A revised search using key concepts, synonyms, MeSH terms, or Boolean operators would be a separate test.
 
 ---
 
@@ -144,14 +142,14 @@ The table below categorizes capabilities based strictly on what was visible acro
 - Not applicable (0 results returned).
 
 #### Result and Interpretation
-- PubMed is not designed to interpret comparative instruction prompts (e.g., *"Compare the findings of..."*). Even though Experiment 2's results clearly contain relevant head-to-head studies (such as Kobayashi et al., 2023 and Church et al., 2010), phrasing the query as a natural-language comparison task caused PubMed to return zero hits.
+- This exact comparative instruction prompt returned no records. The result demonstrates that PubMed did not produce a literature set for this wording; it does not establish that every natural-language formulation will fail. PubMed is a literature retrieval system, so a comparison task would normally require searching for the relevant concepts and then comparing the retrieved studies separately.
 
 ---
 
 ## 5. Citation and Evidence Quality
 
-- **Traceability:** Observed as very strong for retrieved records (Experiment 2). Every result includes a unique **PMID**, **DOI**, journal volume/issue/date, and full author list, allowing exact verification against original publishers or PubMed Central (PMC).
-- **Study Design Transparency:** Results include peer-reviewed RCTs, systematic reviews, and meta-analyses, with article-type filters available on the left sidebar to narrow by evidence level.
+- **Traceability:** Observed as strong for the 10 visible records in Experiment 2. The displayed records included PMIDs, DOIs, journal details, and author information, allowing the records to be located and checked. This observation applies to the inspected results, not necessarily every PubMed record.
+- **Study Design Transparency:** The inspected results included records identified as clinical trials, systematic reviews, and meta-analyses. Article-type filters were visible, although filters were not applied during the experiment. PubMed indexing or an article-type label should not be treated as an independent quality assessment.
 - **No Independent Medical Validation:** PubMed indexes literature from participating journals; it does **not** independently verify the clinical accuracy, statistical validity, or medical correctness of individual papers.
 - **Free vs. Restricted Access:** The `*Free PMC article.*` label clearly identifies open-access articles hosted in PubMed Central. For articles without this label, whether free full text exists on the publisher's site could not be verified from the search-result page.
 
@@ -159,7 +157,7 @@ The table below categorizes capabilities based strictly on what was visible acro
 
 ## 6. Search and Filtering Capabilities
 
-- **Keyword vs. Natural Language:** PubMed excels with concise keyword combinations (1,237 results in Experiment 2) but fails on full conversational sentences (0 results in Experiments 1 and 3).
+- **Keyword vs. Natural Language:** The concise keyword query in Experiment 2 returned 1,237 results, while the two exact full-sentence prompts in Experiments 1 and 3 returned 0. These outcomes are specific to the tested query wording. PubMed also uses Automatic Term Mapping (ATM), including mapping untagged terms to subject headings such as MeSH; search details can be inspected through the Advanced Search interface.
 - **Observed Sidebar Filters:**
   - `publication date`: `1 year`, `5 years`, `10 years`, `Custom Range`
   - `text availability`: `Abstract`, `Free full text`, `Full text`
@@ -174,14 +172,14 @@ The table below categorizes capabilities based strictly on what was visible acro
 ## 7. User Interface and Usability
 
 - **Strengths:** Clean, uncluttered layout with high information density; persistent left-sidebar filters; visual `results by year` timeline (1986–2027) on Experiment 2; clearly highlighted search terms inside snippets; straightforward `Save`, `Email`, `Send to`, and `[Cite]` actions.
-- **Friction Points:** No spelling/query-rewriting guidance when natural-language queries fail—users only receive a technical notice mentioning *"automatic term mapping."* Full abstracts cannot be previewed directly on the results page.
+- **Friction Points:** For the two zero-result queries, the displayed notice referred to automatic term mapping but did not provide a rewritten query on the inspected result pages. The default summary view showed snippets rather than full abstracts. PubMed's Display options includes an Abstract format, but this was not tested during the evaluation.
 
 ---
 
 ## 8. Strengths
 
 1. **Authoritative, free biomedical index** operated by NLM/NIH.
-2. **High metadata precision:** Every retrieved record carries full author lists, journal details, PMID, and DOI.
+2. **Rich metadata in the inspected results:** The 10 visible records in Experiment 2 displayed author information, journal details, PMID, and DOI.
 3. **Strong filtering and sorting controls** tailored to evidence-based medicine (e.g., filtering by RCT, Systematic Review, Meta-Analysis, and publication date).
 4. **Clear PMC open-access labeling** (`*Free PMC article.*`) directly on the search results page.
 5. **High retrieval coverage** for well-formed keyword queries (1,237 records in Experiment 2, including landmark *JAMA*, *Diabetologia*, *Lancet*, and *Diabetes Care* publications).
@@ -191,10 +189,10 @@ The table below categorizes capabilities based strictly on what was visible acro
 
 ## 9. Limitations
 
-1. **No natural-language query understanding:** Both conversational prompts (Experiments 1 and 3) returned 0 results.
+1. **The two tested full-sentence prompts returned zero results:** The evaluation did not test alternative natural-language wording, MeSH-based reformulation, or Boolean query construction, so it cannot establish a general inability to process natural-language input.
 2. **No AI synthesis or direct answers:** Does not summarize findings across papers or answer research questions directly.
 3. **No automated evidence comparison:** Cannot compare aerobic vs. resistance training outcomes across retrieved studies.
-4. **Truncated abstracts on search pages:** Users cannot read complete abstracts without opening each publication individually.
+4. **Default summary view emphasizes snippets:** The inspected results page showed truncated snippets. PubMed also provides an Abstract display format, but switching to it was not tested in this evaluation.
 5. **Keyword noise in broad searches:** Experiment 2 included tangentially related drug (retatrutide) and diet (plant-based) trials alongside core exercise RCTs.
 6. **No independent medical verification:** Indexing does not equate to clinical validation or guideline endorsement.
 
@@ -212,7 +210,7 @@ For our **AI Medical and Research Assistant**, PubMed serves as a **foundational
 | **Abstract availability** | Truncated snippets on search page. | Fetch full abstracts programmatically to ground LLM synthesis. |
 | **Access to original publications** | Direct PubMed links; `*Free PMC article.*` flags. | Surface open-access badges and direct DOI/PMID links to original papers. |
 | **Multi-paper synthesis & evidence comparison** | Not available. | Core differentiator of our project: synthesize findings and compare aerobic vs. resistance training across retrieved abstracts/papers. |
-| **Conversational medical research assistance** | Fails on natural-language questions (0 results). | Translate natural-language user questions into optimized PubMed keyword/MeSH queries behind the scenes. |
+| **Conversational medical research assistance** | The two tested full-sentence prompts returned 0 results. | Translate natural-language user questions into optimized PubMed keyword/MeSH queries behind the scenes. |
 
 ---
 
@@ -229,7 +227,7 @@ For our **AI Medical and Research Assistant**, PubMed serves as a **foundational
 
 ## 12. Overall Assessment
 
-PubMed is an indispensable, free, and highly traceable biomedical literature index with strong filtering by study design and publication date. However, it is strictly a **keyword-based search engine** rather than an AI research assistant: it failed completely on natural-language question answering (Experiment 1) and evidence comparison (Experiment 3), returning 0 results for both. For our **AI Medical and Research Assistant**, PubMed is best leveraged as the **verified retrieval layer** paired with an intelligent query-translation, re-ranking, and citation-grounded synthesis layer on top.
+PubMed is a free and highly traceable biomedical literature index with filtering and sorting tools that support structured literature retrieval. In this evaluation, the concise keyword query returned 1,237 records, while the two tested full-sentence prompts returned 0 results. These outcomes highlight the importance of query formulation; they do not prove that all natural-language searches fail. PubMed is best understood as a literature retrieval resource rather than an AI research-synthesis assistant. For our **AI Medical and Research Assistant**, it can serve as a retrieval layer paired with query translation, relevance re-ranking, and citation-grounded synthesis.
 
 ---
 
@@ -257,3 +255,5 @@ PubMed is an indispensable, free, and highly traceable biomedical literature ind
 11. **Church TS, et al. (2010).** *JAMA*, 304(20):2253-62. PMID: 21098771 | DOI: 10.1001/jama.2010.1710
 12. **Mathioudakis N, et al. (2025).** *JAMA*, 334(23):2079-2089. PMID: 41144242 | DOI: 10.1001/jama.2025.19563
 13. **Hanick CJ, et al. (2025).** *Diabetologia*, 68(2):308-319. PMID: 39305340 | DOI: 10.1007/s00125-024-06272-8
+14. **PubMed Help – Search results, display formats, and full-text availability:** https://pubmed.ncbi.nlm.nih.gov/help/
+15. **National Library of Medicine – PubMed Automatic Term Mapping (ATM):** https://www.nlm.nih.gov/databases/download/pubmed_medline.html
