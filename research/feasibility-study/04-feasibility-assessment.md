@@ -270,17 +270,140 @@ This conclusion does not imply that the system is cost-free or that the same arr
 
 ## 4.3 Operational feasibility
 
-Consider:
+### 4.3.1 Assessment basis and scope
 
-- Intended users and their workflows.
-- Ease of use and accessibility.
-- Required user training.
-- Data availability and update frequency.
-- Privacy, security and responsible-use requirements.
-- Human review and limitations of AI-generated medical information.
-- Support and maintenance responsibilities.
+This assessment uses the CP1 SRS engineering baseline, the prototype specification, the CP2 implementation and testing plan, the current repository documentation, and the recorded test execution evidence. The CP1 SRS identifies medical students, researchers, healthcare professionals, academicians and an administrator as intended user groups. The narrower prototype specification also identifies students, researchers and general healthcare-information seekers as users of the initial question-and-answer workflow.
 
-**Assessment:** Pending evidence.
+The CP2 plan defines operational completion in practical terms: the approved scope should work end-to-end, the frontend and backend services should integrate, safety and source-grounding should be enforced, tests should be recorded, known limitations should be disclosed, and another team member should be able to set up and run the repository from a clean checkout.
+
+The evidence reviewed is primarily repository and engineering documentation. A successful automated build or unit-test run is not equivalent to observed usability, user acceptance, live-service reliability or a completed operational handover. No independent user-study results, accessibility audit, faculty acceptance record or formal support arrangement was found in the reviewed records. The conclusion is therefore limited to operation as a controlled academic prototype, not as a continuously supported public or clinical service.
+
+### 4.3.2 Intended users and operational workflows
+
+The project's principal workflow is straightforward and suitable for a browser-based educational assistant:
+
+1. A user opens the application and reviews its purpose and educational-use boundary.
+2. The user enters a medical or biomedical research question.
+3. The server validates the input and classifies the query.
+4. The application retrieves relevant material from the configured biomedical and trusted health-information sources, with optional vector retrieval when RAG is configured.
+5. An available AI provider generates a structured response using the retrieved context.
+6. The interface presents the response, supporting sources and safety information.
+
+This workflow aligns with the prototype specification and the documented backend request flow. It can support learning, initial literature discovery and general understanding of medical topics. It does not establish that every user group or every SRS-listed module is operational. In particular, the prototype specification excludes several advanced or secondary capabilities from its initial scope, while the CP2 plan makes account, conversation-history, document and administrator modules conditional on the approved scope and implementation evidence.
+
+The application should therefore be presented around the verified core question-to-answer workflow. Registration, persistent history, document analysis, administrator functions and other secondary screens should not be represented as available services unless their backend behavior and authorization have been verified and accepted.
+
+**Assessment:** The core workflow is operationally coherent and appropriate for an academic educational/research assistant. The broader SRS user and module scope requires explicit scope control and feature-by-feature verification.
+
+### 4.3.3 Ease of use, accessibility and user experience
+
+A natural-language question interface reduces the need for users to learn a specialist search syntax. Structured answers and source links can help users move from a general explanation to the underlying evidence. The project's UI plan also calls for distinct answer and evidence areas, visible safety messaging, and clear loading, empty, error, retry and no-evidence states.
+
+These are appropriate usability choices, but design requirements are not proof that the interface has passed usability testing. The test inventory lists the principal UI scenarios—including opening the dashboard, submitting questions, displaying long answers, inspecting sources, handling loading and errors, using follow-up questions and reviewing responsive layouts—as NOT RUN. Keyboard-only navigation, focus visibility, accessible labels and status announcements are also planned checks rather than completed accessibility findings.
+
+The CP2 plan requires review on mobile, tablet and desktop, and includes keyboard navigation and accessibility checks. Until those checks are executed and recorded, the team should not claim that the product is fully accessible, consistently responsive or validated with representative users.
+
+Recommended operational actions are to:
+- Conduct a short task-based review with representative student/research users using synthetic questions.
+- Verify that users can distinguish generated explanations from retrieved evidence and can open the matching source.
+- Test empty input, long answers, slow requests, no-result responses, provider errors and retry behavior.
+- Review mobile/tablet/desktop layouts, keyboard-only use, visible focus, form labels, contrast and status announcements.
+- Record findings, defects, reviewer role, tested commit and retest evidence in the testing workspace.
+
+**Assessment:** The proposed interaction is suitable for the intended prototype, but actual ease of use, responsive behavior and accessibility remain unverified until the planned UI and user-acceptance checks are completed.
+
+### 4.3.4 User training and onboarding
+
+The core workflow is intentionally simple enough that extensive end-user training should not be necessary for a controlled demonstration. Users should nevertheless receive a short orientation covering how to submit a question, interpret the structured response, inspect source links, understand when no evidence was found, and respond to errors.
+
+Because this is a medical-information application, onboarding must also explain that the output is educational/research assistance only. It is not a diagnosis, prescription or substitute for professional care. Users should be told to verify important information against the original sources and consult qualified healthcare professionals for personal medical decisions. Potentially urgent situations must be directed toward appropriate professional or emergency care rather than treated as routine chatbot questions.
+
+Developer/operator onboarding is more substantial than end-user onboarding. The README and BACKEND documentation describe the Bun-based setup, server-side environment variables, optional Supabase configuration, quality checks and deployment approach. The CP2 handover criterion requires another team member to be able to configure, test and start the application from a clean checkout. That handover should be demonstrated and recorded rather than inferred from the existence of setup instructions.
+
+**Assessment:** Basic end-user orientation should be sufficient for the core academic workflow. A documented and demonstrated technical handover is still required for team operation and continuity.
+
+### 4.3.5 Data availability, freshness and external-service dependence
+
+The current retrieval workflow uses PubMed/NCBI for bibliographic records and abstracts, and WHO and MedlinePlus for trusted health information. Optional Supabase pgvector retrieval can provide additional context from content indexed by the application. This gives the prototype a practical starting set of biomedical and public-health sources without requiring the team to maintain a complete medical literature database.
+
+Operationally, these sources are external dependencies. Their availability, response time, API policies, rate limits, metadata completeness and content updates are not controlled by the project team. The reviewed project records do not establish a service-level agreement, guaranteed update interval, complete literature coverage or unrestricted full-text access. The RAG ingestion path indexes retrieved abstracts and trusted-source descriptions; it is not a comprehensive continuously updated full-text biomedical corpus.
+
+The team should:
+- Retain source title, stable identifier and URL where available, and preserve provenance through retrieval and display.
+- Handle upstream timeouts, rate limits, empty results, missing metadata and unavailable source links transparently.
+- Avoid claiming that the search covers all publications or that every paper's full text is accessible.
+- Review source/API guidance and any applicable reuse or attribution conditions.
+- Re-evaluate indexed content and ingestion behavior when source records or retrieval logic change.
+- Distinguish the absence of retrieved evidence from evidence that a claim is false.
+
+**Assessment:** The selected sources are suitable for a prototype, but service continuity, update cadence and literature coverage depend on external providers and require transparent failure handling.
+
+### 4.3.6 Privacy, security and responsible operation
+
+The project's documented operating boundary is educational and research assistance. The prototype specification explicitly excludes autonomous diagnosis, prescribing, individualized certainty and instructions to start, stop or change prescription medication. The application should direct potentially urgent questions toward appropriate professional or emergency care.
+
+The repository documents server-side storage of provider credentials, input validation, a visible safety notice, structured response checks and database Row Level Security migrations for the Supabase-backed components. These controls support responsible operation, but the reviewed test records do not establish that all deployed authorization paths, database policies, session behavior, logs, document access and cross-user boundaries have passed a complete security test.
+
+The testing workspace explicitly requires synthetic test data and prohibits real patient records or identifiable health information in tests and evidence. This is an appropriate operational rule for the capstone. It should also apply to demonstrations, screenshots, issue reports and shared logs. The team should avoid collecting or retaining personal health information that is not necessary for the approved prototype.
+
+Before any broader use, the team should verify production secret configuration, server-side authorization, data retention/deletion behavior, logging practices, database access policies and transport security. Any account, history or document functionality must be checked for user ownership and cross-user access denial before it is enabled for real users.
+
+**Assessment:** The project has a clear educational safety boundary and documented baseline safeguards. Operational use should remain restricted to synthetic or non-sensitive demonstration data until privacy and security checks are completed and recorded.
+
+### 4.3.7 Human review and limitations of AI-generated information
+
+AI-generated medical information can be incomplete, outdated, misleading or incorrect even when a response is well structured and accompanied by sources. Retrieved-source presence does not by itself prove that every answer claim is supported by the cited material. The technical assessment also identifies that the current response assembly provides response-level source support rather than verified sentence-by-sentence claim attribution, and that study-type labels are heuristic rather than a validated evidence-grading system.
+
+Users must therefore remain responsible for checking important claims against the original publications and authoritative guidance. The application must not be used as an autonomous clinical decision system or as a replacement for a qualified healthcare professional. A human reviewer should inspect a representative sample of generated answers and their sources during project testing, with special attention to urgent questions, medication requests, conflicting evidence, weak evidence and unsupported claims.
+
+The CP2 acceptance plan includes expected scenarios for ordinary medical questions, research questions, citation opening, missing RAG evidence, urgent queries, medication-change requests and service outages. Those expected outcomes are test criteria; they must not be described as passed until actual execution evidence is recorded.
+
+**Assessment:** Human review and clear user-facing limitations are essential operating controls. The current evidence does not support unsupervised clinical use or claims of clinical accuracy.
+
+### 4.3.8 Support, maintenance and team responsibilities
+
+The CP2 implementation plan assigns primary responsibilities across frontend/chat/evidence UI, backend/query routing, AI provider integration, biomedical retrieval, RAG/database, test automation and integration/release. It also requires shared QA responsibility, cross-review by team members and faculty-guide review of scope, milestones, safety and acceptance evidence.
+
+This division provides a reasonable basis for student-team operation. It does not identify a named post-submission support team, service desk, response-time commitment, long-term maintainer or confirmed hosting/account owner. The team should assign a primary and backup owner for deployment credentials, provider configuration, database migrations, issue triage and repository handover before the final demonstration.
+
+Ongoing operational tasks include:
+- Maintaining dependencies and the Bun lockfile.
+- Keeping server-side environment variables valid and private.
+- Monitoring provider availability, usage limits and external-source failures.
+- Reviewing and applying database migrations when approved.
+- Running lint, automated tests, type checks and production builds after changes.
+- Recording defects, known limitations, fixes and retest evidence.
+- Reviewing deployment health and runtime behavior rather than relying only on a successful build.
+- Documenting setup, recovery and handover steps for another team member.
+
+The test execution records provide evidence of successful automated quality gates and a Vercel build reaching READY. They also explicitly state that these results do not prove manual UI review, system integration, user acceptance, live-provider behavior, Supabase-backed persistence, security scenarios or a successful deployed-route smoke test. The Vercel route/health smoke test is recorded as blocked/not executed in the reviewed evidence. Consequently, the team should not claim full operational readiness based on CI or deployment build status alone.
+
+**Assessment:** Responsibilities and maintenance activities are defined at a workstream level and are manageable for a capstone team. Long-term support ownership and full deployed-environment verification remain to be confirmed.
+
+### 4.3.9 Operational risks and mitigation
+
+| Operational risk | Effect on users or team | Mitigation |
+|---|---|---|
+| Users mistake generated content for personal medical advice | Unsafe reliance on unverified output | Keep the educational-use boundary visible; prohibit diagnosis/prescribing claims; direct urgent cases to professional or emergency care. |
+| AI response is inaccurate or weakly supported | Misunderstanding or incorrect research conclusions | Display retrieved sources and limitations; encourage original-source review; manually inspect representative outputs; avoid claiming claim-level verification. |
+| External retrieval or model provider is unavailable | Delayed, incomplete or unavailable responses | Handle timeouts and errors clearly; retain a clearly identified curated fallback where appropriate; test outage behavior. |
+| Search returns no, outdated or irrelevant evidence | User may infer unsupported certainty | Show honest no-evidence/partial-evidence states; preserve source metadata; test retrieval relevance and freshness. |
+| Users cannot navigate or interpret the interface | Reduced adoption and task completion | Conduct task-based UAT; improve labels, loading/error states, responsive layout and accessibility based on recorded findings. |
+| Sensitive data is entered or retained | Privacy exposure and additional security obligations | Use synthetic data for tests/demos; minimize collection and retention; verify access controls and logs before enabling user-specific modules. |
+| Credentials or privileged database access are misconfigured | Service interruption or unauthorized access | Keep secrets server-side; use approved environment-variable stores; review access policies and rotate exposed credentials. |
+| Team member leaves or becomes unavailable | Delays in deployment, fixes or demonstration | Maintain setup documentation, cross-review modules and assign primary/backup owners; demonstrate clean-checkout handover. |
+| Deployment builds but runtime routes are not verified | Application may fail during demonstration | Complete a deployed home-route and health/API smoke test; record URL, commit, actual result and evidence. |
+| Scope expands beyond team capacity | Incomplete core workflow and maintenance burden | Follow approved P0/P1/P2 scope and phase gates; defer optional modules until the core workflow passes acceptance. |
+
+### 4.3.10 Operational feasibility conclusion
+
+**Assessment: Operationally feasible for a controlled academic prototype, subject to completion of user-acceptance, usability, accessibility, security and deployed-runtime verification.**
+
+The core browser-based question-and-answer workflow has a defined user journey, a documented technical setup, configured biomedical and trusted health-information retrieval, structured AI response generation, source presentation and an explicit educational safety boundary. The CP2 plan also identifies workstream responsibilities, test scenarios, maintenance tasks and a clean-checkout handover criterion. These factors make the project practical to operate and demonstrate within a supervised student capstone when its scope is kept to the core educational/research workflow.
+
+The conclusion is conditional because the available evidence does not establish completed user acceptance, representative-user usability, accessibility review, full system integration, live-provider reliability, Supabase-backed persistence, complete security testing or a successful deployed-route smoke test. Some secondary SRS modules are conditional or outside the initial prototype scope, and the project has no documented long-term support service or post-submission maintenance commitment. External AI and biomedical information services also introduce availability, rate-limit and freshness dependencies.
+
+For the current capstone, the team should use synthetic/non-sensitive demonstration data, provide a short user orientation, retain visible medical-safety messaging, assign primary and backup technical owners, complete the outstanding manual and deployed-environment tests, and record the results before describing the application as ready for user acceptance or final demonstration. This operational conclusion does not establish suitability for clinical practice, production healthcare workflows or unsupervised use.
 
 ## 4.4 Schedule feasibility
 
