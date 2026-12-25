@@ -11,10 +11,10 @@ This directory contains the feasibility study for the **AI Medical and Research 
 - [x] Technical feasibility assessment
 - [x] Economic feasibility assessment
 - [x] Operational feasibility assessment
-- [ ] Schedule feasibility assessment
+- [x] Schedule feasibility assessment
 - [ ] Final conclusion
 
-**Current phase:** Individual system evaluations, cross-system comparative analysis and technical feasibility assessment are complete. The remaining work is the operational and schedule feasibility assessments, followed by the final conclusion. The eight reports use different evidence methods: some include hands-on or public-interface observations, while others are based on desk research or repository/documentation review. A completed report does not mean every feature was tested or independently verified.
+**Current phase:** Individual system evaluations, cross-system comparative analysis, and technical, economic, operational and schedule feasibility assessments are complete. The remaining work is the final conclusion and recommendations. The eight reports use different evidence methods: some include hands-on or public-interface observations, while others are based on desk research or repository/documentation review. A completed report does not mean every feature was tested or independently verified.
 
 ## Directory guide
 
@@ -50,8 +50,7 @@ A system report being marked **Complete** means its evaluation write-up is compl
 
 ## Next steps
 
-1. Complete the operational and schedule feasibility assessments.
-2. Prepare the final conclusion and recommendations based on the evidence gathered.
+1. Prepare the final conclusion and recommendations based on the completed feasibility assessments and supporting evidence.
 
 ## Evidence
 
