@@ -407,18 +407,88 @@ For the current capstone, the team should use synthetic/non-sensitive demonstrat
 
 ## 4.4 Schedule feasibility
 
-Compare the remaining scope with the team's available time, skills and resources.
+### 4.4.1 Assessment basis and scheduling assumptions
 
-| Work package | Estimated effort | Dependencies | Status |
-|---|---|---|---|
-| Requirements and feasibility study | To be estimated | Existing project requirements | In progress |
-| Data-source and retrieval work | To be estimated | Source selection | Pending |
-| Backend implementation | To be estimated | Architecture and APIs | Pending |
-| Frontend implementation | To be estimated | Backend contracts and UI design | Pending |
-| Integration and testing | To be estimated | Frontend and backend | Pending |
-| Documentation and final demonstration | To be estimated | Stable implementation | Pending |
+This assessment uses the CP1 SRS engineering baseline, the CP2 implementation and testing plan, the current repository state, the test case inventory and the dated test execution records. The CP2 plan defines an ordered implementation path from repository baseline and requirements traceability through backend safety, trusted-source retrieval, RAG, AI response assembly, frontend/accessibility, optional secondary modules, integration, acceptance testing and handover.
 
-**Assessment:** Pending evidence.
+The repository is no longer at a blank-project or initial-prototype stage. It contains the principal application architecture, retrieval and AI integration modules, frontend workflow, database/RAG implementation and an expanding automated test suite. The testing workspace records successful automated quality gates and passing evidence for UNIT-001–UNIT-005 and API-001–API-012. The latest detailed Phase B summary reports 74 passing tests across 19 files. This is meaningful progress, but it does not mean all CP2 exit gates have been met.
+
+Important remaining evidence includes UI usability and accessibility checks, complete end-to-end integration under the intended deployment configuration, the Vercel home-route and health-endpoint smoke test, selected live-provider and database behavior, security review, user acceptance, defect retesting and clean-checkout handover. The test records explicitly identify CI-005 as blocked pending authorized manual runtime access. Several extended API subcases also remain follow-up work.
+
+No approved academic submission date, current team availability by week, individual work-hour allocation or confirmed remaining faculty-review dates are recorded in the evidence reviewed. Therefore, this section provides **remaining effort estimates in person-days**, not calendar commitments. One person-day means approximately one working day of focused effort by one team member. Estimates are planning ranges, not measured historical effort or a promise of completion by a particular date. They assume the existing implementation is retained and only defects or gaps discovered during verification are addressed; a major scope change would require re-estimation.
+
+### 4.4.2 Current schedule position
+
+| Work package | Evidence-based position | Schedule implication |
+|---|---|---|
+| Requirements and feasibility baseline | CP1 SRS baseline, prototype specification, comparative study and technical/economic/operational assessments are documented. Detailed requirement-to-test traceability still needs final confirmation. | Initial analysis is substantially complete; confirm traceability and freeze P0 scope rather than restarting requirements work. |
+| Repository and environment baseline | Bun lockfile, CI workflow, environment documentation and Vercel build pipeline have recorded passing checks. | Baseline setup is substantially complete; retain a clean-checkout verification as a release task. |
+| Backend, query routing and AI integration | Core server, routing, provider configuration and response-validation code exist. Automated unit/API coverage has passing execution records. | Primarily verification, remaining edge cases and integration fixes; not a fresh implementation estimate. |
+| Biomedical retrieval and evidence | PubMed/NCBI, WHO and MedlinePlus retrieval modules and source handling exist. The CP2 plan still requires manual source spot-checks and end-to-end provenance verification. | Complete focused retrieval/citation checks and resolve any observed defects. |
+| RAG and database | Supabase/pgvector migrations and RAG modules exist; several RAG and embedding checks are automated. Live configured database behavior and all failure scenarios are not established by the CI results alone. | Verify configured and unconfigured paths, provenance, access policies and failure handling. |
+| Frontend and accessibility | Core interface exists, but the UI test inventory lists core workflow, responsive, keyboard and accessibility scenarios as NOT RUN. | A distinct manual UI review and representative-user acceptance session remain necessary. |
+| Integration and runtime verification | Automated API tests exist, but full UI-to-server-to-retrieval-to-provider/database integration is not proven by unit/API tests. CI-005 remains BLOCKED. | Runtime access and configuration are critical dependencies; perform smoke and end-to-end checks before acceptance. |
+| Stabilization, documentation and handover | Setup and technical documentation exist; the CP2 plan requires another team member to set up, test and run from a clean checkout. | Final regression, issue closure and demonstrated handover remain release activities. |
+
+### 4.4.3 Estimated remaining effort
+
+The following ranges estimate the work still needed to produce a defensible academic demonstration and handover from the current repository baseline. Some tasks can proceed in parallel, but integration, acceptance and final release depend on earlier checks.
+
+| Remaining work package | Estimated effort (person-days) | Dependencies | Current status |
+|---|---:|---|---|
+| Confirm P0 scope, requirement/test traceability and owners | 0.5–1 | Existing SRS, CP2 plan and test inventory | Partially documented; final review required |
+| Manual UI workflow, responsive layout and accessibility review | 1–2 | Stable preview or approved test environment; synthetic test questions | Planned; UI cases remain NOT RUN |
+| Live runtime smoke test (home route and /api/health) | 0.5–1 | Authorized access to the Vercel deployment and correct environment configuration | BLOCKED pending authorized manual access |
+| End-to-end integration across UI, server, retrieval, AI and optional RAG | 1–2 | Runtime environment, valid provider configuration and Supabase configuration if RAG is included | Not fully evidenced; execute and record |
+| Retrieval, citation and medical-safety spot checks | 1–2 | Fixed synthetic query set and accessible original source records | Automated foundations exist; manual review remains |
+| Security/privacy and data-isolation review of deployed configuration | 1–2 | Access to approved test accounts/configuration; synthetic data | Partial automated coverage; full review not evidenced |
+| Defect correction, regression and final build | 1–2 | Findings from UI, integration, retrieval and security checks | Conditional on findings; automated regression baseline exists |
+| User acceptance, faculty review and clean-checkout handover | 1–2 | Stable candidate, acceptance scenarios, setup documentation and available reviewers | Pending recorded acceptance/handover evidence |
+| **Estimated remaining effort before contingency** | **7–13** |  |  |
+| Contingency allowance (approximately 20–25%) | **1.5–3** | Depends on defect severity and external-service behavior | Planning reserve |
+| **Indicative total remaining effort** | **8.5–16 person-days** |  | **Estimate, not a committed calendar duration** |
+
+The estimate excludes new feature development outside the approved P0 scope, substantial architecture changes, formal regulatory/compliance certification, clinical validation, paid external audits and long-term production operations. If these are added to scope, both effort and schedule must be revised. The range also assumes that the required deployment and provider accounts remain accessible; blocked access can extend elapsed calendar time even when the direct effort is small.
+
+### 4.4.4 Dependencies and critical path
+
+The main schedule dependencies are:
+
+1. **Scope and traceability:** agree which P0 requirements must be demonstrated and map each to implementation and test evidence. P1 modules should be included only if explicitly required and already within the approved scope.
+2. **Environment availability:** confirm authorized access to the deployed preview, server-side provider configuration and Supabase project if persistent RAG is part of the demonstration. The blocked CI-005 check must be resolved or explicitly recorded as a limitation.
+3. **Manual verification:** complete UI, retrieval/citation, safety and integration checks using synthetic data. Automated test success cannot replace these activities.
+4. **Defect correction and regression:** fix critical findings, rerun affected tests and retain both failure and retest records.
+5. **Acceptance and handover:** obtain reviewer feedback, document accepted limitations, demonstrate clean-checkout setup and freeze a stable candidate.
+
+The critical path is therefore **authorized runtime access → end-to-end integration and manual verification → defect correction/regression → acceptance/faculty review → handover and final demonstration**. Work such as documentation review and test-case preparation can proceed in parallel, but final acceptance should not be scheduled before critical runtime and safety findings are resolved.
+
+External PubMed/NCBI, WHO, MedlinePlus, AI-provider and Supabase availability may affect the elapsed time for integration tests. The team should prepare deterministic fixtures and clearly labeled fallback scenarios so that external outages do not prevent all testing; however, mocked tests must not be presented as proof of live-service behavior.
+
+### 4.4.5 Schedule risks and mitigation
+
+| Schedule risk | Potential schedule impact | Mitigation |
+|---|---|---|
+| Vercel preview remains inaccessible for manual smoke testing | Runtime verification and acceptance cannot be closed | Arrange authorized browser access early; record the exact deployment, commit, home-route result and health response. |
+| Live provider or Supabase configuration is incomplete | End-to-end integration is delayed or cannot be reproduced | Confirm environment ownership and configuration before the integration window; never place secrets in repository evidence. |
+| UI/accessibility issues are discovered late | Rework affects frontend and acceptance milestones | Perform the manual UI review before the final stabilization window; prioritize critical usability and safety defects. |
+| Retrieval or citation mismatches are found | Evidence workflow requires correction and retesting | Use a fixed representative query set and verify source records against their original destinations. |
+| External APIs are rate-limited or unavailable | Manual tests become intermittent | Use controlled fixtures for repeatable tests and schedule a separate live-provider verification when services are available. |
+| Optional features expand the scope | P0 work and testing are displaced | Freeze the approved demonstration scope; defer P1/P2 work unless formally approved with revised effort. |
+| Defects require more work than the estimate | Final review or handover is compressed | Retain the contingency reserve; fix safety, privacy, data-integrity and core-workflow issues before cosmetic enhancements. |
+| Team member availability or reviewer schedules change | Parallel work and acceptance are delayed | Confirm individual availability, assign backup owners and book faculty/user review before the final week. |
+| Handover is left until the end | Setup failures surface during demonstration | Conduct a clean-checkout handover rehearsal before the final release gate. |
+
+### 4.4.6 Schedule feasibility conclusion
+
+**Assessment: Schedule-feasible for completion as a controlled academic prototype, provided the team freezes the P0 scope, secures the remaining test environment access and reserves sufficient time for manual verification, defect correction and acceptance.**
+
+The project has already progressed beyond initial requirements analysis and core implementation. The repository contains the main application components, retrieval and AI integrations, optional RAG/database support, deployment configuration and a substantial automated test baseline. The recorded passing unit and API cases reduce the amount of foundational implementation work still required.
+
+The remaining work is concentrated in verification and release readiness rather than building the entire system from scratch. Based on the current evidence, approximately **8.5–16 person-days** is a reasonable planning range for the remaining focused verification, remediation, acceptance and handover activities, including a contingency allowance. This is an estimate only. The project records do not provide enough information about team availability, concurrent assignments or the official submission deadline to convert it into a reliable calendar finish date.
+
+The most important schedule dependency is access to the deployed runtime for the blocked smoke test, followed by complete end-to-end and manual UI verification. If that access is delayed, or if testing reveals significant safety, security or integration defects, the schedule may extend beyond the estimate. The team should prioritize the P0 question-to-answer and source-verification workflow, defer optional modules, parallelize independent reviews, and protect time for regression and faculty/user acceptance rather than using the entire remaining period for new features.
+
+Accordingly, the schedule is **conditionally feasible for the academic capstone scope**, not guaranteed by the current CI status and not a schedule estimate for a production clinical service. A calendar commitment should be set only after the team confirms each member's available hours and the institution's final submission/demo date.
 
 ## 4.5 Risks and mitigation
 
