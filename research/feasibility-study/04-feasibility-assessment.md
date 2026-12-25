@@ -152,18 +152,121 @@ For CP2, the technically appropriate priority is to stabilize and verify the cor
 
 ## 4.2 Economic feasibility
 
-Consider:
+### 4.2.1 Assessment basis and assumptions
 
-- Model/API usage costs.
-- Hosting and database costs.
-- Vector storage and document-processing costs.
-- External API limits and subscription requirements.
-- Development and maintenance effort.
-- Free-tier restrictions and likely costs at increased usage.
+This assessment uses the CP1 SRS engineering baseline, the current repository README and backend documentation, the package manifest and environment-variable template, the CP2 implementation plan, and the technical feasibility assessment in Section 4.1.
 
-Do not assume that a free tier is sufficient for production. Record pricing source and access date.
+The reviewed project documents do not provide an approved project budget, vendor quotations, actual provider invoices, hosting bills, measured monthly usage, or a confirmed user-volume forecast. Therefore, a defensible total project cost or exact monthly operating cost cannot yet be calculated. This section identifies the cost categories, distinguishes required from optional services, and evaluates whether the architecture can be operated economically at capstone scale. Any future rupee estimates should be based on actual usage assumptions and current official pricing at the time of procurement.
 
-**Assessment:** Pending evidence.
+The economic scope is an academic prototype for education and research assistance. It is not a cost estimate for a production clinical service, a large public deployment, or a service subject to formal clinical, regulatory and enterprise security requirements.
+
+### 4.2.2 Development and software costs
+
+The current application is built using React, TypeScript, TanStack Start, Vite, Nitro, Tailwind CSS and other JavaScript/TypeScript libraries. The repository uses Bun and includes Vitest, ESLint, Prettier and TypeScript checks. These are primarily open-source development tools and libraries; no paid IDE or proprietary development platform is identified as a mandatory dependency in the reviewed project documentation.
+
+This reduces direct software licensing expenditure for the core application. It does not prove that every dependency has been independently audited for licence compatibility or that all development services will remain free. The team should retain dependency and licence records and review them before distribution or any commercial use.
+
+The CP2 plan allocates work across frontend, backend/query routing, AI integration, retrieval, RAG/database, testing and integration. For a student capstone, this work is expected to be performed by the project team as part of academic coursework. No salary, contractor fee or external development quotation is documented. The team's time is therefore a real resource and opportunity cost even if it is not recorded as a cash payment. The project should not describe development as having zero cost solely because student labour is not paid.
+
+**Assessment:** The software development stack is economically suitable for an academic prototype because it relies substantially on open-source tooling and existing team effort. A formal labour-cost figure cannot be assigned without agreed team hours and a valuation method.
+
+### 4.2.3 AI model and embedding API costs
+
+The backend supports a configurable provider chain for Gemini, OpenAI, Anthropic and Groq. The documented configuration requires a Gemini API key for live Gemini generation and the Gemini embedding workflow. Other provider keys are optional and enable additional generation providers. The RAG implementation uses the Gemini embedding API with a configured 768-dimensional vector schema.
+
+These integrations avoid the need to train and host a foundation model, which would require substantially more infrastructure and specialist effort. However, external model calls are usage-based services and can create recurring or variable expenditure. Costs depend on the selected model, input and output token volume, request frequency, embedding volume, retries and provider pricing at the time of use. A provider's free quota, if available to the project, must not be treated as a permanent or guaranteed operating arrangement.
+
+The application can use curated offline educational fallback responses when no AI provider is available. This improves resilience and allows some demonstration workflows without live generation, but the fallback is not equivalent to the full live AI research workflow. Likewise, disabling RAG removes persistent vector retrieval and embedding-related expenditure but does not remove the need for a configured live generation provider when live AI responses are required.
+
+To control AI expenditure, the team should:
+- Select one primary provider and model for the academic prototype instead of enabling every provider by default.
+- Keep secondary providers disabled unless they are needed for comparative testing or resilience.
+- Limit question length, retrieved context size, output length and repeated submissions.
+- Avoid embedding the same source content repeatedly; retain the existing content-hash/idempotency behavior and monitor ingestion.
+- Use synthetic test sets and mocked provider responses for routine automated tests rather than making live billable requests in every test run.
+- Record request counts, approximate token usage, embedding calls and provider/model identifiers without logging secrets or unnecessary sensitive content.
+- Configure provider spending alerts or usage controls where the provider makes them available.
+
+**Assessment:** AI generation and embedding are technically accessible through the existing architecture, but their cash cost is variable and cannot be quantified from the repository alone. Live API use should be treated as a budgeted operating expense, not assumed to be free.
+
+### 4.2.4 Database, vector storage and document storage costs
+
+The application uses Supabase PostgreSQL and pgvector for optional persistent RAG. The repository contains migrations for medical documents and chunks, vector similarity search, and CP2 platform data such as application users, conversations, messages, uploaded documents and audit logs. The backend documentation makes Supabase configuration conditional for persistent RAG, while the README notes that the current health/readiness endpoint expects Gemini and Supabase configuration together.
+
+Supabase can reduce infrastructure-management work by providing a managed database service, but the chosen service plan, storage, database compute, network transfer, backups and usage limits determine actual cost. No Supabase invoice, selected plan or production usage measurement is included in the project records. The optional nature of RAG provides a way to keep the initial prototype smaller: the application can continue using live source retrieval when persistent pgvector storage is not configured, although the full RAG workflow will not be available.
+
+Document upload and persistence modules may add storage and processing requirements if included in the approved scope. The reviewed documentation does not establish a production object-storage arrangement or a measured document-storage volume. The team should avoid storing unnecessary user or health data and should not incur storage expenditure for features outside the approved academic scope.
+
+**Assessment:** A managed PostgreSQL/pgvector service is a practical option, but its recurring cost depends on the selected plan and actual resource consumption. Persistent RAG and document storage should be enabled only where they contribute to an approved requirement and can be supported within the available budget.
+
+### 4.2.5 Hosting, deployment and development infrastructure
+
+The repository is configured for Vercel-compatible deployment through the TanStack Start/Nitro stack. It also uses GitHub for version control and GitHub Actions for automated quality checks. These services reduce the need for the team to purchase and administer a dedicated application server for a small demonstration.
+
+However, the repository does not identify a confirmed hosting plan, domain purchase, billing account, production traffic level or actual hosting expenditure. Hosting plans can impose limits on compute, build execution, bandwidth, function execution and other usage. A free or student-access tier, if the team qualifies for one, should be treated as conditional and subject to the provider's current eligibility and limits. The same applies to CI minutes and build-resource allowances.
+
+A custom domain is useful but not essential if the project can be demonstrated using the deployment platform's assigned URL. A dedicated always-on server, paid monitoring suite or separate managed cache is not established as a requirement for the current prototype.
+
+**Assessment:** The existing Vercel/GitHub workflow is appropriate for a small academic deployment. The actual hosting and CI cost must be confirmed from the project accounts and expected usage before public or sustained operation.
+
+### 4.2.6 Biomedical data sources and external services
+
+The current retrieval workflow uses PubMed/NCBI, WHO and MedlinePlus. The repository does not document a paid subscription to these services as a prerequisite for the prototype's current public-source retrieval path. This avoids the need to purchase a proprietary biomedical literature database solely to demonstrate the basic workflow.
+
+Nevertheless, the team must not assume that every underlying article, abstract, publisher page or full-text document is freely accessible or reusable. Some publications may be paywalled or subject to copyright and licence restrictions. API policies, rate limits, attribution requirements and permitted reuse must be respected. If the project later adds commercial literature databases, publisher APIs, licensed full text or paid indexing services, those would introduce additional costs and contractual dependencies.
+
+**Assessment:** The currently documented public-source strategy limits the need for paid data subscriptions at prototype scale. Broad commercial database coverage and unrestricted full-text access are not included in this economic conclusion.
+
+### 4.2.7 Hardware and other project resources
+
+The system is a browser-based web application using cloud AI and optional managed database services. The reviewed architecture does not require the team to purchase a dedicated GPU server or train a large language model locally. Development and testing can be performed using ordinary developer computers capable of running the project's JavaScript/TypeScript toolchain, together with an internet connection and supported browser.
+
+The actual hardware specifications and availability of team-owned laptops, test devices and internet access have not been independently documented in the repository evidence reviewed for this assessment. If existing devices are sufficient, no additional hardware purchase may be necessary for the prototype; that is an assumption to confirm with the team, not a verified zero-cost finding. A dedicated test phone, upgraded laptop, external storage or backup connectivity would be additional costs only if existing resources prove insufficient.
+
+**Assessment:** Specialized AI hardware is not required by the current cloud-based architecture. Hardware expenditure is likely avoidable if existing team devices and internet access meet the development and demonstration requirements, but availability should be confirmed.
+
+### 4.2.8 Ongoing maintenance and scalability costs
+
+Even after initial implementation, the project may incur recurring costs for model and embedding requests, database compute and storage, application hosting, bandwidth, monitoring, domain renewal and developer maintenance. External API changes may require engineering effort to update integrations and retest the application. Database backups, dependency updates, security fixes and test execution also require time and resources.
+
+At low academic usage, the team can limit expenditure by restricting access to demonstrations, using a single model provider, keeping RAG optional, avoiding unnecessary document retention and monitoring usage. As query volume, indexed content and concurrent users increase, model calls, embedding generation, database resources and hosting consumption may rise. Higher usage can also require stronger monitoring, backups, reliability controls and support processes that are not part of the current prototype cost baseline.
+
+The project should therefore distinguish three operating scenarios:
+
+| Scenario | Included capabilities | Main cost exposure |
+|---|---|---|
+| Minimal academic demonstration | Core web app, public-source retrieval, one live AI provider, curated fallback; persistent RAG disabled if not required | Primary AI API usage, hosting if deployed, development/internet resources |
+| RAG-enabled capstone prototype | Minimal scenario plus Gemini embeddings and Supabase pgvector persistence | AI generation, embedding requests, Supabase database/storage/compute and hosting |
+| Expanded multi-user or production service | Higher traffic, persistent accounts/history/documents, stronger monitoring, backups and support | Increased model/API usage, database and storage capacity, hosting, operational support, security and compliance work |
+
+These scenarios describe cost drivers, not measured prices or confirmed project commitments. The project should remain within the first or second scenario unless additional requirements and budget approval justify expansion.
+
+### 4.2.9 Economic risks and cost-control measures
+
+| Economic risk | Potential financial effect | Cost-control measure |
+|---|---|---|
+| High or unpredictable model/API usage | Variable bills increase with questions, output length and retries | Set usage budgets/alerts where available; limit input/output; monitor request and token counts; use one primary provider. |
+| Embedding repeated or unnecessary content | Avoidable embedding charges and database growth | Preserve content-hash deduplication; ingest only useful evidence; test with mocks and synthetic fixtures. |
+| Managed database plan or resource limits exceeded | Upgrade charges or service interruption | Monitor storage, compute and network usage; keep RAG optional; remove redundant test data under a documented retention policy. |
+| Hosting or CI free-tier allowance changes | Unexpected charges or interrupted deployment | Confirm current account limits; monitor build/runtime usage; retain local development and test instructions. |
+| Paid full-text or commercial data source becomes necessary | Subscription, licensing or API fees | Prioritize currently configured public sources; confirm access rights and cost before integrating paid services. |
+| Provider price or model changes | Higher unit cost or integration maintenance | Keep provider abstraction; review current pricing before changing models; regression-test alternatives rather than switching blindly. |
+| Scope expands beyond capstone requirements | More development time, storage and service usage | Use approved scope and phase gates; defer advanced features until core workflow is complete and funded. |
+| Team hardware or internet is insufficient | Unplanned equipment/connectivity purchase | Confirm existing devices and connectivity before committing to additional purchases. |
+| Ongoing maintenance is underestimated | Unfunded work after demonstration | Document ownership, setup, environment variables, backups and maintenance tasks; limit unsupported production commitments. |
+
+### 4.2.10 Economic feasibility conclusion
+
+**Assessment: Economically feasible for a controlled academic prototype, provided variable cloud/API usage is monitored and the project does not assume that free tiers or student credits will remain available.**
+
+The project uses a largely open-source application stack and an existing student development team, which limits direct software licensing and external development expenditure. Its current architecture also avoids the need to train or host a foundation model locally. Public biomedical and health-information retrieval sources provide a practical starting point without a documented requirement to purchase a commercial literature database. Optional RAG means that persistent vector storage can be enabled only when it is needed for the approved demonstration scope.
+
+The main unavoidable or potentially recurring cash cost for a live AI-enabled deployment is external model usage. A RAG-enabled setup adds embedding requests and managed database resources; a deployed application may add hosting, bandwidth, domain and CI usage costs. These costs depend on provider, plan, model, request volume and storage, and the project records reviewed do not contain enough billing or usage data to provide a reliable total in INR.
+
+For the capstone, the recommended cost-control approach is to use one primary AI provider, retain the curated fallback, use public-source retrieval, enable Supabase/pgvector only when required, keep automated tests mocked where possible, and monitor actual service usage. Before any sustained public deployment, the team should confirm provider pricing, hosting and database plans, free-tier eligibility and limits, and the available project budget using current official account information.
+
+This conclusion does not imply that the system is cost-free or that the same arrangement would be economically suitable for a production clinical service. Commercial deployment, licensed literature access, high-volume usage, formal security/compliance work and ongoing operational support would require a separate budget assessment.
+
 
 ## 4.3 Operational feasibility
 
