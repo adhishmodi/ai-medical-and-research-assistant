@@ -505,4 +505,10 @@ Add project-specific risks as they are identified.
 
 ## 4.6 Overall feasibility
 
-[Complete only after the technical, economic, operational and schedule assessments have supporting evidence.]
+**Overall assessment: Feasible with conditions for a controlled academic prototype.**
+
+The technical, economic, operational and schedule assessments each support proceeding within the defined capstone scope. The repository contains the principal application components, biomedical retrieval and AI integrations, optional RAG/database support and a substantial automated test baseline. The project can be developed and demonstrated using the existing student-team and cloud-service approach, provided variable API and hosting usage is monitored.
+
+This is a conditional assessment, not a declaration of full readiness. The remaining conditions include authorized deployed-runtime smoke testing, complete end-to-end integration, representative retrieval and citation checks, live database and access-control verification, safety and failure-path testing, UI/accessibility review, user acceptance, defect retesting and clean-checkout handover. CI-005 remains blocked pending authorized manual runtime access in the reviewed test evidence.
+
+The recommended approach is to freeze the P0 educational research-assistance workflow, use synthetic/non-sensitive data, retain transparent source provenance and medical-safety messaging, and defer optional modules until the core workflow passes its acceptance gates. No clinical validation, production readiness, regulatory compliance, diagnostic accuracy or patient-care suitability is established by this feasibility study.
