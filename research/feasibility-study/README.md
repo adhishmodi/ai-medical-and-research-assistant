@@ -12,9 +12,9 @@ This directory contains the feasibility study for the **AI Medical and Research 
 - [x] Economic feasibility assessment
 - [x] Operational feasibility assessment
 - [x] Schedule feasibility assessment
-- [ ] Final conclusion
+- [x] Final conclusion
 
-**Current phase:** Individual system evaluations, cross-system comparative analysis, and technical, economic, operational and schedule feasibility assessments are complete. The remaining work is the final conclusion and recommendations. The eight reports use different evidence methods: some include hands-on or public-interface observations, while others are based on desk research or repository/documentation review. A completed report does not mean every feature was tested or independently verified.
+**Study status: Complete.** The final conclusion and recommendations have been prepared from the comparative analysis and the four feasibility assessments. The eight system reports use different evidence methods: some include hands-on or public-interface observations, while others are based on desk research or repository/documentation review. A completed report does not mean every feature was tested or independently verified. The overall project assessment is conditional feasibility for a controlled academic prototype; outstanding implementation verification and acceptance activities remain project work, not missing sections of this feasibility study.
 
 ## Directory guide
 
@@ -50,7 +50,7 @@ A system report being marked **Complete** means its evaluation write-up is compl
 
 ## Next steps
 
-1. Prepare the final conclusion and recommendations based on the completed feasibility assessments and supporting evidence.
+The feasibility-study document set is complete. Any subsequent work should be tracked in the project implementation and testing plan, particularly the outstanding runtime, end-to-end, security, accessibility, user-acceptance and handover checks. The conditional feasibility conclusion must not be interpreted as clinical validation or production readiness.
 
 ## Evidence
 
