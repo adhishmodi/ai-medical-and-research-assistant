@@ -240,12 +240,14 @@ async function getWhoTopics(query: string, limit = 6): Promise<TrustedSource[]> 
 }
 
 function scoreSource(source: TrustedSource, query: string): number {
-  const terms = [...new Set(
-    query
-      .toLowerCase()
-      .split(/\W+/)
-      .filter((term) => term.length > 2 && !SEARCH_STOP_WORDS.has(term)),
-  )];
+  const terms = [
+    ...new Set(
+      query
+        .toLowerCase()
+        .split(/\W+/)
+        .filter((term) => term.length > 2 && !SEARCH_STOP_WORDS.has(term)),
+    ),
+  ];
   if (terms.length === 0) return 0;
 
   const title = source.title.toLowerCase();
