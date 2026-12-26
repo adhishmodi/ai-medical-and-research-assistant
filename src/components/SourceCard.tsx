@@ -62,7 +62,8 @@ export function SourceCard({ source }: { source: Source }) {
           </span>
         ) : null}
         {evidence.relevance !== undefined ? (
-          <span title="Lexical keyword overlap only; not semantic similarity or clinical relevance." className="rounded-full bg-muted px-2 py-0.5 text-[0.68rem] font-medium text-muted-foreground">
+          <span title="Lexical keyword overlap only; not semantic similarity or clinical relevance."
+            className="rounded-full bg-muted px-2 py-0.5 text-[0.68rem] font-medium text-muted-foreground">
             Keyword match {evidence.relevance}%
           </span>
         ) : null}
@@ -73,7 +74,7 @@ export function SourceCard({ source }: { source: Source }) {
             {cleanDisplayText(source.title)}
           </h4>
           <p className="mt-1 text-xs font-medium tracking-wide text-primary">
-            {cleanTextEntities(source.organization)}
+            {cleanDisplayText(source.organization)}
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
