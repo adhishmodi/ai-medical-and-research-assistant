@@ -7,6 +7,7 @@ import { buildRagContextBlock, type RagRetrievalOptions } from "@/lib/rag/pipeli
 import { indexRetrievedEvidence, retrieveRagEvidenceDetailed } from "@/lib/rag/index.server";
 import { isRagDatabaseConfigured, type RagMatch } from "@/lib/rag/supabase.server";
 import { searchTrustedSources, type TrustedSource } from "@/lib/trusted-sources.server";
+import { applyMedicationGuardrail, buildUrgentSafetyAnswer } from "@/lib/safety.server";
 
 export type ConversationTurn = {
   role: "user" | "assistant";
@@ -399,8 +400,9 @@ export async function runAssistantPipeline(input: {
   const providers = getOptionalProviders(RESPONSE_SCHEMA);
   const buildFallback = (): FullAssistantResult => {
     const mock = getMockAnswer(question);
+    const safeMock = route.category === "medication" ? applyMedicationGuardrail(mock) : mock;
     const result: FullAssistantResult = {
-      ...mock,
+      ...safeMock,
       meta: {
         routeCategory: route.category,
         routeReason: route.reason,
@@ -416,12 +418,44 @@ export async function runAssistantPipeline(input: {
           trustedStatus,
           ragStatus,
         },
-        followUpSuggestions: buildFollowUpSuggestions(route, mock.topic),
+        followUpSuggestions: buildFollowUpSuggestions(route, safeMock.topic),
       },
     };
     emit?.({ type: "complete", result });
     return result;
   };
+
+  if (route.category === "urgent-safety") {
+    const safeAnswer = mergeRetrievedSources(
+      buildUrgentSafetyAnswer(question),
+      evidence,
+      trusted,
+      ragEvidence,
+      retrievalQuery,
+    );
+    const result: FullAssistantResult = {
+      ...safeAnswer,
+      meta: {
+        routeCategory: route.category,
+        routeReason: route.reason,
+        safetyFirst: true,
+        providerLabel: "Deterministic safety guidance",
+        responseMode: "offline_fallback",
+        retrieval: {
+          pubmedCount: evidence.length,
+          trustedCount: trusted.length,
+          ragCount: ragEvidence.length,
+          ragConfigured,
+          pubmedStatus,
+          trustedStatus,
+          ragStatus,
+        },
+        followUpSuggestions: buildFollowUpSuggestions(route, safeAnswer.topic),
+      },
+    };
+    emit?.({ type: "complete", result });
+    return result;
+  }
 
   if (providers.length === 0) {
     return buildFallback();
@@ -466,8 +500,11 @@ export async function runAssistantPipeline(input: {
           ragEvidence,
           retrievalQuery,
         );
+        const safeAnswer = route.category === "medication"
+          ? applyMedicationGuardrail(groundedAnswer)
+          : groundedAnswer;
         const result: FullAssistantResult = {
-          ...groundedAnswer,
+          ...safeAnswer,
           meta: {
             routeCategory: route.category,
             routeReason: route.reason,
@@ -483,7 +520,7 @@ export async function runAssistantPipeline(input: {
               trustedStatus,
               ragStatus,
             },
-            followUpSuggestions: buildFollowUpSuggestions(route, groundedAnswer.topic),
+            followUpSuggestions: buildFollowUpSuggestions(route, safeAnswer.topic),
           },
         };
         emit?.({ type: "complete", result });
