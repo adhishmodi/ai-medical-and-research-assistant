@@ -37,6 +37,25 @@ const SEARCH_STOP_WORDS = new Set([
   "what",
   "which",
   "with",
+  "health",
+  "medical",
+  "condition",
+  "conditions",
+  "disease",
+  "diseases",
+  "information",
+  "topic",
+  "topics",
+  "care",
+  "patient",
+  "patients",
+  "people",
+  "treatment",
+  "treatments",
+  "management",
+  "overview",
+  "general",
+  "common",
 ]);
 
 function clean(value: string): string {
@@ -55,6 +74,10 @@ function decodeHtml(value: string): string {
 
 function stripHtml(value: string): string {
   return clean(value.replace(/<[^>]*>/g, " "));
+}
+
+function cleanMarkup(value: string): string {
+  return stripHtml(decodeHtml(value)).replace(/&lt;/g, "<").trim();
 }
 
 function buildFallbackQueries(query: string): string[] {
