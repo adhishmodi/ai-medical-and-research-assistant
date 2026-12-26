@@ -228,3 +228,39 @@ A Chrome 159 / Windows 11 BrowserStack Live session entry was generated for manu
 The run is recorded in [TEST_EXECUTION_LOG.md](../testing/TEST_EXECUTION_LOG.md) as `RUN-20261226-027`. The BrowserStack dashboard links and scan/run IDs are recorded there.
 
 **P0 status remains open.** BrowserStack provides actual accessibility evidence and has surfaced one issue to fix, but the full P0 functional, integration, live-provider, responsive, keyboard/screen-reader and acceptance suite has not been executed. Do not mark P0 requirements complete on the basis of these scans.
+
+
+## 11. Follow-up: Copilot live-app findings and retrieval/source rendering corrections (2026-12-26)
+
+A user-provided Copilot inspection of the live application identified poor relevance in trusted guidance, unclear retrieval counters, raw HTML/XML artifacts in source metadata, repeated extracted text, and suspiciously similar relevance percentages. The implementation was inspected and the following underlying weaknesses were confirmed:
+
+1. WHO ranking previously accepted a result with only one incidental query-word match.
+2. MedlinePlus returned the first non-empty response without applying a meaningful relevance threshold.
+3. MedlinePlus titles were HTML-decoded but not stripped of markup.
+4. Direct PubMed/guidance result counts and indexed RAG match counts were displayed with ambiguous labels, even though RAG can contribute additional research/guidance cards.
+5. The displayed relevance percentage was a simple keyword-overlap calculation, not semantic similarity or clinical relevance.
+
+### Implemented corrections
+
+- Trusted-source ranking now removes generic health vocabulary from query terms and requires minimum distinct-topic overlap and coverage. WHO and MedlinePlus results that do not pass the threshold are excluded; MedlinePlus fallback results are scored against the original question.
+- MedlinePlus titles are decoded and stripped of HTML before being returned.
+- Source-card titles, organizations and descriptions are sanitized to remove residual HTML/XML tags before display. The PubMed parser continues to extract human-readable publication-type values from XML.
+- Direct retrieval counters now read “Direct PubMed results”, “Direct guidance results”, and “Indexed RAG matches” so the three independent retrieval paths are not mistaken for final source-category totals.
+- Source score badges now distinguish “Keyword match” from “Vector similarity”. Keyword matching is explicitly documented as a lexical-overlap heuristic; vector similarity is identified as the RAG embedding score. Neither is presented as a clinical-quality score.
+- Regression tests cover unrelated guidance exclusion, HTML title cleanup and keyword-score behavior.
+- Evidence Explorer filter inputs now have valid autocomplete settings.
+
+### Verification evidence
+
+- GitHub Actions run [51977560157](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/51977560157) — SUCCESS: ESLint passed; 24 test files and 91 tests passed; production build and TypeScript type-check passed.
+- Vercel production deployment `dpl_7hch7T8Jvw9LGJvj38iK4P3fQB3w` — READY for commit `0bba5f83d60a1665596b2a4eafd9204872fd07ac`.
+- BrowserStack Evidence Explorer re-scan [run 2612719](https://accessibility.browserstack.com/site-scanner/projects/AI%20Medical%20Assistant%20-%20P0%20evidence%20filter%20regression/builds?thBuildId=6gcikz96fa5amymn1z8poo3noeiwmtp5zbkxp5v2&recurring=false&tunnel_vision=false) — 100/100, with no detected WCAG failures. The earlier `autocomplete-valid` SC 1.3.5 finding was resolved. Six remaining findings are Best Practice only (five region and one main-landmark finding).
+
+### Items not yet closed
+
+- The exact diabetes query from Copilot's inspection has not yet been rerun through a fully driven browser session after deployment. The filtering logic is unit-tested and deployed, but live PubMed/WHO/MedlinePlus/RAG result quality and the displayed category counts still require runtime API/browser verification.
+- The duplicate text reported by Copilot's page extraction was not confirmed as duplicate visual rendering. The answer panel source code contains one Sources section and one “Showing X of Y sources” template. Hidden/responsive DOM or accessibility-tree extraction remains a possible explanation; verify visually before classifying it as a confirmed defect.
+- Full functional acceptance remains open: real chat generation, external source retrieval, citations, authenticated document upload/analysis, cross-browser and mobile journeys, keyboard/screen-reader behavior, and medical-safety acceptance.
+- The earlier BrowserStack scans of the home, assistant, documents and history routes remain accessibility evidence only; they do not establish the end-to-end functional workflows.
+
+**P0 remains OPEN.** The Copilot findings resulted in code fixes and regression tests, and the Evidence Explorer accessibility failure is now resolved. Do not mark all P0 requirements complete until live runtime and functional acceptance checks are executed.
