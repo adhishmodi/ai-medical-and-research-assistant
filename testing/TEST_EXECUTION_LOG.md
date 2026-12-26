@@ -464,3 +464,26 @@ A CI pass applies only to the automated checks that ran. Record manual UI review
 - **Status:** PASS — API-009; PASS — CI-001 through CI-004.
 - **Evidence:** Workflow run above; job ID 157393529994.
 - **Notes:** Lint has 8 existing warnings and 0 errors. Vitest reports a non-failing two-Vite-server cleanup warning.
+
+
+### RUN-20261226-027 — BrowserStack P0 production accessibility scan
+
+- **Date/time (timezone):** 2026-12-26 (IST).
+- **Environment:** BrowserStack Website Scanner against the Vercel production alias.
+- **Production URL:** https://ai-medical-and-research-assistant.vercel.app
+- **Vercel deployment:** `dpl_2zyejd5Z5wT3bUzoXgxYQmHwvszG` — READY, production, `main`.
+- **Commit SHA tested:** `b280952cd9907a7bd817d401ccf0845bdf9f1080`.
+- **Test IDs:** Automated accessibility portion of UI-014; this is supplemental evidence and does not close the full UI test cases.
+- **Preconditions:** Public production pages were reachable by BrowserStack Website Scanner; synthetic/no-user data only.
+- **Scanner configuration:** WCAG 2.2 AA; best-practice checks on; needs-review reporting on; 5-second scan delay. Advanced and experimental rules were not run because they were unavailable at the account's plan level.
+- **Routes scanned:** `/`, `/assistant`, `/evidence`, `/documents`, `/history`.
+- **Actual result:** Five scans completed. Scores: home 100/100 (9 best-practice findings); assistant 100/100 (8 best-practice findings); evidence 97/100 (7 findings: one WCAG 2.2 AA SC 1.3.5 `autocomplete-valid` violation and six best-practice findings); documents 100/100 (6 best-practice findings); history 100/100 (5 best-practice findings). Across the five scans, 35 findings were reported: one WCAG failure and 34 best-practice findings. No critical or serious checks failed.
+- **Overall status:** FAIL for the automated accessibility acceptance check because of the SC 1.3.5 finding on `/evidence`. The other four pages had no detected WCAG failures at the scanner's available rule level.
+- **Evidence:** Home — https://accessibility.browserstack.com/site-scanner/projects/AI%20Medical%20Assistant%20-%20P0%20production%20accessibility/builds?thBuildId=ynaov4cyknx1waf7bpwoyhqsmjcw1ezwssiupnfk&recurring=false&tunnel_vision=false (scan 4477649, run 2609747); Assistant — https://accessibility.browserstack.com/site-scanner/projects/AI%20Medical%20Assistant%20-%20P0%20assistant%20accessibility/builds?thBuildId=nd4inggo1ijsdjscvc5gztgq6zbr8gb7z7vwurjc&recurring=false&tunnel_vision=false (4477650 / 2609748); Evidence — https://accessibility.browserstack.com/site-scanner/projects/AI%20Medical%20Assistant%20-%20P0%20evidence%20accessibility/builds?thBuildId=bbmv3elnsgewtgiv6ino9g6yb1noiiwpo3omtgjq&recurring=false&tunnel_vision=false (4477651 / 2609749); Documents — https://accessibility.browserstack.com/site-scanner/projects/AI%20Medical%20Assistant%20-%20P0%20documents%20accessibility/builds?thBuildId=ta5eqlnvty18ycd1ap3a8qwvxv0ssxjixz4cnflv&recurring=false&tunnel_vision=false (4477653 / 2609750); History — https://accessibility.browserstack.com/site-scanner/projects/AI%20Medical%20Assistant%20-%20P0%20history%20accessibility/builds?thBuildId=881zrs47fcoqv5j9gruaft9fauv34t930zuiedvu&recurring=false&tunnel_vision=false (4477654 / 2609751).
+- **Finding to fix:** The Evidence Explorer filter input with placeholder `trial, review, cohort` needs an appropriate valid `autocomplete` token; use `autocomplete="off"` only if no standard autofill purpose applies. BrowserStack reports WCAG SC 1.3.5, with two duplicate occurrences.
+- **Other observations:** The `region` and `landmark-one-main` findings are explicitly labelled Best Practice by BrowserStack, not WCAG failures. Review semantic landmark coverage and add/verify a primary `main` landmark across routes.
+- **Manual/functional coverage:** Not performed by this scan. No form submission, chat generation, evidence-source retrieval, citation navigation, API health response, login-gated document upload, keyboard-only journey, screen-reader run or mobile viewport interaction was executed. The Documents route scan saw the sign-in gate, not the authenticated upload/analysis flow.
+- **BrowserStack Live session:** Chrome 159.0 on Windows 11 session entry link generated for manual UAT: https://live.browserstack.com/dashboard#os=Windows&os_version=11&browser=chrome&browser_version=159.0&url=https%3A%2F%2Fai-medical-and-research-assistant.vercel.app&scale_to_fit=true&resolution=responsive-mode&speed=1&local=false&start=true. This is a user-operated session link, not a completed test.
+- **Reviewer:** BrowserStack Website Scanner output reviewed; functional UAT remains outstanding.
+- **Notes:** Do not mark P0 complete from accessibility scans alone. The one WCAG finding must be corrected and rescanned, and functional/system/UAT checks remain separate.
+
