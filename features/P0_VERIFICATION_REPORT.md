@@ -199,3 +199,32 @@ The Vercel deployment became READY for the same commit after the health-test typ
 ### Scope of this verification
 
 This closes the specific automated CI failure and confirms a successful production build and Vercel deployment for the recorded commit. It does **not** by itself complete the remaining live AI-provider, live external retrieval, browser-based user acceptance, and clinical-safety review items listed in the release gates above. P0 must not be described as fully verified until those remaining checks are completed.
+
+
+## 10. Follow-up: BrowserStack production accessibility verification (2026-12-26)
+
+BrowserStack Website Scanner was run against the production alias `https://ai-medical-and-research-assistant.vercel.app` after confirming that Vercel production deployment `dpl_2zyejd5Z5wT3bUzoXgxYQmHwvszG` was READY for commit `b280952cd9907a7bd817d401ccf0845bdf9f1080`.
+
+### Routes and results
+
+| Route | BrowserStack score | Findings | Result |
+|---|---:|---|---|
+| `/` | 100/100 | 9 Best Practice findings | No detected WCAG failure |
+| `/assistant` | 100/100 | 8 Best Practice findings | No detected WCAG failure |
+| `/evidence` | 97/100 | 1 WCAG SC 1.3.5 `autocomplete-valid` finding; 6 Best Practice findings | **FAIL — fix required** |
+| `/documents` | 100/100 | 6 Best Practice findings | No detected WCAG failure on the public/sign-in-gated view |
+| `/history` | 100/100 | 5 Best Practice findings | No detected WCAG failure |
+
+Across these five scans, BrowserStack reported 35 findings: one WCAG failure and 34 findings explicitly classified by the scanner as Best Practice. No critical or serious checks failed. The `/evidence` issue is on the filter input whose placeholder is `trial, review, cohort`; it needs an appropriate valid `autocomplete` attribute (use `autocomplete="off"` only if there is no standard autofill purpose). BrowserStack reported two duplicate occurrences of this issue.
+
+The repeated `region` and `landmark-one-main` findings are Best Practice findings, not confirmed WCAG failures. Review the semantic landmark structure and ensure the pages have a primary `main` landmark and meaningful named regions.
+
+### Scan scope and limitation
+
+All five scans used WCAG 2.2 AA, best-practice checks and needs-review reporting, with a five-second delay. Advanced and experimental checks were not available at the account's plan level. The Documents route displayed its sign-in gate, so this scan did not inspect the authenticated upload/analysis flow. Automated Website Scanner results do not test actual form submission, end-to-end chat, live AI-provider behavior, external source retrieval, citation navigation, API health responses, keyboard-only journeys, screen-reader operation or mobile interaction.
+
+A Chrome 159 / Windows 11 BrowserStack Live session entry was generated for manual acceptance: https://live.browserstack.com/dashboard#os=Windows&os_version=11&browser=chrome&browser_version=159.0&url=https%3A%2F%2Fai-medical-and-research-assistant.vercel.app&scale_to_fit=true&resolution=responsive-mode&speed=1&local=false&start=true. It is user-operated and is not evidence of a completed manual journey.
+
+The run is recorded in [TEST_EXECUTION_LOG.md](../testing/TEST_EXECUTION_LOG.md) as `RUN-20261226-027`. The BrowserStack dashboard links and scan/run IDs are recorded there.
+
+**P0 status remains open.** BrowserStack provides actual accessibility evidence and has surfaced one issue to fix, but the full P0 functional, integration, live-provider, responsive, keyboard/screen-reader and acceptance suite has not been executed. Do not mark P0 requirements complete on the basis of these scans.
