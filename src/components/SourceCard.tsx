@@ -15,8 +15,12 @@ type EvidenceSource = Source & {
   relevance?: number;
 };
 
+function cleanDisplayText(value: string): string {
+  return cleanTextEntities(value).replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim();
+}
+
 function shortenDescription(value: string): string {
-  const decoded = cleanTextEntities(value);
+  const decoded = cleanDisplayText(value);
   if (decoded.length <= 420) return decoded;
   const sentences = decoded.match(/^.{1,420}?(?:[.!?](?:\s|$))/);
   const shortened = sentences?.[0]?.trim() ?? decoded.slice(0, 400).trimEnd();
@@ -66,7 +70,7 @@ export function SourceCard({ source }: { source: Source }) {
       <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
         <div className="min-w-0 flex-1">
           <h4 className="font-display text-base leading-snug font-semibold text-foreground break-words">
-            {cleanTextEntities(source.title)}
+            {cleanDisplayText(source.title)}
           </h4>
           <p className="mt-1 text-xs font-medium tracking-wide text-primary">
             {cleanTextEntities(source.organization)}
