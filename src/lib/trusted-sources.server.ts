@@ -113,10 +113,7 @@ function normalizeTrustedUrl(url: string, organization: "who" | "medlineplus"): 
 
     const path = parsed.pathname.replace(/\/+$/, "").toLowerCase();
     if (!allowed || !path) return "";
-    if (
-      organization === "who" &&
-      (path === "/health-topics" || path === "/news" || path === "/")
-    ) {
+    if (organization === "who" && (path === "/health-topics" || path === "/news" || path === "/")) {
       return "";
     }
     return parsed.toString();
@@ -261,7 +258,9 @@ async function getWhoTopics(query: string, limit = 6): Promise<TrustedSource[]> 
 
 function scoreSource(source: TrustedSource, query: string): number {
   const normalizedQuery = query.toLowerCase();
-  const terms = /\b(diabetes|diabetic|hba1c|a1c|glycated hemoglobin|blood glucose|blood sugar|hyperglycemia|prediabetes)\b/.test(normalizedQuery)
+  const terms = /\b(diabetes|diabetic|hba1c|a1c|glycated hemoglobin|blood glucose|blood sugar|hyperglycemia|prediabetes)\b/.test(
+    normalizedQuery,
+  )
     ? ["diabetes"]
     : [
         ...new Set(
