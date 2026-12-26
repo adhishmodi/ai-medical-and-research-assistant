@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyQuery } from "./query-router.server";
+import { classifyQuery, inferMedicalTopic } from "./query-router.server";
 
 describe("classifyQuery", () => {
   it("routes research questions to PubMed and trusted sources", () => {
@@ -57,5 +57,27 @@ describe("classifyQuery", () => {
     expect(route.category).toBe("non-medical");
     expect(route.usePubMed).toBe(false);
     expect(route.useTrustedSources).toBe(false);
+  });
+});
+
+
+describe("medical topic inference", () => {
+  it("recognizes detailed diabetes diagnosis and management questions", () => {
+    const question =
+      "A patient has polyuria, polydipsia and an HbA1c of 7.2%. Explain diabetes mellitus diagnosis and management.";
+    expect(inferMedicalTopic(question)).toBe("Diabetes Mellitus Diagnosis and Management");
+    expect(classifyQuery(question).usePubMed).toBe(true);
+    expect(classifyQuery(question).useTrustedSources).toBe(true);
+  });
+
+  it("recognizes diabetes-related questions that do not use the word diabetes", () => {
+    expect(inferMedicalTopic("Explain elevated HbA1c and fasting blood glucose")).toBe(
+      "Diabetes Mellitus Diagnosis and Management",
+    );
+  });
+
+  it("distinguishes type 1 and gestational diabetes topics", () => {
+    expect(inferMedicalTopic("Management of type 1 diabetes")).toBe("Type 1 Diabetes Mellitus");
+    expect(inferMedicalTopic("Gestational diabetes screening")).toBe("Gestational Diabetes");
   });
 });
