@@ -98,9 +98,7 @@ describe("assistant core integration", () => {
       "https://pubmed.ncbi.nlm.nih.gov/123456/",
       "https://www.who.int/health-topics/hypertension",
     ]);
-    expect(result.sources.some((source) => source.title === "Model-invented citation")).toBe(
-      false,
-    );
+    expect(result.sources.some((source) => source.title === "Model-invented citation")).toBe(false);
     expect(events).toContainEqual({ type: "complete" });
     expect(indexRetrievedEvidenceMock).not.toHaveBeenCalled();
   });
