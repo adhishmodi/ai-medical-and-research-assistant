@@ -1,9 +1,55 @@
 const STOP_WORDS = new Set([
-  "a", "about", "an", "and", "are", "as", "at", "be", "between", "by", "can",
-  "could", "did", "do", "does", "for", "from", "how", "in", "into", "is",
-  "it", "latest", "may", "of", "on", "or", "our", "research", "say", "should",
-  "study", "studies", "the", "their", "these", "this", "to", "using", "was",
-  "what", "when", "where", "which", "with", "would",
+  "a",
+  "about",
+  "an",
+  "and",
+  "are",
+  "as",
+  "at",
+  "be",
+  "between",
+  "by",
+  "can",
+  "could",
+  "did",
+  "do",
+  "does",
+  "for",
+  "from",
+  "general",
+  "health",
+  "how",
+  "in",
+  "information",
+  "into",
+  "is",
+  "it",
+  "latest",
+  "may",
+  "medical",
+  "of",
+  "on",
+  "or",
+  "our",
+  "overview",
+  "research",
+  "say",
+  "should",
+  "study",
+  "studies",
+  "the",
+  "their",
+  "these",
+  "this",
+  "to",
+  "using",
+  "was",
+  "what",
+  "when",
+  "where",
+  "which",
+  "with",
+  "would",
 ]);
 
 /**
@@ -11,9 +57,14 @@ const STOP_WORDS = new Set([
  * Title matches receive twice the weight of abstract/description-only matches.
  */
 export function keywordMatchScore(query: string, title: string, description: string): number {
-  const terms = [...new Set(
-    query.toLowerCase().split(/\W+/).filter((term) => term.length > 2 && !STOP_WORDS.has(term)),
-  )];
+  const terms = [
+    ...new Set(
+      query
+        .toLowerCase()
+        .split(/\W+/)
+        .filter((term) => term.length > 2 && !STOP_WORDS.has(term)),
+    ),
+  ];
   if (terms.length === 0) return 0;
 
   const normalizedTitle = title.toLowerCase();
