@@ -202,6 +202,7 @@ function EvidenceExplorerPage() {
             <span className="font-medium text-muted-foreground">Study type contains</span>
             <input
               type="text"
+              autoComplete="off"
               placeholder="trial, review, cohort"
               value={studyType}
               onChange={(e) => setStudyType(e.target.value)}
