@@ -500,9 +500,10 @@ export async function runAssistantPipeline(input: {
           ragEvidence,
           retrievalQuery,
         );
-        const safeAnswer = route.category === "medication"
-          ? applyMedicationGuardrail(groundedAnswer)
-          : groundedAnswer;
+        const safeAnswer =
+          route.category === "medication"
+            ? applyMedicationGuardrail(groundedAnswer)
+            : groundedAnswer;
         const result: FullAssistantResult = {
           ...safeAnswer,
           meta: {
