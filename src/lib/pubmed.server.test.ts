@@ -97,5 +97,4 @@ describe("searchPubMed", () => {
     expect(articles).toHaveLength(1);
     expect(articles[0]?.url).toBe("https://pubmed.ncbi.nlm.nih.gov/333/");
   });
-
 });
