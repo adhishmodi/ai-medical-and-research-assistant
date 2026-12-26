@@ -117,20 +117,20 @@ const MEDICAL_TERMS = [
 export function inferMedicalTopic(question: string): string | null {
   const q = question.toLowerCase().replace(/\s+/g, " ").trim();
   if (
-    /\b(diabetes|diabetic|hba1c|a1c|glycated hemoglobin|blood glucose|blood sugar|hyperglycemia|hypoglycemia|prediabetes)\\b/.test(q)
+    /\b(diabetes|diabetic|hba1c|a1c|glycated hemoglobin|blood glucose|blood sugar|hyperglycemia|hypoglycemia|prediabetes)\b/.test(q)
   ) {
-    if (/\b(type\\s*1|type\\s*i|t1d|juvenile diabetes)\\b/.test(q)) {
+    if (/\b(type\s*1|type\s*i|t1d|juvenile diabetes)\b/.test(q)) {
       return "Type 1 Diabetes Mellitus";
     }
-    if (/\b(gestational diabetes|pregnancy[- ]related diabetes)\\b/.test(q)) {
+    if (/\b(gestational diabetes|pregnancy[- ]related diabetes)\b/.test(q)) {
       return "Gestational Diabetes";
     }
     return "Diabetes Mellitus Diagnosis and Management";
   }
-  if (/\b(hypertension|high blood pressure)\\b/.test(q)) return "Hypertension";
-  if (/\b(copd|chronic obstructive pulmonary disease)\\b/.test(q)) return "Chronic Obstructive Pulmonary Disease";
-  if (/\b(asthma)\\b/.test(q)) return "Asthma";
-  if (/\b(cardiovascular disease|heart disease)\\b/.test(q)) return "Cardiovascular Disease";
+  if (/\b(hypertension|high blood pressure)\b/.test(q)) return "Hypertension";
+  if (/\b(copd|chronic obstructive pulmonary disease)\b/.test(q)) return "Chronic Obstructive Pulmonary Disease";
+  if (/\b(asthma)\b/.test(q)) return "Asthma";
+  if (/\b(cardiovascular disease|heart disease)\b/.test(q)) return "Cardiovascular Disease";
   return null;
 }
 
