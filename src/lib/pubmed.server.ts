@@ -88,6 +88,16 @@ function buildFallbackQueries(question: string): string[] {
   return [...new Set([simple, titleAbstract])];
 }
 
+function buildTopicQueries(question: string): string[] {
+  if (/\\b(diabetes|diabetic|hba1c|a1c|glycated hemoglobin|blood glucose|blood sugar|hyperglycemia|prediabetes)\\b/i.test(question)) {
+    return [
+      '("Diabetes Mellitus"[MeSH Terms] OR diabetes[Title/Abstract]) AND (diagnosis[Title/Abstract] OR screening[Title/Abstract] OR management[Title/Abstract] OR treatment[Title/Abstract])',
+      '"Diabetes Mellitus"[MeSH Terms]',
+    ];
+  }
+  return [];
+}
+
 async function searchPubMedIds(term: string, limit: number): Promise<string[]> {
   const params = new URLSearchParams({
     db: "pubmed",
@@ -113,7 +123,8 @@ export async function searchPubMed(question: string, limit = 5): Promise<PubMedA
   let ids = await searchPubMedIds(primaryTerm, limit);
 
   if (ids.length === 0) {
-    for (const fallbackTerm of buildFallbackQueries(question)) {
+    const fallbackQueries = [...buildTopicQueries(question), ...buildFallbackQueries(question)];
+    for (const fallbackTerm of [...new Set(fallbackQueries)]) {
       ids = await searchPubMedIds(fallbackTerm, limit);
       if (ids.length > 0) {
         console.info(`PubMed fallback query matched ${ids.length} article(s): ${fallbackTerm}`);
