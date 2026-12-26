@@ -1,3 +1,4 @@
+import { keywordMatchScore } from "@/lib/relevance";
 import { createFileRoute } from "@tanstack/react-router";
 import type { Source } from "@/data/mockResponses";
 import { classifyEvidence } from "@/lib/assistant-core.server";
@@ -7,16 +8,6 @@ import { retrieveRagEvidenceDetailed } from "@/lib/rag/index.server";
 import { isRagDatabaseConfigured } from "@/lib/rag/supabase.server";
 import { searchTrustedSources } from "@/lib/trusted-sources.server";
 
-function relevanceScore(query: string, title: string, description: string): number {
-  const terms = query
-    .toLowerCase()
-    .split(/\W+/)
-    .filter((term) => term.length > 2);
-  const haystack = `${title} ${description}`.toLowerCase();
-  if (!terms.length) return 0;
-  const hits = terms.reduce((n, term) => n + (haystack.includes(term) ? 1 : 0), 0);
-  return Math.min(100, Math.round((hits / terms.length) * 100));
-}
 
 export const Route = createFileRoute("/api/evidence/search")({
   server: {
@@ -107,7 +98,7 @@ export const Route = createFileRoute("/api/evidence/search")({
                 ...(article.publicationDate ? { publicationYear: article.publicationDate } : {}),
                 studyType: classification.normalized,
                 evidenceLevel: classification.level,
-                relevance: relevanceScore(query, article.title, article.abstract),
+                relevance: keywordMatchScore(query, article.title, article.abstract),
               });
             }
           } else {
@@ -128,7 +119,7 @@ export const Route = createFileRoute("/api/evidence/search")({
                 category: "guidance",
                 studyType: "Authoritative health guidance",
                 evidenceLevel: "not_applicable",
-                relevance: relevanceScore(query, source.title, source.description),
+                relevance: keywordMatchScore(query, source.title, source.description),
               });
             }
           } else {
