@@ -397,7 +397,6 @@ export async function runAssistantPipeline(input: {
     }
   }
 
-  const providers = getOptionalProviders(RESPONSE_SCHEMA);
   const buildFallback = (): FullAssistantResult => {
     const mock = getMockAnswer(question);
     const safeMock = route.category === "medication" ? applyMedicationGuardrail(mock) : mock;
@@ -457,6 +456,7 @@ export async function runAssistantPipeline(input: {
     return result;
   }
 
+  const providers = getOptionalProviders(RESPONSE_SCHEMA);
   if (providers.length === 0) {
     return buildFallback();
   }
