@@ -164,3 +164,38 @@ Do not mark P0 complete until all of the following have evidence tied to the sam
 The review identified and corrected concrete P0 defects in optional-RAG readiness, deterministic urgent-safety behavior, medication safeguards, query-routing false positives and PubMed incomplete-record handling. Targeted unit, adapter, route and pipeline tests were added.
 
 **The P0 scope is implementation-improved, not yet release-verified.** No P0 requirement is declared fully verified in this report because the final current-main CI and deployment evidence is not yet successful and live/manual acceptance remains outstanding.
+
+## 9. Follow-up: failure investigation and successful CI recovery (2026-12-26)
+
+The originally supplied failing workflow [run 51901916243](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/51901916243) failed in the test stage. Its subsequent reruns exposed additional defects, which were fixed on `main`:
+
+1. **PubMed incomplete-record regression:** ESearch PMIDs without matching EFetch article blocks were still being converted to placeholder articles. The parser now drops those IDs and requires a non-empty fetched title.
+2. **PubMed XML tag boundary:** the publication-type parser matched the `PublicationTypeList` container as though it were an individual `PublicationType` element. The expression now requires either whitespace or an immediate closing angle bracket after the exact tag name.
+3. **Health-test TypeScript errors:** the configuration payload is typed as a string-keyed record, so the test now uses bracket notation for `supabase` and `rag` properties, satisfying `noPropertyAccessFromIndexSignature`.
+
+### Successful verification
+
+- **Passing GitHub Actions run:** [51903369577](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/51903369577)
+- **Verified commit:** `08991c997613414150622fbd982963ab8e6a8213`
+- Frozen dependency installation: PASS
+- ESLint: PASS
+- Vitest: **23 test files passed; 87 tests passed**
+- Production Vite build: PASS
+- TypeScript `tsc --noEmit`: PASS
+- Overall GitHub Actions job: **SUCCESS**
+
+### Vercel deployment
+
+- **Deployment:** [Vercel deployment for commit 08991c9](https://vercel.com/adhishmodi2006-4880/ai-medical-and-research-assistant/6bwGCBf1uSj9898NzqYQzCmWTxx1)
+- **Deployment ID:** `dpl_6bwGCBf1uSj9898NzqYQzCmWTxx1`
+- **Commit:** `08991c997613414150622fbd982963ab8e6a8213`
+- **Target:** production
+- **State:** READY
+- **Production aliases assigned:** `ai-medical-and-research-assistant.vercel.app` and the project aliases.
+- Vercel runtime error-log query for this deployment returned no error/fatal records in the inspected 30-minute window.
+
+The Vercel deployment became READY for the same commit after the health-test type fix. The earlier deployments for intermediate commits are failed builds and should not be used as release evidence.
+
+### Scope of this verification
+
+This closes the specific automated CI failure and confirms a successful production build and Vercel deployment for the recorded commit. It does **not** by itself complete the remaining live AI-provider, live external retrieval, browser-based user acceptance, and clinical-safety review items listed in the release gates above. P0 must not be described as fully verified until those remaining checks are completed.
