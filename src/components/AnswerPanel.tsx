@@ -196,7 +196,7 @@ function EvidenceControls({
 
         <div className="flex items-center justify-between gap-3 lg:justify-end">
           <p className="text-xs text-muted-foreground">
-            {\`Showing ${filtered} of ${total} sources\`}
+            {`Showing ${filtered} of ${total} sources`}
           </p>
           {hasChanges ? (
             <button
