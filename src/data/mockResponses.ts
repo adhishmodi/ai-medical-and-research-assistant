@@ -307,7 +307,7 @@ const fallback = (question: string): AssistantAnswer => ({
     "Contact a healthcare professional for personal medical concerns. Seek emergency care for severe or rapidly worsening symptoms.",
   ],
   sources: [],
-;
+});
 
 type Entry = { keywords: string[][]; answer: AssistantAnswer };
 
