@@ -487,3 +487,25 @@ A CI pass applies only to the automated checks that ran. Record manual UI review
 - **Reviewer:** BrowserStack Website Scanner output reviewed; functional UAT remains outstanding.
 - **Notes:** Do not mark P0 complete from accessibility scans alone. The one WCAG finding must be corrected and rescanned, and functional/system/UAT checks remain separate.
 
+
+
+### RUN-20261226-028 — Copilot findings, retrieval/source-data fixes, and BrowserStack re-scan
+
+- **Date:** 2026-12-26 (IST).
+- **Input evidence:** User supplied a Copilot inspection of the live AI Medical & Research Assistant page for a diabetes-related query. It reported unrelated WHO/MedlinePlus guidance, mismatched source counters, HTML/XML artifacts, repeated extracted text, and suspiciously similar relevance scores.
+- **Code investigation:** Confirmed permissive WHO ranking (one incidental query-term hit could qualify), MedlinePlus returning the first non-empty result set without sufficient relevance filtering, MedlinePlus titles being decoded but not stripped of HTML, and direct retrieval counters being displayed without explaining that RAG matches can also appear as research/guidance sources. The existing PubMed XML parser already extracts human-readable publication types; the source card was hardened to strip any residual markup/XML artifacts from displayed source metadata.
+- **Fixes committed to `main`:**
+  - Added topic-term filtering and a minimum overlap/coverage requirement to WHO and MedlinePlus trusted-source ranking; generic words such as “health”, “disease”, “treatment”, and “information” do not qualify a result by themselves.
+  - Filtered MedlinePlus results against the original query, including fallback-query results, instead of returning any non-empty search response.
+  - Decoded and stripped markup from MedlinePlus titles.
+  - Sanitized displayed source titles, organizations and descriptions to remove residual HTML/XML tags.
+  - Replaced misleading generic relevance wording with explicit “Keyword match” or “Vector similarity” labels, based on the actual score method. Keyword scores are a transparent lexical-overlap heuristic, not clinical relevance or semantic similarity.
+  - Renamed assistant provenance counters to “Direct PubMed results”, “Direct guidance results”, and “Indexed RAG matches”. Final displayed source totals and categories remain shown in the answer's Sources section.
+  - Added regression coverage for irrelevant COPD results in a diabetes query, HTML title cleanup, and keyword score behavior.
+  - Added `autocomplete="off"` to the Evidence Explorer's year and study-type filter fields.
+- **Regression test result:** GitHub Actions run 51977560157 — SUCCESS. ESLint passed; Vitest: 24 files / 91 tests passed; production Vite build and TypeScript `tsc --noEmit` passed.
+- **Deployed revision:** `0bba5f83d60a1665596b2a4eafd9204872fd07ac`; Vercel production deployment `dpl_7hch7T8Jvw9LGJvj38iK4P3fQB3w` — READY.
+- **BrowserStack accessibility re-scan:** Evidence Explorer route, WCAG 2.2 AA, scan 4478218 run 2612719. Score improved from 97/100 (run 2612718) to 100/100. The single `autocomplete-valid` WCAG SC 1.3.5 finding on the year filter is resolved. The six remaining findings are Best Practice only (five `region` and one `landmark-one-main`); no WCAG failures, critical or serious failures were detected. [BrowserStack comparison dashboard](https://accessibility.browserstack.com/site-scanner/projects/AI%20Medical%20Assistant%20-%20P0%20evidence%20filter%20regression/builds?thBuildId=6gcikz96fa5amymn1z8poo3noeiwmtp5zbkxp5v2&recurring=false&tunnel_vision=false).
+- **Duplicate-text observation:** Code inspection found one Sources section and one “Showing X of Y sources” template in the answer panel. Copilot's extracted repetitions may reflect hidden/responsive or accessibility-tree text; a visual browser comparison is still required before calling this a confirmed duplicate-rendering defect.
+- **Functional verification limitation:** The source-filtering changes are covered by deterministic unit tests and are deployed, but the exact live diabetes query has not yet been rerun in a fully driven browser session. No live-provider/RAG response payload was available in Copilot's report, so live source counts and relevance outcomes still need runtime confirmation.
+- **Overall P0 status:** Improved but still OPEN. BrowserStack has verified the Evidence Explorer accessibility regression is fixed; full cross-browser functional acceptance, live provider/source retrieval, authenticated document workflows, keyboard/screen-reader journeys and medical-safety acceptance remain outstanding.
