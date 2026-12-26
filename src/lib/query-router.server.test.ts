@@ -60,7 +60,6 @@ describe("classifyQuery", () => {
   });
 });
 
-
 describe("medical topic inference", () => {
   it("recognizes detailed diabetes diagnosis and management questions", () => {
     const question =
