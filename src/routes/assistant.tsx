@@ -533,7 +533,10 @@ function AssistantWorkspace() {
                 </div>
 
                 {msg.answer.meta.generationIssue ? (
-                  <p role="status" className="rounded-lg border border-notice-border bg-notice px-3 py-2 text-xs text-notice-foreground">
+                  <p
+                    role="status"
+                    className="rounded-lg border border-notice-border bg-notice px-3 py-2 text-xs text-notice-foreground"
+                  >
                     {msg.answer.meta.generationIssue === "provider_not_configured"
                       ? "Live AI is not configured for this deployment. Configure a server-side AI provider key to enable generated answers."
                       : "The configured live AI provider did not return a valid answer. Check provider configuration and server logs; this response is an offline fallback."}
