@@ -524,10 +524,10 @@ function AssistantWorkspace() {
                       : "Curated offline reference fallback"}
                   </span>
                   <span className="text-muted-foreground">
-                    PubMed: {msg.answer.meta.retrieval.pubmedCount} · Guidance:{" "}
+                    Direct PubMed results: {msg.answer.meta.retrieval.pubmedCount} · Direct guidance results:{" "}
                     {msg.answer.meta.retrieval.trustedCount}
                     {msg.answer.meta.retrieval.ragConfigured
-                      ? ` · RAG: ${msg.answer.meta.retrieval.ragCount}`
+                      ? ` · Indexed RAG matches: ${msg.answer.meta.retrieval.ragCount}`
                       : ""}
                   </span>
                 </div>
