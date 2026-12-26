@@ -196,8 +196,7 @@ function EvidenceControls({
 
         <div className="flex items-center justify-between gap-3 lg:justify-end">
           <p className="text-xs text-muted-foreground">
-            Showing <span className="font-semibold text-foreground">{filtered}</span> of{" "}
-            <span className="font-semibold text-foreground">{total}</span> sources
+            {\`Showing ${filtered} of ${total} sources\`}
           </p>
           {hasChanges ? (
             <button
@@ -337,7 +336,7 @@ export function AnswerPanel({ answer, question }: { answer: AssistantAnswer; que
         </Section>
       ) : null}
 
-      <Section title={`Sources (${filteredSources.length} of ${answer.sources.length})`}>
+      <Section title="Sources">
         <EvidenceControls
           total={answer.sources.length}
           filtered={filteredSources.length}
