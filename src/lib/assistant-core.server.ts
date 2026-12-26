@@ -179,7 +179,6 @@ function buildConversationContext(history: ConversationTurn[]): string {
   return `PRIOR CONVERSATION CONTEXT (for resolving follow-up references only — not medical evidence):\n${formatted}\n\n`;
 }
 
-
 export function classifyEvidence(studyType: string): {
   normalized: string;
   level: NonNullable<Source["evidenceLevel"]>;
