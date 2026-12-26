@@ -243,7 +243,7 @@ function scoreSource(source: TrustedSource, query: string): number {
   const terms = [...new Set(
     query
       .toLowerCase()
-      .split(/\\W+/)
+      .split(/\W+/)
       .filter((term) => term.length > 2 && !SEARCH_STOP_WORDS.has(term)),
   )];
   if (terms.length === 0) return 0;
