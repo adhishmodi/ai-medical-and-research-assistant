@@ -16,7 +16,7 @@ type EvidenceSource = Source & {
 };
 
 function cleanDisplayText(value: string): string {
-  return cleanTextEntities(value).replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim();
+  return cleanTextEntities(value).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
 
 function shortenDescription(value: string): string {
