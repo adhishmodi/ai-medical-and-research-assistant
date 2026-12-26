@@ -99,6 +99,7 @@ export const Route = createFileRoute("/api/evidence/search")({
                 studyType: classification.normalized,
                 evidenceLevel: classification.level,
                 relevance: keywordMatchScore(query, article.title, article.abstract),
+                relevanceMethod: "keyword_overlap",
               });
             }
           } else {
@@ -120,6 +121,7 @@ export const Route = createFileRoute("/api/evidence/search")({
                 studyType: "Authoritative health guidance",
                 evidenceLevel: "not_applicable",
                 relevance: keywordMatchScore(query, source.title, source.description),
+                relevanceMethod: "keyword_overlap",
               });
             }
           } else {
@@ -162,6 +164,7 @@ export const Route = createFileRoute("/api/evidence/search")({
                     ? classifyEvidence(match.study_type ?? "").level
                     : "not_applicable",
                 relevance: Math.round(Math.max(0, Math.min(1, match.similarity)) * 100),
+                relevanceMethod: "vector_similarity",
               });
             }
           } else {
