@@ -292,7 +292,7 @@ const cvdRisk: AssistantAnswer = {
   ],
 };
 
-const fallback = (question: string): AssistantAnswer => ({
+const fallback = (_question: string): AssistantAnswer => ({
   topic: "Medical information request",
   summary: `Live AI generation is temporarily unavailable, and this question does not match a prepared offline medical reference. No specific diagnosis, treatment recommendation, or source has been fabricated. Please retry when the live AI service is available; seek a qualified clinician for personal medical concerns.`,
   keyInformation: [
