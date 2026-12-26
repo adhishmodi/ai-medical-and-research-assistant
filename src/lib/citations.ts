@@ -12,6 +12,39 @@ export function isSafeHttpUrl(url: string | undefined | null): url is string {
   }
 }
 
+/**
+ * Evidence links must identify a specific record or information page.
+ * Platform homepages and broad catalogue landing pages are not citations.
+ */
+export function isSpecificEvidenceUrl(url: string | undefined | null): url is string {
+  if (!isSafeHttpUrl(url)) return false;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:") return false;
+    const path = parsed.pathname.replace(/\\/+$/, "").toLowerCase();
+    if (!path) return false;
+
+    if (
+      (parsed.hostname === "pubmed.ncbi.nlm.nih.gov" ||
+        parsed.hostname === "www.ncbi.nlm.nih.gov") &&
+      !/^\\/\\d+$/.test(path)
+    ) {
+      return false;
+    }
+
+    if (
+      (parsed.hostname === "www.who.int" || parsed.hostname === "who.int") &&
+      (path === "/health-topics" || path === "/news" || path === "/")
+    ) {
+      return false;
+    }
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function cleanTextEntities(value: string): string {
   return value
     .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
