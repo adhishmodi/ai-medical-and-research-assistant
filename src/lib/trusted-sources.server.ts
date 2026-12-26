@@ -111,7 +111,15 @@ function normalizeTrustedUrl(url: string, organization: "who" | "medlineplus"): 
         ? parsed.hostname === "www.who.int" || parsed.hostname === "who.int"
         : parsed.hostname === "medlineplus.gov" || parsed.hostname.endsWith(".nlm.nih.gov");
 
-    return allowed ? parsed.toString() : "";
+    const path = parsed.pathname.replace(/\\/+$/, "").toLowerCase();
+    if (!allowed || !path) return "";
+    if (
+      organization === "who" &&
+      (path === "/health-topics" || path === "/news" || path === "/")
+    ) {
+      return "";
+    }
+    return parsed.toString();
   } catch {
     return "";
   }
@@ -240,14 +248,16 @@ async function getWhoTopics(query: string, limit = 6): Promise<TrustedSource[]> 
 }
 
 function scoreSource(source: TrustedSource, query: string): number {
-  const terms = [
-    ...new Set(
-      query
-        .toLowerCase()
-        .split(/\W+/)
-        .filter((term) => term.length > 2 && !SEARCH_STOP_WORDS.has(term)),
-    ),
-  ];
+  const normalizedQuery = query.toLowerCase();
+  const terms = /\\b(diabetes|diabetic|hba1c|a1c|glycated hemoglobin|blood glucose|blood sugar|hyperglycemia|prediabetes)\\b/.test(normalizedQuery)
+    ? ["diabetes"]
+    : [
+        ...new Set(
+          normalizedQuery
+            .split(/\\W+/)
+            .filter((term) => term.length > 2 && !SEARCH_STOP_WORDS.has(term)),
+        ),
+      ];
   if (terms.length === 0) return 0;
 
   const title = source.title.toLowerCase();
