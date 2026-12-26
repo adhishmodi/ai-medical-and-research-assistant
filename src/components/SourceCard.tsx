@@ -62,8 +62,8 @@ export function SourceCard({ source }: { source: Source }) {
           </span>
         ) : null}
         {evidence.relevance !== undefined ? (
-          <span className="rounded-full bg-muted px-2 py-0.5 text-[0.68rem] font-medium text-muted-foreground">
-            Relevance {evidence.relevance}%
+          <span title="Lexical keyword overlap only; not semantic similarity or clinical relevance." className="rounded-full bg-muted px-2 py-0.5 text-[0.68rem] font-medium text-muted-foreground">
+            Keyword match {evidence.relevance}%
           </span>
         ) : null}
       </div>
