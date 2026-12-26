@@ -112,7 +112,25 @@ describe("assistant core integration", () => {
 
     expect(result.meta.responseMode).toBe("offline_fallback");
     expect(result.meta.providerLabel).toBe("Curated offline reference");
-    expect(result.summary).toContain("curated offline reference set");
+    expect(result.summary).toContain("Live AI generation is temporarily unavailable");
+    expect(result.sources).toEqual([]);
+  });
+
+  it("keeps topic-specific citations and follow-ups in a diabetes offline fallback", async () => {
+    getOptionalProvidersMock.mockReturnValue([]);
+
+    const result = await runAssistantPipeline({
+      question:
+        "Explain diabetes mellitus diagnosis and management, including HbA1c and fasting glucose criteria.",
+    });
+
+    expect(result.topic).toBe("Diabetes Mellitus Diagnosis and Management");
+    expect(result.summary).toContain("persistent hyperglycaemia");
+    expect(result.sources.length).toBeGreaterThanOrEqual(4);
+    expect(result.sources.some((source) => source.url === "https://pubmed.ncbi.nlm.nih.gov/123456/")).toBe(true);
+    expect(result.sources.some((source) => source.url === "https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis")).toBe(true);
+    expect(result.sources.every((source) => !/pubmed\\.ncbi\\.nlm\\.nih\\.gov\\/$|cochranelibrary\\.com\\/$|who\\.int\\/health-topics$/.test(source.url ?? ""))).toBe(true);
+    expect(result.meta.followUpSuggestions.join(" ")).toContain("Diabetes Mellitus Diagnosis and Management");
   });
 
   it("bypasses generative AI for urgent queries and returns deterministic emergency guidance", async () => {
