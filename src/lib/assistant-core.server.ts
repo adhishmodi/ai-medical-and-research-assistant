@@ -212,23 +212,27 @@ export function mergeRetrievedSources(
   includeCuratedAnswerSources = false,
 ): AssistantAnswer {
   const retrieved: Source[] = includeCuratedAnswerSources
-    ? answer.sources.filter((source) => isSpecificEvidenceUrl(source.url)).map((source) => ({ ...source }))
+    ? answer.sources
+        .filter((source) => isSpecificEvidenceUrl(source.url))
+        .map((source) => ({ ...source }))
     : [];
-  retrieved.push(...articles.map<Source>((article): Source => {
-    const classification = classifyEvidence(article.studyType);
-    return {
-      title: article.title,
-      organization: "PubMed",
-      description: article.abstract || `PubMed record for PMID ${article.pmid}.`,
-      url: article.url,
-      category: "research",
-      ...(article.publicationDate ? { publicationYear: article.publicationDate } : {}),
-      studyType: classification.normalized,
-      evidenceLevel: classification.level,
-      relevance: keywordMatchScore(question, article.title, article.abstract),
-      relevanceMethod: "keyword_overlap" as const,
-    };
-  }));
+  retrieved.push(
+    ...articles.map<Source>((article): Source => {
+      const classification = classifyEvidence(article.studyType);
+      return {
+        title: article.title,
+        organization: "PubMed",
+        description: article.abstract || `PubMed record for PMID ${article.pmid}.`,
+        url: article.url,
+        category: "research",
+        ...(article.publicationDate ? { publicationYear: article.publicationDate } : {}),
+        studyType: classification.normalized,
+        evidenceLevel: classification.level,
+        relevance: keywordMatchScore(question, article.title, article.abstract),
+        relevanceMethod: "keyword_overlap" as const,
+      };
+    }),
+  );
 
   retrieved.push(
     ...trusted.map((source) => ({
@@ -404,7 +408,10 @@ export async function runAssistantPipeline(input: {
       inferredTopic && mock.topic === "General research guidance"
         ? { ...mock, topic: inferredTopic }
         : mock;
-    const safeMock = route.category === "medication" ? applyMedicationGuardrail(contextualMock) : contextualMock;
+    const safeMock =
+      route.category === "medication"
+        ? applyMedicationGuardrail(contextualMock)
+        : contextualMock;
     const groundedMock = mergeRetrievedSources(
       safeMock,
       evidence,
