@@ -178,6 +178,7 @@ function EvidenceExplorerPage() {
             <span className="font-medium text-muted-foreground">Year from</span>
             <input
               type="text"
+              autoComplete="off"
               inputMode="numeric"
               maxLength={4}
               placeholder="2018"
@@ -190,6 +191,7 @@ function EvidenceExplorerPage() {
             <span className="font-medium text-muted-foreground">Year to</span>
             <input
               type="text"
+              autoComplete="off"
               inputMode="numeric"
               maxLength={4}
               placeholder="2026"
