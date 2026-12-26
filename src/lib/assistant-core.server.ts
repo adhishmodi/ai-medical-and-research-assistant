@@ -221,7 +221,7 @@ export function mergeRetrievedSources(
       studyType: classification.normalized,
       evidenceLevel: classification.level,
       relevance: keywordMatchScore(question, article.title, article.abstract),
-      relevanceMethod: "keyword_overlap",
+      relevanceMethod: "keyword_overlap" as const,
     };
   });
 
@@ -253,7 +253,7 @@ export function mergeRetrievedSources(
           ? classifyEvidence(match.study_type ?? "").level
           : ("not_applicable" as const),
       relevance: Math.round(Math.max(0, Math.min(1, match.similarity)) * 100),
-      relevanceMethod: "vector_similarity",
+      relevanceMethod: "vector_similarity" as const,
     })),
   );
 
