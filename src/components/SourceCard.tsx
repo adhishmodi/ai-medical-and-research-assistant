@@ -66,13 +66,18 @@ export function SourceCard({ source }: { source: Source }) {
           </span>
         ) : null}
         {evidence.relevance !== undefined ? (
-          <span title={
+          <span
+            title={
               evidence.relevanceMethod === "vector_similarity"
                 ? "Semantic vector similarity from indexed RAG; not clinical relevance."
                 : "Lexical keyword overlap only; not semantic similarity or clinical relevance."
             }
-            className="rounded-full bg-muted px-2 py-0.5 text-[0.68rem] font-medium text-muted-foreground">
-            {evidence.relevanceMethod === "vector_similarity" ? "Vector similarity" : "Keyword match"} {evidence.relevance}%
+            className="rounded-full bg-muted px-2 py-0.5 text-[0.68rem] font-medium text-muted-foreground"
+          >
+            {evidence.relevanceMethod === "vector_similarity"
+              ? "Vector similarity"
+              : "Keyword match"}{" "}
+            {evidence.relevance}%
           </span>
         ) : null}
       </div>
