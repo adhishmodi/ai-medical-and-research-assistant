@@ -1,3 +1,4 @@
+import { keywordMatchScore } from "@/lib/relevance";
 import { getMockAnswer, type AssistantAnswer, type Source } from "@/data/mockResponses";
 import { getOptionalProviders } from "@/lib/ai/providers.server";
 import { isSafeHttpUrl } from "@/lib/citations";
@@ -178,16 +179,6 @@ function buildConversationContext(history: ConversationTurn[]): string {
   return `PRIOR CONVERSATION CONTEXT (for resolving follow-up references only — not medical evidence):\n${formatted}\n\n`;
 }
 
-function relevanceScore(query: string, title: string, description: string): number {
-  const terms = query
-    .toLowerCase()
-    .split(/\W+/)
-    .filter((term) => term.length > 2);
-  const haystack = `${title} ${description}`.toLowerCase();
-  if (!terms.length) return 0;
-  const hits = terms.reduce((n, term) => n + (haystack.includes(term) ? 1 : 0), 0);
-  return Math.min(100, Math.round((hits / terms.length) * 100));
-}
 
 export function classifyEvidence(studyType: string): {
   normalized: string;
@@ -230,7 +221,7 @@ export function mergeRetrievedSources(
       ...(article.publicationDate ? { publicationYear: article.publicationDate } : {}),
       studyType: classification.normalized,
       evidenceLevel: classification.level,
-      relevance: relevanceScore(question, article.title, article.abstract),
+      relevance: keywordMatchScore(question, article.title, article.abstract),
     };
   });
 
@@ -243,7 +234,7 @@ export function mergeRetrievedSources(
       category: "guidance" as const,
       studyType: "Authoritative health guidance",
       evidenceLevel: "not_applicable" as const,
-      relevance: relevanceScore(question, source.title, source.description),
+      relevance: keywordMatchScore(question, source.title, source.description),
     })),
   );
 
