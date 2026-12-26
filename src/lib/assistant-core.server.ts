@@ -21,6 +21,7 @@ export type AssistantResponseMeta = {
   safetyFirst: boolean;
   providerLabel: string;
   responseMode: "live_ai" | "offline_fallback";
+  generationIssue?: "provider_not_configured" | "provider_unavailable";
   retrieval: {
     pubmedCount: number;
     trustedCount: number;
@@ -394,7 +395,9 @@ export async function runAssistantPipeline(input: {
     }
   }
 
-  const buildFallback = (): FullAssistantResult => {
+  const buildFallback = (
+    generationIssue: "provider_not_configured" | "provider_unavailable",
+  ): FullAssistantResult => {
     const mock = getMockAnswer(question);
     const inferredTopic = inferMedicalTopic(question);
     const contextualMock =
@@ -418,6 +421,7 @@ export async function runAssistantPipeline(input: {
         safetyFirst: route.safetyFirst,
         providerLabel: "Curated offline reference",
         responseMode: "offline_fallback",
+        generationIssue,
         retrieval: {
           pubmedCount: evidence.length,
           trustedCount: trusted.length,
@@ -468,7 +472,7 @@ export async function runAssistantPipeline(input: {
 
   const providers = getOptionalProviders(RESPONSE_SCHEMA);
   if (providers.length === 0) {
-    return buildFallback();
+    return buildFallback("provider_not_configured");
   }
 
   const ragContext = buildRagContextBlock(ragEvidence, input.ragOptions?.maxContextChars ?? 9000);
@@ -546,5 +550,5 @@ export async function runAssistantPipeline(input: {
     }
   }
 
-  return buildFallback();
+  return buildFallback("provider_unavailable");
 }
