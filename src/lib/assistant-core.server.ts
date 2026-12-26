@@ -222,6 +222,7 @@ export function mergeRetrievedSources(
       studyType: classification.normalized,
       evidenceLevel: classification.level,
       relevance: keywordMatchScore(question, article.title, article.abstract),
+      relevanceMethod: "keyword_overlap",
     };
   });
 
@@ -235,6 +236,7 @@ export function mergeRetrievedSources(
       studyType: "Authoritative health guidance",
       evidenceLevel: "not_applicable" as const,
       relevance: keywordMatchScore(question, source.title, source.description),
+      relevanceMethod: "keyword_overlap",
     })),
   );
 
@@ -252,6 +254,7 @@ export function mergeRetrievedSources(
           ? classifyEvidence(match.study_type ?? "").level
           : ("not_applicable" as const),
       relevance: Math.round(Math.max(0, Math.min(1, match.similarity)) * 100),
+      relevanceMethod: "vector_similarity",
     })),
   );
 
