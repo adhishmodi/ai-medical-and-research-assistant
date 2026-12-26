@@ -3,7 +3,7 @@ import type { Source } from "@/data/mockResponses";
 import {
   cleanTextEntities,
   formatSourceCitation,
-  isSafeHttpUrl,
+  isSpecificEvidenceUrl,
   type CitationFormat,
 } from "@/lib/citations";
 
@@ -44,7 +44,7 @@ export function SourceCard({ source }: { source: Source }) {
   const [citationFormat, setCitationFormat] = useState<CitationFormat>("plain");
   const [copied, setCopied] = useState(false);
 
-  const safeUrl = isSafeHttpUrl(source.url) ? source.url : null;
+  const safeUrl = isSpecificEvidenceUrl(source.url) ? source.url : null;
 
   const handleCopyCitation = async () => {
     try {
