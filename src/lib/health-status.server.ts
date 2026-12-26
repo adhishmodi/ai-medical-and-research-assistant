@@ -48,10 +48,10 @@ function getConfigurationStatus(): BackendHealth["configuration"] {
 
 export function getBackendHealth(): BackendHealth {
   const configuration = getConfigurationStatus();
-  const ready =
-    configuration.gemini === "configured" &&
-    configuration.supabase === "configured" &&
-    configuration.rag === "configured";
+  // Supabase/pgvector is an optional RAG enhancement. Its absence or invalid
+  // configuration must not make the core assistant unready because the
+  // non-RAG retrieval and response path remains available.
+  const ready = configuration.gemini === "configured";
 
   return {
     status: ready ? "ok" : "not_ready",
