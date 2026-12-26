@@ -181,14 +181,16 @@ export async function searchPubMed(question: string, limit = 5): Promise<PubMedA
           .join(" "),
       ),
     );
-    return [{
-      pmid,
-      title,
-      journal,
-      publicationDate: year,
-      abstract,
-      url: `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`,
-      studyType,
-    }];
+    return [
+      {
+        pmid,
+        title,
+        journal,
+        publicationDate: year,
+        abstract,
+        url: `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`,
+        studyType,
+      },
+    ];
   });
 }
