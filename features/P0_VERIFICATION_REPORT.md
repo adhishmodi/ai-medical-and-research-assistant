@@ -1,0 +1,166 @@
+# P0 Implementation, Defect and Verification Report
+
+**Project:** AI Medical and Research Assistant  
+**Branch:** `main`  
+**Review date:** 2026-12-26  
+**Requirements baseline:** [FEATURE_REQUIREMENTS.md](FEATURE_REQUIREMENTS.md)  
+**Prior gap analysis:** [FEATURE_GAP_ANALYSIS.md](FEATURE_GAP_ANALYSIS.md)  
+**Verification approach:** Source inspection, targeted code fixes, new automated tests, GitHub Actions and Vercel deployment inspection.
+
+---
+
+## 1. Executive result
+
+The P0 review found that most of the requested workflow was already represented in the repository, but some safety and operational details were incomplete or inconsistent. Changes have been committed directly to `main`.
+
+**P0 is not yet fully verified.** The implementation and test coverage have improved, but the latest observed GitHub Actions runs had not completed at the time this report was written, and the Vercel deployment for commit `3986dc478addea468e65954acf67c238fe5547d2` reported a failed build. A successful current-main CI run, a successful deployment, live endpoint checks, and manual user acceptance are still required before any P0 item can be marked fully verified.
+
+No test result is inferred from source code alone. No manual or live-provider test is marked PASS without recorded evidence.
+
+## 2. Defects found and changes made
+
+### D-01 — Optional RAG configuration incorrectly blocked core readiness
+
+**Finding:** `src/lib/health-status.server.ts` required Gemini, Supabase and valid RAG embedding configuration simultaneously for `ready: true`. This contradicted the feature requirement that RAG is optional and the assistant must continue using its non-RAG retrieval path.
+
+**Fix:** Core readiness now depends on the Gemini provider configuration. Supabase and RAG configuration remain separately reported in the health payload and can be missing or invalid without making the non-RAG assistant unready.
+
+**Tests changed:** `src/lib/health-status.test.ts` and `src/routes/api/-health.test.ts` now assert that missing/invalid optional RAG configuration does not block core readiness, while the health response remains sanitized.
+
+**Documentation:** README.md and BACKEND.md now describe the same readiness contract.
+
+### D-02 — Urgent-safety behavior depended too heavily on generated output
+
+**Finding:** Urgent queries were routed with a safety-first prompt, but the final emergency guidance still depended on the AI provider or generic curated fallback. A provider outage could therefore leave a general fallback answer where a clear emergency direction was required.
+
+**Fix:** Added `src/lib/safety.server.ts` with deterministic urgent-safety guidance and a deterministic medication boundary. The assistant pipeline now returns the urgent guidance without invoking generative AI. Medication guardrails are appended to both live AI answers and curated offline answers.
+
+**Tests added:** `src/lib/safety.server.test.ts` and pipeline integration coverage in `src/lib/assistant-core.server.test.ts`.
+
+### D-03 — Broad medical/research keywords could produce misleading routing
+
+**Finding:** The classifier used broad terms such as `stroke` and `drug`. Educational questions about stroke prevention or drug discovery could be classified as urgent-safety or medication advice.
+
+**Fix:** Removed the bare broad matches and added more specific first-person/acute stroke phrases and medication-context phrases. Added regression cases for stroke-prevention research, an acute possible stroke and drug-discovery research.
+
+**Remaining limitation:** This remains a deterministic English keyword classifier. It is not a clinically validated triage system, and multilingual, indirect, negated and ambiguous phrasing needs a larger reviewed evaluation set.
+
+### D-04 — PubMed EFetch gaps could produce placeholder source records
+
+**Finding:** The PubMed adapter mapped every ESearch PMID to a result, even if EFetch did not return the corresponding article. It could create a placeholder title and generic journal, which risked presenting an incomplete record as a retrieved article.
+
+**Fix:** The adapter now includes only PMIDs with a matching fetched article and a non-empty title. XML numeric entities are decoded in metadata and abstracts. The journal parser now accommodates normal nested PubMed journal XML.
+
+**Tests added:** `src/lib/pubmed.server.test.ts` checks metadata decoding and ensures missing EFetch records do not become fabricated sources.
+
+### D-05 — Core workflow lacked direct pipeline-level regression tests
+
+**Finding:** Existing tests covered chat transport and evidence API contracts, but did not adequately assert the assistant pipeline's integrated retrieval → provider → structured answer → source-merging behavior and its safety/fallback branches.
+
+**Fix:** Added `src/lib/assistant-core.server.test.ts` for successful retrieval/generation/source grounding, curated offline fallback, deterministic urgent handling and medication guardrails. Added `src/lib/trusted-sources.server.test.ts` for WHO/MedlinePlus source retrieval and official-domain filtering.
+
+## 3. P0 requirement verification matrix
+
+Status meanings:
+- **Implemented — verification pending:** source changes or existing implementation are present, but the complete acceptance evidence is not yet available.
+- **Partially verified:** some relevant automated contract tests or static evidence exist, but required runtime/manual checks remain.
+- **Not verified:** the acceptance condition has not been demonstrated.
+
+| Requirement | Current status | Evidence now available | Remaining evidence required |
+|---|---|---|---|
+| **P0.1 Natural-language input and validation** | **Partially verified** | Server rejects malformed JSON, empty/too-short questions and inputs over 2,000 characters in `src/routes/api/chat/-stream.test.ts`; route normalizes question text in the core pipeline. | Current-main CI pass; browser checks for form validation, error feedback, keyboard use and successful submission. |
+| **P0.2 Query classification and routing** | **Implemented — verification pending** | `src/lib/query-router.server.ts`; prior classification tests plus new regression cases in `src/lib/query-router.server.test.ts`. | Current-main test pass; expand reviewed test set for negation, indirect symptoms, false positives, multilingual and ambiguous cases. Do not call this clinical triage. |
+| **P0.3 Biomedical and trusted-source retrieval** | **Implemented — verification pending** | PubMed/NCBI E-utilities and WHO/MedlinePlus adapters; PubMed incomplete-record and metadata tests; trusted-source official URL filtering tests; evidence API partial-failure contract tests. | Current-main test pass; live PubMed/WHO/MedlinePlus request checks, representative relevance review, timeouts/rate-limit tests and confirmation of source links. |
+| **P0.4 Evidence-grounded AI response generation** | **Implemented — verification pending** | Structured response schema validation, provider chain, retrieved-source replacement, offline fallback labeling; new assistant pipeline tests. | Successful CI and live AI provider test with authorized configured key; test invalid provider JSON, provider outage/failover, unsupported claims and actual output quality. |
+| **P0.5 Source and reference presentation** | **Partially verified** | `AnswerPanel`, `SourceCard`, safe HTTP(S) URL validation, retrieved source merging and API tests. | Browser inspection that each displayed link opens the expected record and that offline references are clearly distinguished; claim-to-passage mapping is not part of P0 response-level source listing and must not be claimed. |
+| **P0.6 Optional RAG path and non-RAG operation** | **Implemented — verification pending** | RAG chunking, embedding, retrieval and Supabase tests already exist. Non-RAG flow is supported. Health readiness now reflects optional RAG semantics. | Current-main CI pass; live Supabase migration/configuration, embedding and vector retrieval checks if RAG is part of the demonstration. Otherwise record successful RAG-disabled end-to-end operation. |
+| **P0.7 Educational-use and medical safety boundary** | **Implemented — verification pending** | Visible `SafetyNotice`; deterministic urgent safety response; medication guardrails applied to live and fallback responses; focused unit and pipeline tests. | Current-main CI pass; manual adversarial testing for indirect emergency wording, medication dosing/change requests, provider outages and fallback. Review language with project supervisor; do not present as clinically validated. |
+| **P0.8 Core end-to-end workflow** | **Partially verified** | Existing chat SSE contract tests and evidence-search contract tests; new pipeline integration tests cover retrieval, generation, source grounding, fallback and safety branches. | Current-main CI pass; browser-to-server integrated test against deployed app; representative query journey for all five routes; loading, empty, partial failure, total failure, retry and cancellation; record manual acceptance. |
+| **P0.9 Operational and release checks** | **Not verified** | CI workflow defines frozen install, lint, Vitest, production build and type-check. Health endpoint is sanitized and its semantics corrected. | A successful Actions run on the final current-main SHA; successful Vercel deployment for that SHA; authorized home and `/api/health` smoke tests; clean-checkout handover and secret/configuration review. |
+
+## 4. Test coverage added or adjusted
+
+| Test file | Coverage |
+|---|---|
+| `src/lib/safety.server.test.ts` | Deterministic urgent guidance; medication guardrail and idempotency. |
+| `src/lib/assistant-core.server.test.ts` | Integrated evidence retrieval, structured provider output, source grounding, offline fallback, urgent bypass and medication safeguards. |
+| `src/lib/pubmed.server.test.ts` | PubMed ESearch/EFetch matching, metadata extraction and XML entity decoding; no placeholder records for missing EFetch records. |
+| `src/lib/trusted-sources.server.test.ts` | WHO/MedlinePlus retrieval, official HTTPS URL filtering and rejection of non-official domains. |
+| `src/lib/query-router.server.test.ts` | Educational stroke research vs acute possible stroke; drug discovery research routing. |
+| `src/lib/health-status.test.ts` | Optional RAG configuration no longer blocks core readiness. |
+| `src/routes/api/-health.test.ts` | HTTP health route reports core readiness when optional Supabase/RAG settings are absent. |
+
+Existing relevant tests retained:
+- `src/routes/api/chat/-stream.test.ts`
+- `src/routes/api/chat/-stream-sse.test.ts`
+- `src/routes/api/evidence/-search.test.ts`
+- `src/lib/rag/pipeline.test.ts`
+- `src/lib/rag/embeddings.server.test.ts`
+- `src/lib/rag/supabase.server.test.ts`
+
+## 5. CI and deployment evidence
+
+### GitHub Actions
+
+A push to `main` triggers `.github/workflows/ci.yml`, which runs:
+1. `bun install --frozen-lockfile`
+2. `bun run lint`
+3. `bun run test`
+4. `bun run build` (Vite production build plus TypeScript check)
+
+The first new regression-test run on commit `92492a6747ecd4a1d9b755307c1119ba1231de11` failed at lint due to Prettier formatting in `assistant-core.server.ts`; tests and build were skipped. That formatting was corrected in commit `6de368a365e8b5acd898658600c2435f42859873`.
+
+Several subsequent workflow runs were cancelled when newer commits were pushed. The latest observed workflow for commit `3986dc478addea468e65954acf67c238fe5547d2` was still queued when checked. Therefore, there is no completed passing CI result for the final state in this report.
+
+- [Latest observed GitHub Actions run](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/51900546896)
+
+### Vercel
+
+The Vercel production deployment associated with commit `3986dc478addea468e65954acf67c238fe5547d2` reported:
+
+- **Deployment state:** ERROR
+- **Build command:** `bun run build`
+- **Vite client and SSR bundles:** completed in the observed logs
+- **Overall deployment:** failed during the build command, so this is not a successful release
+- **Deployment:** [Vercel deployment details](https://vercel.com/adhishmodi2006-4880/ai-medical-and-research-assistant/DcdYurSnTkF8afzWucRm953bktie)
+
+The build log excerpt available during this review did not expose the final TypeScript diagnostic, so the exact cause is not asserted here. The final build error must be retrieved and corrected before release. The deployed home route and health endpoint have not been marked passed.
+
+## 6. Current implementation commits
+
+The following changes were committed directly to `main` during this work:
+
+- `a5f0684` — make optional RAG non-blocking for core readiness.
+- `609ad6e`, `ec54d88` — update health readiness unit and route tests.
+- `6bbc9c0` — add deterministic urgent and medication safety helpers.
+- `71947e0`, `70b02ea`, `6de368a` — enforce safety behavior in the assistant pipeline and correct formatting.
+- `ae81d80` — add safety helper tests.
+- `8c232a1`, `4f2e3cb`, `714a9ee` — correct PubMed record handling and XML metadata parsing.
+- `f067951` — add PubMed adapter tests.
+- `ffe10d2`, `92492a6` — refine query-routing terms and add regression tests.
+- `b68ef50` — add assistant pipeline integration tests.
+- `79438c8` — add trusted-source adapter tests.
+- `58f776d`, `3986dc4` — align README and backend documentation with optional RAG readiness.
+
+Commit short hashes are shown for readability; GitHub contains the full commit history.
+
+## 7. Release gates still open
+
+Do not mark P0 complete until all of the following have evidence tied to the same final commit SHA:
+
+1. GitHub Actions completes successfully: frozen install, lint, all tests, production build and type-check.
+2. Vercel produces a successful deployment for that SHA.
+3. The deployed home page returns successfully.
+4. `GET /api/health` returns the expected sanitized core readiness payload for the actual deployment configuration.
+5. A live AI provider and live PubMed/trusted-source retrieval journey completes with source links.
+6. The RAG-disabled path completes successfully; if RAG is included in the approved demonstration, the configured RAG path is separately exercised.
+7. Urgent and medication safety behavior is manually checked with synthetic, non-sensitive scenarios, including AI-provider unavailability.
+8. Empty, partial-source-failure, total-provider-failure, malformed-response, retry and cancellation states are exercised.
+9. UI-001 onward relevant to the P0 workflow are executed and recorded; keyboard/responsive checks and academic user acceptance are documented.
+10. Each result is added to `testing/TEST_EXECUTION_LOG.md` with timestamp, environment, exact commit SHA, expected result, actual result, status and evidence link.
+
+## 8. Final conclusion
+
+The review identified and corrected concrete P0 defects in optional-RAG readiness, deterministic urgent-safety behavior, medication safeguards, query-routing false positives and PubMed incomplete-record handling. Targeted unit, adapter, route and pipeline tests were added.
+
+**The P0 scope is implementation-improved, not yet release-verified.** No P0 requirement is declared fully verified in this report because the final current-main CI and deployment evidence is not yet successful and live/manual acceptance remains outstanding.
