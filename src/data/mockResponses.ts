@@ -8,6 +8,7 @@ export type Source = {
   studyType?: string;
   evidenceLevel?: "high" | "moderate" | "limited" | "not_applicable";
   relevance?: number;
+  relevanceMethod?: "keyword_overlap" | "vector_similarity";
 };
 
 export type AssistantAnswer = {
