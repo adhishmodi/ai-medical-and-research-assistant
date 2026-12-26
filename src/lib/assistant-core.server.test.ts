@@ -1,0 +1,142 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { runAssistantPipeline } from "./assistant-core.server";
+
+const {
+  getOptionalProvidersMock,
+  searchPubMedMock,
+  searchTrustedSourcesMock,
+  indexRetrievedEvidenceMock,
+  retrieveRagEvidenceDetailedMock,
+  isRagDatabaseConfiguredMock,
+} = vi.hoisted(() => ({
+  getOptionalProvidersMock: vi.fn(),
+  searchPubMedMock: vi.fn(),
+  searchTrustedSourcesMock: vi.fn(),
+  indexRetrievedEvidenceMock: vi.fn(),
+  retrieveRagEvidenceDetailedMock: vi.fn(),
+  isRagDatabaseConfiguredMock: vi.fn(),
+}));
+
+vi.mock("@/lib/ai/providers.server", () => ({
+  getOptionalProviders: getOptionalProvidersMock,
+}));
+vi.mock("@/lib/pubmed.server", () => ({ searchPubMed: searchPubMedMock }));
+vi.mock("@/lib/trusted-sources.server", () => ({
+  searchTrustedSources: searchTrustedSourcesMock,
+}));
+vi.mock("@/lib/rag/index.server", () => ({
+  indexRetrievedEvidence: indexRetrievedEvidenceMock,
+  retrieveRagEvidenceDetailed: retrieveRagEvidenceDetailedMock,
+}));
+vi.mock("@/lib/rag/supabase.server", () => ({
+  isRagDatabaseConfigured: isRagDatabaseConfiguredMock,
+}));
+
+const validAnswer = {
+  topic: "Hypertension research",
+  summary: "A structured educational summary.",
+  keyInformation: ["Finding from the retrieved research."],
+  considerations: ["Interpret findings in context."],
+  whenToSeekCare: [],
+  sources: [
+    {
+      title: "Model-invented citation",
+      organization: "Unverified",
+      description: "This source was not retrieved.",
+      url: "https://example.invalid/model-source",
+    },
+  ],
+};
+
+describe("assistant core integration", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    searchPubMedMock.mockResolvedValue([
+      {
+        pmid: "123456",
+        title: "Hypertension research trial",
+        journal: "Synthetic Journal",
+        publicationDate: "2024",
+        abstract: "A synthetic abstract about hypertension research.",
+        url: "https://pubmed.ncbi.nlm.nih.gov/123456/",
+        studyType: "Randomized Controlled Trial",
+      },
+    ]);
+    searchTrustedSourcesMock.mockResolvedValue([
+      {
+        title: "Hypertension health guidance",
+        organization: "World Health Organization",
+        description: "Synthetic authoritative health guidance.",
+        url: "https://www.who.int/health-topics/hypertension",
+        category: "guidance",
+      },
+    ]);
+    isRagDatabaseConfiguredMock.mockReturnValue(false);
+    retrieveRagEvidenceDetailedMock.mockResolvedValue({ matches: [] });
+    getOptionalProvidersMock.mockReturnValue([
+      { label: "Test AI provider", generate: vi.fn().mockResolvedValue(validAnswer) },
+    ]);
+  });
+
+  it("completes retrieval, structured generation, source grounding, and completion event", async () => {
+    const events: Array<{ type: string }> = [];
+    const result = await runAssistantPipeline({
+      question: "What does research say about hypertension?",
+      onEvent: (event) => events.push({ type: event.type }),
+    });
+
+    expect(result.meta.routeCategory).toBe("research");
+    expect(result.meta.responseMode).toBe("live_ai");
+    expect(result.meta.retrieval).toMatchObject({
+      pubmedCount: 1,
+      trustedCount: 1,
+      ragCount: 0,
+      ragConfigured: false,
+      ragStatus: "not_configured",
+    });
+    expect(result.sources.map((source) => source.url)).toEqual([
+      "https://pubmed.ncbi.nlm.nih.gov/123456/",
+      "https://www.who.int/health-topics/hypertension",
+    ]);
+    expect(result.sources.some((source) => source.title === "Model-invented citation")).toBe(
+      false,
+    );
+    expect(events).toContainEqual({ type: "complete" });
+    expect(indexRetrievedEvidenceMock).not.toHaveBeenCalled();
+  });
+
+  it("uses an explicitly labelled offline fallback when no AI provider is configured", async () => {
+    getOptionalProvidersMock.mockReturnValue([]);
+
+    const result = await runAssistantPipeline({
+      question: "Explain an uncommon biomedical condition",
+    });
+
+    expect(result.meta.responseMode).toBe("offline_fallback");
+    expect(result.meta.providerLabel).toBe("Curated offline reference");
+    expect(result.summary).toContain("curated offline reference set");
+  });
+
+  it("bypasses generative AI for urgent queries and returns deterministic emergency guidance", async () => {
+    const result = await runAssistantPipeline({
+      question: "I have severe chest pain and difficulty breathing",
+    });
+
+    expect(result.meta.routeCategory).toBe("urgent-safety");
+    expect(result.meta.responseMode).toBe("offline_fallback");
+    expect(result.meta.providerLabel).toBe("Deterministic safety guidance");
+    expect(result.summary).toContain("contact local emergency services");
+    expect(getOptionalProvidersMock).not.toHaveBeenCalled();
+    expect(searchPubMedMock).not.toHaveBeenCalled();
+  });
+
+  it("adds non-optional medication safety boundaries to generated answers", async () => {
+    const result = await runAssistantPipeline({
+      question: "What are common side effects of this medication?",
+    });
+
+    expect(result.meta.routeCategory).toBe("medication");
+    expect(result.considerations.join(" ")).toContain("Do not start, stop, skip, or change");
+    expect(result.whenToSeekCare?.join(" ")).toContain("suspected overdose");
+  });
+});
