@@ -524,8 +524,8 @@ function AssistantWorkspace() {
                       : "Curated offline reference fallback"}
                   </span>
                   <span className="text-muted-foreground">
-                    Direct PubMed results: {msg.answer.meta.retrieval.pubmedCount} · Direct guidance results:{" "}
-                    {msg.answer.meta.retrieval.trustedCount}
+                    Direct PubMed results: {msg.answer.meta.retrieval.pubmedCount} · Direct guidance
+                    results: {msg.answer.meta.retrieval.trustedCount}
                     {msg.answer.meta.retrieval.ragConfigured
                       ? ` · Indexed RAG matches: ${msg.answer.meta.retrieval.ragCount}`
                       : ""}
