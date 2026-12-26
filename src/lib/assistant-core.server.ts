@@ -1,9 +1,9 @@
 import { keywordMatchScore } from "@/lib/relevance";
 import { getMockAnswer, type AssistantAnswer, type Source } from "@/data/mockResponses";
 import { getOptionalProviders } from "@/lib/ai/providers.server";
-import { isSafeHttpUrl } from "@/lib/citations";
+import { isSpecificEvidenceUrl } from "@/lib/citations";
 import { searchPubMed, type PubMedArticle } from "@/lib/pubmed.server";
-import { classifyQuery, type QueryRoute } from "@/lib/query-router.server";
+import { classifyQuery, inferMedicalTopic, type QueryRoute } from "@/lib/query-router.server";
 import { buildRagContextBlock, type RagRetrievalOptions } from "@/lib/rag/pipeline";
 import { indexRetrievedEvidence, retrieveRagEvidenceDetailed } from "@/lib/rag/index.server";
 import { isRagDatabaseConfigured, type RagMatch } from "@/lib/rag/supabase.server";
@@ -208,8 +208,12 @@ export function mergeRetrievedSources(
   trusted: TrustedSource[],
   ragEvidence: RagMatch[],
   question: string,
+  includeCuratedAnswerSources = false,
 ): AssistantAnswer {
-  const retrieved: Source[] = articles.map<Source>((article): Source => {
+  const retrieved: Source[] = includeCuratedAnswerSources
+    ? answer.sources.filter((source) => isSpecificEvidenceUrl(source.url)).map((source) => ({ ...source }))
+    : [];
+  retrieved.push(...articles.map<Source>((article): Source => {
     const classification = classifyEvidence(article.studyType);
     return {
       title: article.title,
@@ -223,7 +227,7 @@ export function mergeRetrievedSources(
       relevance: keywordMatchScore(question, article.title, article.abstract),
       relevanceMethod: "keyword_overlap" as const,
     };
-  });
+  }));
 
   retrieved.push(
     ...trusted.map((source) => ({
@@ -259,7 +263,7 @@ export function mergeRetrievedSources(
 
   const seen = new Set<string>();
   const sources = retrieved.filter((source) => {
-    if (!isSafeHttpUrl(source.url) || seen.has(source.url)) return false;
+    if (!isSpecificEvidenceUrl(source.url) || seen.has(source.url)) return false;
     seen.add(source.url);
     return true;
   });
@@ -392,9 +396,22 @@ export async function runAssistantPipeline(input: {
 
   const buildFallback = (): FullAssistantResult => {
     const mock = getMockAnswer(question);
-    const safeMock = route.category === "medication" ? applyMedicationGuardrail(mock) : mock;
+    const inferredTopic = inferMedicalTopic(question);
+    const contextualMock =
+      inferredTopic && mock.topic === "General research guidance"
+        ? { ...mock, topic: inferredTopic }
+        : mock;
+    const safeMock = route.category === "medication" ? applyMedicationGuardrail(contextualMock) : contextualMock;
+    const groundedMock = mergeRetrievedSources(
+      safeMock,
+      evidence,
+      trusted,
+      ragEvidence,
+      retrievalQuery,
+      true,
+    );
     const result: FullAssistantResult = {
-      ...safeMock,
+      ...groundedMock,
       meta: {
         routeCategory: route.category,
         routeReason: route.reason,
@@ -410,7 +427,7 @@ export async function runAssistantPipeline(input: {
           trustedStatus,
           ragStatus,
         },
-        followUpSuggestions: buildFollowUpSuggestions(route, safeMock.topic),
+        followUpSuggestions: buildFollowUpSuggestions(route, inferredTopic ?? groundedMock.topic),
       },
     };
     emit?.({ type: "complete", result });
