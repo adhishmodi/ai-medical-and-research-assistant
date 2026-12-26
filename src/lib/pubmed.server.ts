@@ -162,7 +162,7 @@ export async function searchPubMed(question: string, limit = 5): Promise<PubMedA
       block.match(/<PubDate>[\s\S]*?<MedlineDate>(\d{4})/)?.[1] ??
       "";
     const publicationTypes = [
-      ...block.matchAll(/<PublicationType[^>]*>([\s\S]*?)<\/PublicationType>/g),
+      ...block.matchAll(/<PublicationType(?:\\s[^>]*)?>([\\s\\S]*?)<\\/PublicationType>/g),
     ]
       .map((m) => decodeXml(clean(m[1] ?? "")))
       .filter(Boolean);
