@@ -108,11 +108,11 @@ A push to `main` triggers `.github/workflows/ci.yml`, which runs:
 3. `bun run test`
 4. `bun run build` (Vite production build plus TypeScript check)
 
-The first new regression-test run on commit `92492a6747ecd4a1d9b755307c1119ba1231de11` failed at lint due to Prettier formatting in `assistant-core.server.ts`; tests and build were skipped. That formatting was corrected in commit `6de368a365e8b5acd898658600c2435f42859873`.
+The first new regression-test run on commit `92492a6747ecd4a1d9b755307c1119ba1231de11` failed at lint due to Prettier formatting in `assistant-core.server.ts`; tests and build were skipped. That formatting was corrected in commit `6de368a365e8b5acd898658600c2435f42859873`. A later run on commit `3986dc478addea468e65954acf67c238fe5547d2` also failed at lint: Prettier errors were reported in `assistant-core.server.test.ts` and `trusted-sources.server.test.ts`. Both test files were reformatted in commits `22fc0afd0c791eed932c9a2018d22f897da7ae8e` and `961d4e684aab75533b6fc7d4049c205ce511a8ef`. The subsequent CI runs had not completed when this report was last checked.
 
 Several subsequent workflow runs were cancelled when newer commits were pushed. The latest observed workflow for commit `3986dc478addea468e65954acf67c238fe5547d2` was still queued when checked. Therefore, there is no completed passing CI result for the final state in this report.
 
-- [Latest observed GitHub Actions run](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/51900546896)
+- [Latest observed GitHub Actions run](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/51901895080)
 
 ### Vercel
 
