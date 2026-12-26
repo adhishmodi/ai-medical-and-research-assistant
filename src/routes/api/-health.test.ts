@@ -40,7 +40,7 @@ describe("GET /api/health contract", () => {
     expect(JSON.stringify(body)).not.toContain("synthetic-project");
   });
 
-  it("returns 503 and does not disclose secret values when Supabase configuration is missing", async () => {
+  it("returns core readiness when optional Supabase configuration is missing", async () => {
     process.env["GEMINI_API_KEY"] = "synthetic-gemini-secret";
     delete process.env["SUPABASE_URL"];
     delete process.env["SUPABASE_SECRET_KEY"];
@@ -52,10 +52,12 @@ describe("GET /api/health contract", () => {
       configuration: Record<string, string>;
     };
 
-    expect(response.status).toBe(503);
+    expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("no-store");
-    expect(body.status).toBe("not_ready");
-    expect(body.ready).toBe(false);
+    expect(body.status).toBe("ok");
+    expect(body.ready).toBe(true);
+    expect(body.configuration.supabase).toBe("missing");
+    expect(body.configuration.rag).toBe("missing");
     expect(JSON.stringify(body)).not.toContain("synthetic-gemini-secret");
   });
 });
