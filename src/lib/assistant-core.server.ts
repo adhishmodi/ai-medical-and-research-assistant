@@ -235,7 +235,7 @@ export function mergeRetrievedSources(
       studyType: "Authoritative health guidance",
       evidenceLevel: "not_applicable" as const,
       relevance: keywordMatchScore(question, source.title, source.description),
-      relevanceMethod: "keyword_overlap",
+      relevanceMethod: "keyword_overlap" as const,
     })),
   );
 
