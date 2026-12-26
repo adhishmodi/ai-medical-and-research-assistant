@@ -60,7 +60,7 @@ src/
 ├─ data/mockResponses.ts      # Curated offline fallback + response types
 ├─ lib/
 │  ├─ ai/providers.server.ts   # AI provider chain
-│  ├─ assistant.server.ts      # Main server function and safety/grounding logic
+│  ├─ assistant-core.server.ts # Main assistant pipeline and safety/grounding logic
 │  ├─ pubmed.server.ts         # PubMed retrieval
 │  ├─ trusted-sources.server.ts# WHO / MedlinePlus retrieval
 │  ├─ query-router.server.ts   # Query classification
@@ -98,7 +98,7 @@ Create a local environment file:
 cp .env.example .env
 ```
 
-For live Gemini generation, configure `GEMINI_API_KEY`. For persistent RAG, also configure the Supabase values below. The health endpoint currently reports `ready: true` only when Gemini, Supabase and compatible RAG embedding configuration are all present; see [BACKEND.md](BACKEND.md) for the full variable matrix and session-secret guidance.
+For live Gemini generation, configure `GEMINI_API_KEY`. For persistent RAG, also configure the Supabase values below. The health endpoint requires the core Gemini configuration for AI readiness. Supabase/pgvector and compatible embedding settings are optional RAG capabilities: their status is reported, but their absence does not make the core assistant unready. See [BACKEND.md](BACKEND.md) for the full variable matrix and session-secret guidance.
 
 ```env
 GEMINI_API_KEY=your_server_side_key
@@ -138,7 +138,7 @@ Once running, the readiness endpoint is:
 GET /api/health
 ```
 
-It reports configuration status without exposing secret values. A fully configured backend returns HTTP 200; missing required backend configuration returns HTTP 503.
+It reports configuration status without exposing secret values. The core assistant returns HTTP 200 when the required Gemini configuration is present. Missing Gemini configuration returns HTTP 503. Missing or invalid optional Supabase/RAG configuration is reported in the payload but does not block the non-RAG assistant path.
 
 ## RAG
 
