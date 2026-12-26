@@ -54,7 +54,7 @@ function decodeXml(value: string): string {
         ? String.fromCodePoint(code)
         : "";
     })
-    .replace(/&#(\\d+);/g, (_, digits: string) => {
+    .replace(/&#([0-9]+);/g, (_, digits: string) => {
       const code = Number.parseInt(digits, 10);
       return Number.isFinite(code) && code > 0 && code <= 0x10ffff
         ? String.fromCodePoint(code)
