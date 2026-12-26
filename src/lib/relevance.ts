@@ -12,7 +12,7 @@ const STOP_WORDS = new Set([
  */
 export function keywordMatchScore(query: string, title: string, description: string): number {
   const terms = [...new Set(
-    query.toLowerCase().split(/\\W+/).filter((term) => term.length > 2 && !STOP_WORDS.has(term)),
+    query.toLowerCase().split(/\W+/).filter((term) => term.length > 2 && !STOP_WORDS.has(term)),
   )];
   if (terms.length === 0) return 0;
 
