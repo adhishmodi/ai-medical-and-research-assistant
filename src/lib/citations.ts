@@ -21,13 +21,13 @@ export function isSpecificEvidenceUrl(url: string | undefined | null): url is st
   try {
     const parsed = new URL(url);
     if (parsed.protocol !== "https:") return false;
-    const path = parsed.pathname.replace(/\\/+$/, "").toLowerCase();
+    const path = parsed.pathname.replace(/\/+$/, "").toLowerCase();
     if (!path) return false;
 
     if (
       (parsed.hostname === "pubmed.ncbi.nlm.nih.gov" ||
         parsed.hostname === "www.ncbi.nlm.nih.gov") &&
-      !/^\\/\\d+$/.test(path)
+      !/^\/\d+$/.test(path)
     ) {
       return false;
     }
