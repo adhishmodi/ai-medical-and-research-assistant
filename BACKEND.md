@@ -58,7 +58,7 @@ Copy `.env.example` to `.env`. All credentials are server-only. Never prefix sec
 
 ### Health/readiness behavior
 
-`GET /api/health` reports configuration status without returning secret values. Its current readiness calculation requires Gemini, Supabase and valid RAG embedding configuration to all be configured. Therefore, a deployment without Supabase may still run the assistant with non-RAG evidence retrieval but report `not_ready` from this endpoint. This is the current implementation behavior and should be reviewed separately if the team wants readiness to reflect only critical application dependencies.
+`GET /api/health` reports configuration status without returning secret values. Core readiness requires the Gemini AI provider configuration. Supabase and compatible embedding settings are optional RAG dependencies: missing or invalid RAG configuration is reported, but does not make the non-RAG assistant path `not_ready`. A configured Gemini provider with no Supabase project therefore returns HTTP 200 and reports the RAG status separately.
 
 ### Local development
 
