@@ -176,4 +176,36 @@ describe("searchTrustedSources", () => {
     await expect(searchTrustedSources("diabetes", 6)).resolves.toEqual([]);
   });
 
+  it("resolves a WHO topic slug when the API also supplies a generic landing URL", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = new URL(String(input));
+        if (url.hostname === "wsearch.nlm.nih.gov") {
+          return new Response("<root />", { status: 200 });
+        }
+        if (url.hostname === "www.who.int") {
+          return new Response(
+            JSON.stringify({
+              value: [
+                {
+                  Title: "Diabetes",
+                  Summary: "WHO information about diabetes.",
+                  ItemDefaultUrl: "https://www.who.int/health-topics",
+                  UrlName: "diabetes",
+                },
+              ],
+            }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          );
+        }
+        throw new Error("Unexpected trusted-source host: " + url.hostname);
+      }),
+    );
+
+    const sources = await searchTrustedSources("diabetes", 6);
+    expect(sources).toHaveLength(1);
+    expect(sources[0]?.url).toBe("https://www.who.int/health-topics/diabetes");
+  });
+
 });
