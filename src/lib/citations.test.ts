@@ -57,3 +57,18 @@ describe("citations utilities", () => {
     );
   });
 });
+
+
+describe("isSpecificEvidenceUrl", () => {
+  it("accepts specific PubMed article and WHO condition pages", () => {
+    expect(isSpecificEvidenceUrl("https://pubmed.ncbi.nlm.nih.gov/12345678/")).toBe(true);
+    expect(isSpecificEvidenceUrl("https://www.who.int/news-room/fact-sheets/detail/diabetes")).toBe(true);
+  });
+
+  it("rejects platform homepages and broad catalogue pages", () => {
+    expect(isSpecificEvidenceUrl("https://pubmed.ncbi.nlm.nih.gov/")).toBe(false);
+    expect(isSpecificEvidenceUrl("https://pubmed.ncbi.nlm.nih.gov/?term=diabetes")).toBe(false);
+    expect(isSpecificEvidenceUrl("https://www.cochranelibrary.com/")).toBe(false);
+    expect(isSpecificEvidenceUrl("https://www.who.int/health-topics")).toBe(false);
+  });
+});
