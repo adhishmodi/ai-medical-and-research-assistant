@@ -42,25 +42,25 @@ describe("backend health status", () => {
     expect(JSON.stringify(health)).not.toContain("test-gemini-key");
   });
 
-  it("reports Supabase configuration as missing without exposing the secret", () => {
+  it("remains ready when optional Supabase RAG configuration is missing", () => {
     setCompleteEnvironment();
     delete process.env["SUPABASE_SECRET_KEY"];
 
     const health = getBackendHealth();
 
-    expect(health.ready).toBe(false);
+    expect(health.ready).toBe(true);
     expect(health.configuration.supabase).toBe("missing");
     expect(JSON.stringify(health)).not.toContain("test-supabase-secret");
     expect(JSON.stringify(health)).not.toContain("example.supabase.co");
   });
 
-  it("reports invalid Supabase URLs without exposing configuration values", () => {
+  it("remains ready when optional Supabase configuration is invalid", () => {
     setCompleteEnvironment();
     process.env["SUPABASE_URL"] = "not-a-url";
 
     const health = getBackendHealth();
 
-    expect(health.ready).toBe(false);
+    expect(health.ready).toBe(true);
     expect(health.configuration.supabase).toBe("invalid");
     expect(JSON.stringify(health)).not.toContain("not-a-url");
   });
@@ -83,6 +83,6 @@ it("reports incompatible embedding configuration as invalid RAG state", () => {
 
   const health = getBackendHealth();
 
-  expect(health.ready).toBe(false);
+  expect(health.ready).toBe(true);
   expect(health.configuration.rag).toBe("invalid");
 });
