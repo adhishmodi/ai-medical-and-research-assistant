@@ -30,6 +30,28 @@ describe("classifyQuery", () => {
     expect(route.safetyFirst).toBe(true);
   });
 
+  it("keeps educational stroke research out of the urgent-safety route", () => {
+    const route = classifyQuery("What does current research say about stroke prevention?");
+
+    expect(route.category).toBe("research");
+    expect(route.safetyFirst).toBe(false);
+    expect(route.usePubMed).toBe(true);
+  });
+
+  it("routes a first-person possible stroke as urgent", () => {
+    const route = classifyQuery("I think I am having a stroke right now");
+
+    expect(route.category).toBe("urgent-safety");
+    expect(route.safetyFirst).toBe(true);
+  });
+
+  it("classifies drug discovery research as research, not medication advice", () => {
+    const route = classifyQuery("Summarize research on drug discovery mechanisms");
+
+    expect(route.category).toBe("research");
+    expect(route.safetyFirst).toBe(false);
+  });
+
   it("does not retrieve medical evidence for clearly non-medical questions", () => {
     const route = classifyQuery("How do I improve my JavaScript code?");
     expect(route.category).toBe("non-medical");
