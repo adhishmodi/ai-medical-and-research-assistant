@@ -128,12 +128,28 @@ describe("assistant core integration", () => {
     expect(result.topic).toBe("Diabetes Mellitus Diagnosis and Management");
     expect(result.summary).toContain("persistent hyperglycaemia");
     expect(result.sources.length).toBeGreaterThanOrEqual(4);
-    expect(result.sources.some((source) => source.url === "https://pubmed.ncbi.nlm.nih.gov/123456/")).toBe(true);
-    expect(result.sources.some((source) => source.url === "https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis")).toBe(true);
-    expect(result.sources.map((source) => source.url)).not.toContain("https://pubmed.ncbi.nlm.nih.gov/");
-    expect(result.sources.map((source) => source.url)).not.toContain("https://www.cochranelibrary.com/");
-    expect(result.sources.map((source) => source.url)).not.toContain("https://www.who.int/health-topics");
-    expect(result.meta.followUpSuggestions.join(" ")).toContain("Diabetes Mellitus Diagnosis and Management");
+    expect(
+      result.sources.some((source) => source.url === "https://pubmed.ncbi.nlm.nih.gov/123456/"),
+    ).toBe(true);
+    expect(
+      result.sources.some(
+        (source) =>
+          source.url ===
+          "https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis",
+      ),
+    ).toBe(true);
+    expect(result.sources.map((source) => source.url)).not.toContain(
+      "https://pubmed.ncbi.nlm.nih.gov/",
+    );
+    expect(result.sources.map((source) => source.url)).not.toContain(
+      "https://www.cochranelibrary.com/",
+    );
+    expect(result.sources.map((source) => source.url)).not.toContain(
+      "https://www.who.int/health-topics",
+    );
+    expect(result.meta.followUpSuggestions.join(" ")).toContain(
+      "Diabetes Mellitus Diagnosis and Management",
+    );
   });
 
   it("bypasses generative AI for urgent queries and returns deterministic emergency guidance", async () => {
