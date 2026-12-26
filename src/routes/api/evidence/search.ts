@@ -8,7 +8,6 @@ import { retrieveRagEvidenceDetailed } from "@/lib/rag/index.server";
 import { isRagDatabaseConfigured } from "@/lib/rag/supabase.server";
 import { searchTrustedSources } from "@/lib/trusted-sources.server";
 
-
 export const Route = createFileRoute("/api/evidence/search")({
   server: {
     handlers: {
