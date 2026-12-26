@@ -12,14 +12,17 @@ describe("searchTrustedSources", () => {
       vi.fn(async (input: RequestInfo | URL) => {
         const url = new URL(String(input));
         if (url.hostname === "wsearch.nlm.nih.gov") {
-          return new Response(`
-            <root>
-              <document url="https://medlineplus.gov/highbloodpressure.html">
-                <content name="title">Hypertension</content>
-                <content name="FullSummary">High blood pressure information &amp; guidance.</content>
-              </document>
-            </root>
-          `, { status: 200 });
+          return new Response(
+            `
+              <root>
+                <document url="https://medlineplus.gov/highbloodpressure.html">
+                  <content name="title">Hypertension</content>
+                  <content name="FullSummary">High blood pressure information &amp; guidance.</content>
+                </document>
+              </root>
+            `,
+            { status: 200 },
+          );
         }
         if (url.hostname === "www.who.int") {
           return new Response(
@@ -58,14 +61,17 @@ describe("searchTrustedSources", () => {
       vi.fn(async (input: RequestInfo | URL) => {
         const url = new URL(String(input));
         if (url.hostname === "wsearch.nlm.nih.gov") {
-          return new Response(`
-            <root>
-              <document url="https://example.com/fake-health-topic">
-                <content name="title">Hypertension</content>
-                <content name="FullSummary">Untrusted source content.</content>
-              </document>
-            </root>
-          `, { status: 200 });
+          return new Response(
+            `
+              <root>
+                <document url="https://example.com/fake-health-topic">
+                  <content name="title">Hypertension</content>
+                  <content name="FullSummary">Untrusted source content.</content>
+                </document>
+              </root>
+            `,
+            { status: 200 },
+          );
         }
         if (url.hostname === "www.who.int") {
           return new Response(
