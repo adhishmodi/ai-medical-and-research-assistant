@@ -207,5 +207,4 @@ describe("searchTrustedSources", () => {
     expect(sources).toHaveLength(1);
     expect(sources[0]?.url).toBe("https://www.who.int/health-topics/diabetes");
   });
-
 });
