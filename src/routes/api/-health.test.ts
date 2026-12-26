@@ -56,8 +56,8 @@ describe("GET /api/health contract", () => {
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(body.status).toBe("ok");
     expect(body.ready).toBe(true);
-    expect(body.configuration.supabase).toBe("missing");
-    expect(body.configuration.rag).toBe("missing");
+    expect(body.configuration["supabase"]).toBe("missing");
+    expect(body.configuration["rag"]).toBe("missing");
     expect(JSON.stringify(body)).not.toContain("synthetic-gemini-secret");
   });
 });
