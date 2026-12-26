@@ -123,7 +123,8 @@ describe("searchTrustedSources", () => {
                 {
                   Title: "Chronic obstructive pulmonary disease",
                   Summary: "General respiratory information.",
-                  ItemDefaultUrl: "https://www.who.int/health-topics/chronic-obstructive-pulmonary-disease",
+                  ItemDefaultUrl:
+                    "https://www.who.int/health-topics/chronic-obstructive-pulmonary-disease",
                 },
               ],
             }),
@@ -134,12 +135,16 @@ describe("searchTrustedSources", () => {
       }),
     );
 
-    const sources = await searchTrustedSources("What are the latest treatments for type 2 diabetes?", 6);
+    const sources = await searchTrustedSources(
+      "What are the latest treatments for type 2 diabetes?",
+      6,
+    );
 
     expect(sources).toHaveLength(1);
     expect(sources[0]?.title).toBe("Diabetes Type 2");
     expect(sources[0]?.url).toBe("https://medlineplus.gov/diabetesmellitus.html");
-    expect(sources.some((source) => /pulmonary|respiratory/i.test(source.title + source.description))).toBe(false);
+    expect(
+      sources.some((source) => /pulmonary|respiratory/i.test(source.title + source.description)),
+    ).toBe(false);
   });
-
 });
