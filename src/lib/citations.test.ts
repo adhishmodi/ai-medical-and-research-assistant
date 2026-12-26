@@ -4,6 +4,7 @@ import {
   exportBibliography,
   formatSourceCitation,
   isSafeHttpUrl,
+  isSpecificEvidenceUrl,
 } from "./citations";
 
 describe("citations utilities", () => {
