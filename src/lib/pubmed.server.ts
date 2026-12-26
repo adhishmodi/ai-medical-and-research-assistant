@@ -89,7 +89,7 @@ function buildFallbackQueries(question: string): string[] {
 }
 
 function buildTopicQueries(question: string): string[] {
-  if (/\\b(diabetes|diabetic|hba1c|a1c|glycated hemoglobin|blood glucose|blood sugar|hyperglycemia|prediabetes)\\b/i.test(question)) {
+  if (/\b(diabetes|diabetic|hba1c|a1c|glycated hemoglobin|blood glucose|blood sugar|hyperglycemia|prediabetes)\b/i.test(question)) {
     return [
       '("Diabetes Mellitus"[MeSH Terms] OR diabetes[Title/Abstract]) AND (diagnosis[Title/Abstract] OR screening[Title/Abstract] OR management[Title/Abstract] OR treatment[Title/Abstract])',
       '"Diabetes Mellitus"[MeSH Terms]',
