@@ -240,14 +240,28 @@ async function getWhoTopics(query: string, limit = 6): Promise<TrustedSource[]> 
 }
 
 function scoreSource(source: TrustedSource, query: string): number {
-  const terms = query
-    .toLowerCase()
-    .split(/\W+/)
-    .filter((term) => term.length > 2);
+  const terms = [...new Set(
+    query
+      .toLowerCase()
+      .split(/\\W+/)
+      .filter((term) => term.length > 2 && !SEARCH_STOP_WORDS.has(term)),
+  )];
+  if (terms.length === 0) return 0;
 
+  const title = source.title.toLowerCase();
   const haystack = (source.title + " " + source.description).toLowerCase();
+  const titleHits = terms.filter((term) => title.includes(term)).length;
+  const totalHits = terms.filter((term) => haystack.includes(term)).length;
+  const minimumHits = terms.length <= 3 ? 1 : 2;
+  const coverage = totalHits / terms.length;
 
-  return terms.reduce((score, term) => score + (haystack.includes(term) ? 1 : 0), 0);
+  // Exclude incidental matches and generic health vocabulary. For longer
+  // queries, at least two distinct topic terms must match.
+  if (totalHits < minimumHits || (titleHits === 0 && totalHits < 2) || coverage < 0.2) {
+    return 0;
+  }
+
+  return Math.round(coverage * 100 + titleHits * 10);
 }
 
 function deduplicateAndRank(sources: TrustedSource[], query: string, limit = 6): TrustedSource[] {
