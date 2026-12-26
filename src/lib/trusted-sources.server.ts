@@ -230,7 +230,19 @@ async function getWhoTopics(query: string, limit = 6): Promise<TrustedSource[]> 
   const all = (payload.value ?? [])
     .map((item) => {
       const title = clean(item.Title ?? "WHO Health Topic");
-      const url = normalizeTrustedUrl(item.ItemDefaultUrl || item.ExternalURL || "", "who");
+      const urlCandidates = [
+        item.ItemDefaultUrl,
+        item.ExternalURL,
+        item.UrlName
+          ? item.UrlName.startsWith("/")
+            ? item.UrlName
+            : `/health-topics/${encodeURIComponent(item.UrlName)}`
+          : "",
+      ];
+      const url =
+        urlCandidates
+          .map((candidate) => normalizeTrustedUrl(candidate ?? "", "who"))
+          .find(Boolean) ?? "";
 
       return {
         title,
