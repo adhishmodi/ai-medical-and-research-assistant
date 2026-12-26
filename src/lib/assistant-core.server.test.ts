@@ -113,6 +113,7 @@ describe("assistant core integration", () => {
     expect(result.meta.responseMode).toBe("offline_fallback");
     expect(result.meta.providerLabel).toBe("Curated offline reference");
     expect(result.summary).toContain("Live AI generation is temporarily unavailable");
+    expect(result.meta.generationIssue).toBe("provider_not_configured");
     expect(result.sources).toEqual([]);
   });
 
@@ -129,7 +130,9 @@ describe("assistant core integration", () => {
     expect(result.sources.length).toBeGreaterThanOrEqual(4);
     expect(result.sources.some((source) => source.url === "https://pubmed.ncbi.nlm.nih.gov/123456/")).toBe(true);
     expect(result.sources.some((source) => source.url === "https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis")).toBe(true);
-    expect(result.sources.every((source) => !/pubmed\\.ncbi\\.nlm\\.nih\\.gov\\/$|cochranelibrary\\.com\\/$|who\\.int\\/health-topics$/.test(source.url ?? ""))).toBe(true);
+    expect(result.sources.map((source) => source.url)).not.toContain("https://pubmed.ncbi.nlm.nih.gov/");
+    expect(result.sources.map((source) => source.url)).not.toContain("https://www.cochranelibrary.com/");
+    expect(result.sources.map((source) => source.url)).not.toContain("https://www.who.int/health-topics");
     expect(result.meta.followUpSuggestions.join(" ")).toContain("Diabetes Mellitus Diagnosis and Management");
   });
 
