@@ -147,4 +147,33 @@ describe("searchTrustedSources", () => {
       sources.some((source) => /pulmonary|respiratory/i.test(source.title + source.description)),
     ).toBe(false);
   });
+  it("rejects broad WHO catalogue URLs even when they use an official domain", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = new URL(String(input));
+        if (url.hostname === "wsearch.nlm.nih.gov") {
+          return new Response("<root />", { status: 200 });
+        }
+        if (url.hostname === "www.who.int") {
+          return new Response(
+            JSON.stringify({
+              value: [
+                {
+                  Title: "Diabetes",
+                  Summary: "WHO information about diabetes.",
+                  ItemDefaultUrl: "https://www.who.int/health-topics",
+                },
+              ],
+            }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          );
+        }
+        throw new Error("Unexpected trusted-source host: " + url.hostname);
+      }),
+    );
+
+    await expect(searchTrustedSources("diabetes", 6)).resolves.toEqual([]);
+  });
+
 });
