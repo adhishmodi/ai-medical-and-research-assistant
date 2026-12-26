@@ -149,11 +149,9 @@ async function searchMedlinePlus(query: string, limit = 4): Promise<TrustedSourc
           const block = match[1] ?? "";
           const rawUrl = match[0].match(/<document[^>]*\burl="([^"]+)"/)?.[1] ?? "";
 
-          const title = decodeHtml(
-            clean(
-              block.match(/<content name="title">([\s\S]*?)<\/content>/)?.[1] ??
-                "MedlinePlus Health Topic",
-            ),
+          const title = cleanMarkup(
+            block.match(/<content name="title">([\s\S]*?)<\/content>/)?.[1] ??
+              "MedlinePlus Health Topic",
           );
 
           const fullSummary = block.match(/<content name="FullSummary">([\s\S]*?)<\/content>/)?.[1];
@@ -178,7 +176,7 @@ async function searchMedlinePlus(query: string, limit = 4): Promise<TrustedSourc
             category: "guidance" as const,
           };
         })
-        .filter((source) => Boolean(source.url));
+        .filter((source) => Boolean(source.url) && scoreSource(source, query) > 0);
 
       if (results.length > 0) {
         if (searchQuery !== query) {
