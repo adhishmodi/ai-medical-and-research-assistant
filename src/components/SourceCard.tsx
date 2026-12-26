@@ -13,6 +13,7 @@ type EvidenceSource = Source & {
   studyType?: string;
   evidenceLevel?: "high" | "moderate" | "limited" | "not_applicable";
   relevance?: number;
+  relevanceMethod?: "keyword_overlap" | "vector_similarity";
 };
 
 function cleanDisplayText(value: string): string {
@@ -65,9 +66,13 @@ export function SourceCard({ source }: { source: Source }) {
           </span>
         ) : null}
         {evidence.relevance !== undefined ? (
-          <span title="Lexical keyword overlap only; not semantic similarity or clinical relevance."
+          <span title={
+              evidence.relevanceMethod === "vector_similarity"
+                ? "Semantic vector similarity from indexed RAG; not clinical relevance."
+                : "Lexical keyword overlap only; not semantic similarity or clinical relevance."
+            }
             className="rounded-full bg-muted px-2 py-0.5 text-[0.68rem] font-medium text-muted-foreground">
-            Keyword match {evidence.relevance}%
+            {evidence.relevanceMethod === "vector_similarity" ? "Vector similarity" : "Keyword match"} {evidence.relevance}%
           </span>
         ) : null}
       </div>
