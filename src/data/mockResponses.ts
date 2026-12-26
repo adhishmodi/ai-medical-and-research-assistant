@@ -114,6 +114,57 @@ const hypertensionResearch: AssistantAnswer = {
   ],
 };
 
+const diabetesManagement: AssistantAnswer = {
+  topic: "Diabetes Mellitus Diagnosis and Management",
+  summary:
+    "Diabetes mellitus is a group of metabolic disorders characterised by persistent hyperglycaemia. The main forms are type 1 diabetes (autoimmune beta-cell destruction and usually absolute insulin deficiency), type 2 diabetes (progressive insulin resistance with inadequate beta-cell compensation), and gestational diabetes. Diagnosis is made with laboratory glucose or HbA1c testing; management combines individualised glucose-lowering treatment, nutrition and activity measures, cardiovascular and kidney risk reduction, and screening for complications. This is educational information, not a diagnosis of an individual case.",
+  keyInformation: [
+    "Diagnostic thresholds in non-pregnant adults include HbA1c ≥6.5% (48 mmol/mol), fasting plasma glucose ≥126 mg/dL (7.0 mmol/L), 2-hour plasma glucose ≥200 mg/dL (11.1 mmol/L) during a 75-g oral glucose tolerance test, or random plasma glucose ≥200 mg/dL with classic hyperglycaemic symptoms or hyperglycaemic crisis.",
+    "Unless hyperglycaemia is unequivocal (for example, classic symptoms with a qualifying random plasma glucose), an abnormal result should generally be confirmed with a repeat test. If two different tests disagree, repeat the test that was above its diagnostic threshold.",
+    "HbA1c reflects average glycaemia over roughly the previous 2–3 months, but may be misleading with some anaemias, haemoglobin variants, recent blood loss or transfusion, pregnancy, and advanced kidney disease; plasma glucose criteria may be preferable in those settings.",
+    "Type 1 diabetes often presents with polyuria, polydipsia, weight loss, fatigue, and sometimes diabetic ketoacidosis. Type 2 diabetes may be asymptomatic for years and is frequently detected through risk-based screening.",
+    "Initial assessment commonly includes symptoms and duration, medication history, weight and blood pressure, HbA1c/glucose, kidney function and urine albumin, lipid profile, cardiovascular risk, foot assessment, and retinal screening arrangements.",
+    "Management is person-centred: nutrition, regular physical activity, weight management where appropriate, sleep and tobacco support, diabetes self-management education, and a shared treatment plan. Glucose-lowering medicine selection depends on diabetes type, glycaemic level, cardiovascular disease, heart failure, kidney disease, weight goals, adverse-effect risk, cost, and patient preference.",
+    "Type 1 diabetes requires insulin replacement. Type 2 diabetes may require one or more glucose-lowering medicines; classes such as metformin, SGLT2 inhibitors, GLP-1 receptor agonists, and insulin have different indications, benefits, contraindications, and risks. A clinician should select and adjust treatment rather than relying on a generic regimen.",
+    "Long-term care includes monitoring glycaemia, blood pressure and lipids; kidney, eye and foot checks; vaccination and cardiovascular risk reduction; and assessment for neuropathy, retinopathy, nephropathy, and cardiovascular disease.",
+  ],
+  considerations: [
+    "A single borderline result, home glucometer reading, or symptom pattern is not enough to establish a diagnosis. Results must be interpreted with laboratory methods, clinical context, and pregnancy status.",
+    "HbA1c diagnostic thresholds and glucose targets are not interchangeable. Individual treatment targets vary with age, frailty, pregnancy, comorbidities, hypoglycaemia risk, and personal goals.",
+    "Do not start, stop, or change prescribed diabetes medicines or insulin based on this summary. Insulin and some glucose-lowering medicines can cause serious hypoglycaemia if used incorrectly.",
+    "Sudden weight loss, vomiting, abdominal pain, deep or rapid breathing, fruity-smelling breath, dehydration, drowsiness, or confusion can indicate diabetic ketoacidosis or another hyperglycaemic emergency and need urgent assessment.",
+    "Pregnancy, suspected type 1 diabetes, children/adolescents, severe kidney or liver disease, recurrent hypoglycaemia, and rapidly worsening glucose require tailored clinician-led evaluation.",
+  ],
+  whenToSeekCare: [
+    "Arrange a clinical assessment and laboratory testing if diabetes is suspected or screening results are abnormal; seek prompt review for persistent excessive thirst, frequent urination, unexplained weight loss, blurred vision, or recurrent infections.",
+    "Seek emergency medical care for vomiting with abdominal pain, rapid/deep breathing, fruity breath, severe dehydration, confusion, fainting, or inability to keep fluids down.",
+    "Treat severe hypoglycaemia (seizure, unconsciousness, or inability to swallow safely) as an emergency; do not give food or drink by mouth to someone who cannot swallow.",
+  ],
+  sources: [
+    {
+      title: "Diabetes Tests & Diagnosis",
+      organization: "National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK)",
+      description:
+        "Specific clinical information on HbA1c, fasting plasma glucose, oral glucose tolerance, random plasma glucose, and confirmation of diabetes diagnosis.",
+      url: "https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis",
+    },
+    {
+      title: "Diabetes — Fact Sheet",
+      organization: "World Health Organization",
+      description:
+        "Overview of diabetes types, complications, prevention, diagnosis, and management at a population-health level.",
+      url: "https://www.who.int/news-room/fact-sheets/detail/diabetes",
+    },
+    {
+      title: "Type 2 Diabetes",
+      organization: "National Health Service (NHS)",
+      description:
+        "Patient-facing information about type 2 diabetes, symptoms, diagnosis, treatment, and ongoing management.",
+      url: "https://www.nhs.uk/conditions/type-2-diabetes/",
+    },
+  ],
+};
+
 const diabetesSymptoms: AssistantAnswer = {
   topic: "Type 2 diabetes — commonly reported symptoms",
   summary:
@@ -242,45 +293,21 @@ const cvdRisk: AssistantAnswer = {
 };
 
 const fallback = (question: string): AssistantAnswer => ({
-  topic: "General research guidance",
-  summary: `A detailed prepared answer for "${question.trim()}" is not available in this prototype, which uses a curated offline reference set. The guidance below explains how this kind of question is usually approached in medical and biomedical literature, and where to look for evidence.`,
+  topic: "Medical information request",
+  summary: `Live AI generation is temporarily unavailable, and this question does not match a prepared offline medical reference. No specific diagnosis, treatment recommendation, or source has been fabricated. Please retry when the live AI service is available; seek a qualified clinician for personal medical concerns.`,
   keyInformation: [
-    "Start from a tertiary source (national health institute pages, WHO fact sheets, or a clinical guideline) to establish definitions and accepted terminology.",
-    "Move to systematic reviews and meta-analyses before individual studies — they summarise the weight of evidence rather than one result.",
-    "Check the recency of the source; recommendations in fast-moving areas can change within a few years.",
-    "Note the study population. Findings in one age group, sex, or comorbidity profile may not generalise.",
-    "Distinguish association from causation, and note whether a result is a relative or an absolute effect.",
+    "The assistant could not prepare a reliable, question-specific medical explanation for this request.",
+    "Do not use this unavailable-response notice to make decisions about symptoms, diagnosis, or treatment.",
   ],
   considerations: [
-    "This assistant provides educational context only and cannot evaluate an individual situation, symptoms, or test results.",
-    "Sources below are general starting points rather than answers to this specific question; no citation has been invented to fill the gap.",
-    "A clinician or medical librarian can help narrow a research question to the right literature.",
+    "Medical decisions depend on clinical history, examination, laboratory results, and relevant guidelines.",
+    "No generic platform homepage is presented as evidence for this question.",
   ],
   whenToSeekCare: [
-    "If the question relates to symptoms you or someone else is experiencing, contact a healthcare professional; for severe or rapidly worsening symptoms, seek emergency care.",
+    "Contact a healthcare professional for personal medical concerns. Seek emergency care for severe or rapidly worsening symptoms.",
   ],
-  sources: [
-    {
-      title: "PubMed",
-      organization: "National Library of Medicine (NIH)",
-      description:
-        "Primary index of biomedical literature, including systematic reviews and clinical trials.",
-      url: "https://pubmed.ncbi.nlm.nih.gov/",
-    },
-    {
-      title: "Cochrane Library",
-      organization: "Cochrane Collaboration",
-      description: "Systematic reviews synthesising evidence on healthcare interventions.",
-      url: "https://www.cochranelibrary.com/",
-    },
-    {
-      title: "Health Topics",
-      organization: "World Health Organization",
-      description: "Reviewed overviews of conditions, prevention, and global health guidance.",
-      url: "https://www.who.int/health-topics",
-    },
-  ],
-});
+  sources: [],
+;
 
 type Entry = { keywords: string[][]; answer: AssistantAnswer };
 
@@ -296,6 +323,21 @@ const ENTRIES: Entry[] = [
   {
     keywords: [["hypertension"], ["high blood pressure"], ["blood pressure"]],
     answer: hypertension,
+  },
+  {
+    keywords: [
+      ["diabetes", "diagnosis"],
+      ["diabetes", "management"],
+      ["diabetes mellitus"],
+      ["diabetes", "treatment"],
+      ["hba1c"],
+      ["a1c"],
+      ["glycated hemoglobin"],
+      ["blood glucose"],
+      ["blood sugar"],
+      ["prediabetes"],
+    ],
+    answer: diabetesManagement,
   },
   { keywords: [["insulin resistance"], ["insulin-resistance"]], answer: insulinResistance },
   { keywords: [["diabetes"], ["type 2"], ["blood sugar"]], answer: diabetesSymptoms },
