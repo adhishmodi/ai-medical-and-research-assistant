@@ -408,7 +408,8 @@ export async function runAssistantPipeline(input: {
       inferredTopic && mock.topic === "General research guidance"
         ? { ...mock, topic: inferredTopic }
         : mock;
-    const safeMock = route.category === "medication" ? applyMedicationGuardrail(contextualMock) : contextualMock;
+    const safeMock =
+      route.category === "medication" ? applyMedicationGuardrail(contextualMock) : contextualMock;
     const groundedMock = mergeRetrievedSources(
       safeMock,
       evidence,
