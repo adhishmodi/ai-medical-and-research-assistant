@@ -258,9 +258,8 @@ async function getWhoTopics(query: string, limit = 6): Promise<TrustedSource[]> 
 
 function scoreSource(source: TrustedSource, query: string): number {
   const normalizedQuery = query.toLowerCase();
-  const terms = /\b(diabetes|diabetic|hba1c|a1c|glycated hemoglobin|blood glucose|blood sugar|hyperglycemia|prediabetes)\b/.test(
-    normalizedQuery,
-  )
+  const isDiabetesQuery = /\b(diabetes|diabetic|hba1c|a1c|glycated hemoglobin|blood glucose|blood sugar|hyperglycemia|prediabetes)\b/.test(normalizedQuery);
+  const terms = isDiabetesQuery
     ? ["diabetes"]
     : [
         ...new Set(
