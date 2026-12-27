@@ -6,6 +6,8 @@ describe("matchMedicalChunks", () => {
     vi.restoreAllMocks();
     delete process.env["SUPABASE_URL"];
     delete process.env["SUPABASE_SECRET_KEY"];
+    delete process.env["NEXT_PUBLIC_SUPABASE_URL"];
+    delete process.env["SUPABASE_SERVICE_ROLE_KEY"];
   });
 
   it("returns semantic matches from the vector RPC", async () => {
@@ -54,6 +56,32 @@ describe("matchMedicalChunks", () => {
       match_threshold: 0.4,
       match_count: 8,
     });
+  });
+
+  it("accepts the standard Supabase dashboard URL and service-role variable names", async () => {
+    process.env["NEXT_PUBLIC_SUPABASE_URL"] = "https://dashboard-project.supabase.co";
+    process.env["SUPABASE_SERVICE_ROLE_KEY"] = "dashboard-service-role-secret";
+
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response("[]", {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+
+    await matchMedicalChunks([1, 0, 0]);
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://dashboard-project.supabase.co/rest/v1/rpc/match_medical_chunks",
+      expect.any(Object),
+    );
+    const request = fetchMock.mock.calls[0]?.[1];
+    expect(Object.fromEntries(new Headers(request?.headers))).toEqual(
+      expect.objectContaining({
+        apikey: "dashboard-service-role-secret",
+        authorization: "Bearer dashboard-service-role-secret",
+      }),
+    );
   });
 
   it("fails clearly when Supabase RAG is not configured", async () => {
