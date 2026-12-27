@@ -1,7 +1,8 @@
 type SupabaseConfig = { url: string; secretKey: string };
 
 function getConfig(): SupabaseConfig | null {
-  const url = process.env["SUPABASE_URL"]?.trim() || process.env["NEXT_PUBLIC_SUPABASE_URL"]?.trim();
+  const url =
+    process.env["SUPABASE_URL"]?.trim() || process.env["NEXT_PUBLIC_SUPABASE_URL"]?.trim();
   const secretKey =
     process.env["SUPABASE_SECRET_KEY"]?.trim() ||
     process.env["SUPABASE_SERVICE_ROLE_KEY"]?.trim();
