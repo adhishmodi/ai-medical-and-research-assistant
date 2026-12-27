@@ -134,9 +134,11 @@ export function getStorageMode(): StorageMode {
 function getSupabaseConfig(): { url: string; secretKey: string } | null {
   const url = process.env["SUPABASE_URL"]?.trim();
   const secretKey = process.env["SUPABASE_SECRET_KEY"]?.trim();
-  if (!url || !secretKey || !/^https?:\/\//i.test(url)) return null;
+  if (!url || !secretKey) return null;
   try {
-    new URL(url);
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+    if (parsed.username || parsed.password || !parsed.hostname) return null;
   } catch {
     return null;
   }

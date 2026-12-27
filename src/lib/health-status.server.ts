@@ -23,7 +23,19 @@ function getConfigurationStatus(): BackendHealth["configuration"] {
 
   const supabaseUrl = getEnv("SUPABASE_URL");
   const supabaseSecret = getEnv("SUPABASE_SECRET_KEY");
-  const supabaseUrlValid = /^https?:\/\//i.test(supabaseUrl);
+  let supabaseUrlValid = false;
+  if (supabaseUrl) {
+    try {
+      const parsed = new URL(supabaseUrl);
+      supabaseUrlValid =
+        (parsed.protocol === "https:" || parsed.protocol === "http:") &&
+        !parsed.username &&
+        !parsed.password &&
+        Boolean(parsed.hostname);
+    } catch {
+      supabaseUrlValid = false;
+    }
+  }
   const supabase =
     !supabaseUrl || !supabaseSecret ? "missing" : supabaseUrlValid ? "configured" : "invalid";
 

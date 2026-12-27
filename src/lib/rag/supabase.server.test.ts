@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { matchMedicalChunks } from "./supabase.server";
+import { isRagDatabaseConfigured, matchMedicalChunks } from "./supabase.server";
 
 describe("matchMedicalChunks", () => {
   afterEach(() => {
@@ -88,5 +88,26 @@ describe("matchMedicalChunks", () => {
     await expect(matchMedicalChunks([1, 0, 0])).rejects.toThrow(
       "Supabase RAG database is not configured.",
     );
+  });
+
+  it("treats postgres connection strings as invalid without calling fetch or leaking credentials", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const fetchMock = vi.spyOn(globalThis, "fetch");
+    process.env["SUPABASE_URL"] = "postgresql://user:s3cr@t@db.example.com:6543/postgres";
+    process.env["SUPABASE_SECRET_KEY"] = "test-secret";
+
+    expect(isRagDatabaseConfigured()).toBe(false);
+    await expect(matchMedicalChunks([1, 0, 0])).rejects.toThrow(
+      "Supabase RAG database is not configured.",
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects http(s) Supabase URLs with embedded credentials", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    process.env["SUPABASE_URL"] = "https://user:pass@example.supabase.co";
+    process.env["SUPABASE_SECRET_KEY"] = "test-secret";
+
+    expect(isRagDatabaseConfigured()).toBe(false);
   });
 });

@@ -401,7 +401,12 @@ export async function runAssistantPipeline(input: {
       ragEvidence = ragResult.matches;
     } catch (error) {
       ragStatus = "unavailable";
-      console.warn("RAG retrieval unavailable; continuing with live evidence.", error);
+      const rawMessage = error instanceof Error ? error.message : String(error);
+      const safeMessage = rawMessage.replace(
+        /(postgres(?:ql)?|https?):\/\/[^\s]+@[^\s]+/gi,
+        "[redacted-url]",
+      );
+      console.warn("RAG retrieval unavailable; continuing with live evidence.", safeMessage);
     }
   }
 

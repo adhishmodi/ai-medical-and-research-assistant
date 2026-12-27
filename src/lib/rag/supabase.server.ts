@@ -1,11 +1,37 @@
 type SupabaseConfig = { url: string; secretKey: string };
 
+let warnedInvalidSupabaseUrl = false;
+
+function redactUrlCredentials(value: string): string {
+  return value.replace(/(postgres(?:ql)?|https?):\/\/[^\s]+@[^\s]+/gi, "[redacted-url]");
+}
+
+function isValidSupabaseHttpUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return false;
+    if (parsed.username || parsed.password) return false;
+    return Boolean(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+
 function getConfig(): SupabaseConfig | null {
   const url =
     process.env["SUPABASE_URL"]?.trim() || process.env["NEXT_PUBLIC_SUPABASE_URL"]?.trim();
   const secretKey =
     process.env["SUPABASE_SECRET_KEY"]?.trim() || process.env["SUPABASE_SERVICE_ROLE_KEY"]?.trim();
   if (!url || !secretKey) return null;
+  if (!isValidSupabaseHttpUrl(url)) {
+    if (!warnedInvalidSupabaseUrl) {
+      warnedInvalidSupabaseUrl = true;
+      console.warn(
+        "SUPABASE_URL must be an http(s) Supabase project URL (not a database connection string with credentials); RAG database features are disabled until updated.",
+      );
+    }
+    return null;
+  }
   return { url: url.replace(/\/$/, ""), secretKey };
 }
 
@@ -20,7 +46,12 @@ async function request(path: string, init: RequestInit = {}): Promise<Response> 
   headers.set("apikey", config.secretKey);
   headers.set("Authorization", "Bearer " + config.secretKey);
   headers.set("Content-Type", "application/json");
-  return fetch(config.url + "/rest/v1/" + path, { ...init, headers });
+  try {
+    return await fetch(config.url + "/rest/v1/" + path, { ...init, headers });
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error("Supabase RAG request failed: " + redactUrlCredentials(detail));
+  }
 }
 
 export type MedicalDocument = {
