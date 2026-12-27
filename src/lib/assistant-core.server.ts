@@ -268,7 +268,13 @@ export function mergeRetrievedSources(
 
   const seen = new Set<string>();
   const sources = retrieved.filter((source) => {
-    if (!isSpecificEvidenceUrl(source.url) || seen.has(source.url)) return false;
+    if (
+      !isSpecificEvidenceUrl(source.url) ||
+      (typeof source.relevance === "number" && source.relevance <= 0) ||
+      seen.has(source.url)
+    ) {
+      return false;
+    }
     seen.add(source.url);
     return true;
   });
