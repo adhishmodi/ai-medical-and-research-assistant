@@ -119,6 +119,18 @@ describe("assistant core integration", () => {
 
   it("keeps topic-specific citations and follow-ups in a diabetes offline fallback", async () => {
     getOptionalProvidersMock.mockReturnValue([]);
+    searchPubMedMock.mockResolvedValue([
+      {
+        pmid: "987654",
+        title: "Diabetes mellitus diagnosis and management",
+        journal: "Synthetic Diabetes Research Journal",
+        publicationDate: "2024",
+        abstract:
+          "Diabetes diagnosis uses HbA1c and fasting plasma glucose criteria. Diabetes management includes individualised glucose-lowering treatment and monitoring.",
+        url: "https://pubmed.ncbi.nlm.nih.gov/987654/",
+        studyType: "Clinical Study",
+      },
+    ]);
 
     const result = await runAssistantPipeline({
       question:
@@ -129,7 +141,7 @@ describe("assistant core integration", () => {
     expect(result.summary).toContain("persistent hyperglycaemia");
     expect(result.sources.length).toBeGreaterThanOrEqual(4);
     expect(
-      result.sources.some((source) => source.url === "https://pubmed.ncbi.nlm.nih.gov/123456/"),
+      result.sources.some((source) => source.url === "https://pubmed.ncbi.nlm.nih.gov/987654/"),
     ).toBe(true);
     expect(
       result.sources.some(
