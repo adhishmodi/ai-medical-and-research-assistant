@@ -1,9 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
+  ArrowUp,
   BookmarkPlus,
+  Brain,
   FileDown,
+  Plus,
   RotateCcw,
-  Send,
   SlidersHorizontal,
   Square,
   Trash2,
@@ -68,7 +70,16 @@ function AssistantWorkspace() {
 
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const autoRanRef = useRef<string | null>(null);
+
+  // Auto-grow the single-line pill textarea smoothly for multiline input
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+  }, [input]);
 
   // Load saved server conversation if navigated with ?sessionId=
   useEffect(() => {
@@ -662,58 +673,99 @@ function AssistantWorkspace() {
 
       <div ref={bottomRef} />
 
-      {/* Sticky Composer */}
-      <section className="sticky bottom-0 z-20 rounded-xl border border-border bg-card/95 p-4 shadow-md backdrop-blur sm:p-5">
+      {/* Sticky Pill Composer (ChatGPT / Gemini style) */}
+      <section className="sticky bottom-0 z-20 -mx-2 bg-gradient-to-t from-background via-background/95 to-transparent px-2 pb-3 pt-4 sm:-mx-4 sm:px-4">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             void sendQuestion(input);
           }}
+          className="flex flex-col gap-1.5"
         >
-          <label htmlFor="chat-composer" className="sr-only">
-            Ask a medical or research question
-          </label>
-          <textarea
-            id="chat-composer"
-            rows={2}
-            value={input}
-            onChange={(e) => {
-              setInput(e.target.value);
-              if (validationError) setValidationError(null);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                void sendQuestion(input);
+          <div className="flex items-end gap-1.5 rounded-[28px] border border-border bg-card p-1.5 pl-2 shadow-md transition-shadow focus-within:border-ring/60 focus-within:ring-2 focus-within:ring-ring/20">
+            <Link
+              to="/documents"
+              aria-label="Upload research document"
+              title="Upload a research document"
+              className="mb-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <Plus aria-hidden className="size-5" />
+            </Link>
+
+            <label htmlFor="chat-composer" className="sr-only">
+              Ask a medical or research question
+            </label>
+            <textarea
+              ref={textareaRef}
+              id="chat-composer"
+              rows={1}
+              value={input}
+              onChange={(e) => {
+                setInput(e.target.value);
+                if (validationError) setValidationError(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  void sendQuestion(input);
+                }
+              }}
+              placeholder={
+                messages.length > 0
+                  ? "Ask a follow-up question…"
+                  : "Ask a medical or research question"
               }
-            }}
-            placeholder={
-              messages.length > 0
-                ? "Ask a follow-up question in this conversation…"
-                : "Ask a medical or biomedical research question…"
-            }
-            aria-invalid={Boolean(validationError)}
-            className="w-full resize-y rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm leading-relaxed text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
-          />
+              aria-invalid={Boolean(validationError)}
+              className="max-h-40 min-h-10 flex-1 min-w-0 resize-none overflow-y-auto bg-transparent px-2 py-2 text-sm leading-6 text-foreground outline-none placeholder:text-muted-foreground sm:text-[15px]"
+            />
+
+            <button
+              type="button"
+              onClick={() => setUseContext((prev) => !prev)}
+              aria-pressed={useContext}
+              title={
+                useContext
+                  ? "Follow-up context is on (click to turn off)"
+                  : "Follow-up context is off (click to turn on)"
+              }
+              className={`mb-0.5 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+                useContext
+                  ? "bg-accent text-accent-foreground"
+                  : "text-muted-foreground hover:bg-surface hover:text-foreground"
+              }`}
+            >
+              <Brain aria-hidden className="size-4" />
+              <span className="hidden sm:inline">Context</span>
+            </button>
+
+            {isStreaming ? (
+              <button
+                type="button"
+                onClick={() => abortRef.current?.abort()}
+                aria-label="Stop generating"
+                title="Stop generating"
+                className="mb-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <Square aria-hidden className="size-3.5 fill-current" />
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={input.trim().length === 0}
+                aria-label="Send message"
+                title="Send message"
+                className="mb-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <ArrowUp aria-hidden className="size-4 stroke-[2.25]" />
+              </button>
+            )}
+          </div>
+
           {validationError ? (
-            <p role="alert" className="mt-1.5 text-xs text-destructive">
+            <p role="alert" className="px-4 text-xs text-destructive">
               {validationError}
             </p>
           ) : null}
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[11px] text-muted-foreground">
-              Enter to send · Shift+Enter for newline
-              {messages.length > 0 && useContext ? " · Context enabled" : ""}
-            </p>
-            <button
-              type="submit"
-              disabled={isStreaming}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
-            >
-              <Send aria-hidden className="size-4" />
-              {isStreaming ? "Generating…" : "Send"}
-            </button>
-          </div>
         </form>
       </section>
 
