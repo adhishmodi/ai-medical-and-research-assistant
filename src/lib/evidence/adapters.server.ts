@@ -17,6 +17,7 @@ function fromPubMed(article: PubMedArticle, query: string): EvidenceRecord {
   return {
     id: `pmid:${article.pmid}`,
     source: "pubmed",
+    discoverySources: ["pubmed"],
     sourceType: /systematic review|meta-analysis/i.test(article.studyType)
       ? "systematic_review"
       : "research_article",
@@ -38,6 +39,7 @@ function fromTrusted(source: TrustedSource, index: number, query: string): Evide
   return {
     id: `guidance:${organization}:${index}:${source.url}`,
     source: organization.includes("who") ? "who" : "medlineplus",
+    discoverySources: [organization.includes("who") ? "who" : "medlineplus"],
     sourceType: "patient_guidance",
     title: source.title,
     organization: source.organization,
