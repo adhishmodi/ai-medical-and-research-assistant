@@ -26,8 +26,7 @@ export function evaluateRanking(
   const precisionAtK = retrievedRelevant / limit;
   const recallAtK = retrievedRelevant / relevant;
   const dcg = top.reduce(
-    (sum, id, index) =>
-      sum + (2 ** (judgments[id] ?? 0) - 1) / Math.log2(index + 2),
+    (sum, id, index) => sum + (2 ** (judgments[id] ?? 0) - 1) / Math.log2(index + 2),
     0,
   );
   const ideal = Object.values(judgments)
