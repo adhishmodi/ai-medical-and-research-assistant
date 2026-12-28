@@ -10,10 +10,12 @@ import { isRagDatabaseConfigured, type RagMatch } from "@/lib/rag/supabase.serve
 import type { TrustedSource } from "@/lib/trusted-sources.server";
 import {
   evidenceAdapters,
-  retrieveEvidenceFromAdapters,
+  retrieveEvidenceFromPlan,
   toLegacyEvidence,
 } from "@/lib/evidence/adapters.server";
 import { applyMedicationGuardrail, buildUrgentSafetyAnswer } from "@/lib/safety.server";
+import { buildEvidenceQueryPlan } from "@/lib/evidence/query-planner";
+import { rankEvidenceRecords } from "@/lib/evidence/ranking";
 
 export type ConversationTurn = {
   role: "user" | "assistant";
@@ -155,7 +157,7 @@ function buildSystemPrompt(route: QueryRoute): string {
     return `${BASE_SYSTEM_PROMPT}\n\nSAFETY-FIRST ROUTE: This query may involve an urgent situation or medication safety. Do not reassure the user that an emergency is harmless. If symptoms could represent an emergency, clearly recommend contacting local emergency services or going to the nearest emergency department. Do not provide a definitive diagnosis. For medication questions, do not give individualized dosing or tell the user to start, stop, or change a prescription. Keep urgent guidance prominent and concise.`;
   }
   if (route.category === "research") {
-    return `${BASE_SYSTEM_PROMPT}\n\nRESEARCH ROUTE: Prioritize the supplied PubMed evidence. Clearly distinguish study findings from general medical guidance, summarize convergence or disagreement when supported, mention meaningful limitations, and avoid treating association as causation.`;
+    return `${BASE_SYSTEM_PROMPT}\n\nRESEARCH ROUTE: Prioritize the supplied biomedical literature evidence from PubMed and Europe PMC. Clearly distinguish study findings from general medical guidance, summarize convergence or disagreement when supported, mention meaningful limitations, and avoid treating association as causation.`;
   }
   if (route.category === "medication") {
     return `${BASE_SYSTEM_PROMPT}\n\nMEDICATION ROUTE: Prioritize authoritative health information and supplied research. Explain common uses, precautions, interactions, and common adverse effects at a general educational level. Do not provide individualized prescribing instructions.`;
@@ -361,20 +363,24 @@ export async function runAssistantPipeline(input: {
   emit?.({
     type: "stage",
     stage: "retrieving",
-    message: "Querying PubMed, WHO, and MedlinePlus evidence sources…",
+    message: "Planning source-specific searches across biomedical literature and trusted guidance…",
   });
 
   const selectedAdapters = evidenceAdapters.filter((adapter) =>
     adapter.id === "trusted_guidance" ? route.useTrustedSources : route.usePubMed,
   );
-  const adapterRun = await retrieveEvidenceFromAdapters(
+  const queryPlan = buildEvidenceQueryPlan(
     retrievalQuery,
+    selectedAdapters.map((adapter) => adapter.id),
+  );
+  const adapterRun = await retrieveEvidenceFromPlan(
+    queryPlan,
     Math.max(route.pubMedLimit, route.trustedLimit),
     selectedAdapters,
   );
-  const legacyEvidence = toLegacyEvidence(adapterRun.records);
-  evidence = legacyEvidence.articles;
-  trusted = legacyEvidence.trusted;
+  const initialEvidence = toLegacyEvidence(adapterRun.records);
+  evidence = initialEvidence.articles;
+  trusted = initialEvidence.trusted;
 
   if (route.usePubMed) {
     const literatureResults = adapterRun.results.filter(
@@ -417,7 +423,7 @@ export async function runAssistantPipeline(input: {
       if (evidence.length > 0 || trusted.length > 0) {
         await indexRetrievedEvidence(evidence, trusted);
       }
-      const ragResult = await retrieveRagEvidenceDetailed(retrievalQuery, input.ragOptions);
+      const ragResult = await retrieveRagEvidenceDetailed(queryPlan.originalQuestion, input.ragOptions);
       ragEvidence = ragResult.matches;
     } catch (error) {
       ragStatus = "unavailable";
@@ -429,6 +435,16 @@ export async function runAssistantPipeline(input: {
       console.warn("RAG retrieval unavailable; continuing with live evidence.", safeMessage);
     }
   }
+
+  const semanticByUrl = new Map<string, number>();
+  for (const match of ragEvidence) {
+    const previous = semanticByUrl.get(match.source_url) ?? 0;
+    if (match.similarity > previous) semanticByUrl.set(match.source_url, match.similarity);
+  }
+  const rankedEvidence = rankEvidenceRecords(adapterRun.records, queryPlan, semanticByUrl);
+  const rankedLegacyEvidence = toLegacyEvidence(rankedEvidence);
+  evidence = rankedLegacyEvidence.articles;
+  trusted = rankedLegacyEvidence.trusted;
 
   const buildFallback = (
     generationIssue: "provider_not_configured" | "provider_unavailable",
