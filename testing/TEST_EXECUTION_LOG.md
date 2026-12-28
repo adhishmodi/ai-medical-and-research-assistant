@@ -522,3 +522,16 @@ A CI pass applies only to the automated checks that ran. Record manual UI review
 - **Production build and TypeScript check:** PASS.
 - **Notes:** Vitest emitted a non-fatal shutdown diagnostic mentioning two Vite servers after all tests passed. The test step exited successfully and the complete workflow concluded successfully.
 - **Scope:** Validates the evidence adapter integration, Europe PMC/PMC access helpers, source failure isolation, deduplication, existing regression suite, production build and TypeScript types. This is automated CI evidence, not live API or clinical accuracy validation.
+
+
+### RUN-20261228-030 — Evidence Intelligence Phase 2 query expansion and hybrid retrieval
+
+- **Date:** 2026-12-28 (IST).
+- **Commit:** `83d5c2a3bd287230788c1f97fd2ae423d72a35d4`.
+- **GitHub Actions:** [Run 52337699220](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/52337699220) — **SUCCESS**.
+- **Environment:** GitHub-hosted Ubuntu 26.04 runner; Node.js 24.24.0; Bun 1.5.0.
+- **Lint:** PASS — zero errors; eight warnings remain.
+- **Vitest:** PASS — 31 test files, 129 tests.
+- **Production build and TypeScript check:** PASS.
+- **Notes:** Vitest emitted a non-fatal shutdown diagnostic mentioning two Vite servers after all tests passed. The production build emitted a non-fatal module-level `use client` bundling warning. The workflow completed successfully.
+- **Scope:** Validates source-specific query planning, synonym expansion, PICO/date extraction, adapter query isolation, lexical/semantic/metadata ranking, ranking metric calculations, assistant integration and existing regression coverage. Human relevance labels and live retrieval-quality evaluation remain outstanding; this run does not establish clinical accuracy.
