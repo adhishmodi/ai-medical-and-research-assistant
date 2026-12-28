@@ -13,6 +13,9 @@ export function deduplicateEvidence(records: EvidenceRecord[]): EvidenceRecord[]
         ? `doi:${record.identifiers.doi.toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//, "")}`
         : "",
       record.canonicalUrl ? `url:${record.canonicalUrl.replace(/\/$/, "").toLowerCase()}` : "",
+      record.title.trim() && record.publicationDate
+        ? `title-year:${record.title.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()}:${record.publicationDate.slice(0, 4)}`
+        : "",
     ].filter(Boolean);
 
     const existingIndex = keys.map((key) => indexByKey.get(key)).find((value) => value !== undefined);
