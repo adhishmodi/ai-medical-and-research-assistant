@@ -23,6 +23,10 @@ export function deduplicateEvidence(records: EvidenceRecord[]): EvidenceRecord[]
       const existing = result[existingIndex]!;
       result[existingIndex] = {
         ...existing,
+        discoverySources: [...new Set([
+          ...(existing.discoverySources ?? [existing.source]),
+          ...(record.discoverySources ?? [record.source]),
+        ])],
         identifiers: { ...existing.identifiers, ...record.identifiers },
         ...(existing.abstract || !record.abstract ? {} : { abstract: record.abstract }),
         ...(existing.fullTextUrl || !record.fullTextUrl ? {} : { fullTextUrl: record.fullTextUrl }),
