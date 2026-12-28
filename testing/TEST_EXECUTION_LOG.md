@@ -548,3 +548,17 @@ A CI pass applies only to the automated checks that ran. Record manual UI review
 - **Production build and TypeScript check:** PASS.
 - **Notes:** Vitest emitted a non-fatal shutdown diagnostic mentioning two Vite servers after all tests passed. The production build emitted a non-fatal module-level `use client` bundling warning. The workflow completed successfully.
 - **Scope:** Validates provenance-preserving passage extraction, deterministic hashes/offsets, conservative study-field extraction, missing-field handling, extraction basis, study comparison, outcome-direction review flags, evidence-search API response and Evidence Explorer table integration. Durable database persistence, human extraction review and clinical evidence appraisal remain out of scope/deferred; this run does not establish clinical accuracy.
+
+
+### RUN-20261228-032 — Evidence Intelligence Phase 4 evidence-first generation and claim-level citations
+
+- **Date:** 2026-12-28 (IST).
+- **Final code commit:** `33795a2f2d93ebab5294a1a6314f8d45de6928cb`.
+- **GitHub Actions:** [Run 52341707287](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/52341707287) — **SUCCESS**.
+- **Environment:** GitHub-hosted Ubuntu 26.04 runner; Node.js 24.24.0; Bun 1.5.0.
+- **Dependency installation:** PASS — frozen lockfile.
+- **Lint:** PASS — zero errors; eight existing warnings.
+- **Vitest:** PASS — 34 test files, 140 tests.
+- **Production build and TypeScript check:** PASS.
+- **Notes:** Vitest emitted a non-fatal shutdown diagnostic mentioning two Vite servers after all tests passed. Production build emitted non-fatal TanStack React Query module-level `use client` bundling warnings. Workflow completed successfully.
+- **Scope:** Validates bounded passage-level evidence packet generation, deterministic lexical claim-to-passage audit, direct/partial/unsupported classification, source URL and passage attribution, assistant metadata propagation and claim audit UI integration. It does not validate semantic entailment, clinical accuracy or human-reviewed citation correctness.
