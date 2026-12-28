@@ -1,6 +1,6 @@
 # Evidence Intelligence — Phase 2: Query Expansion and Hybrid Retrieval
 
-**Status:** Implemented; final GitHub Actions verification pending  
+**Status:** Implemented and CI-verified  
 **Roadmap:** Phase 2 (P0) in [Evidence Intelligence Architecture](./EVIDENCE_INTELLIGENCE_ARCHITECTURE.md#12-implementation-roadmap)  
 **Scope:** Query planning, source-specific query expansion, transparent candidate ranking and retrieval evaluation utilities. The existing public answer schema, UI source contract and database schema remain unchanged.
 
@@ -167,7 +167,7 @@ Deterministic tests cover:
 - adapter partial failure isolation;
 - existing assistant source grounding and safety integration.
 
-**CI status:** Pending. The final GitHub Actions run must pass ESLint, the complete Vitest suite, production build and TypeScript check before Phase 2 is considered closed.
+**CI status:** PASS — [GitHub Actions run 52337699220](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/52337699220), commit `83d5c2a3bd287230788c1f97fd2ae423d72a35d4`. ESLint passed with zero errors (eight existing warnings); Vitest passed (31 files / 129 tests); production build and TypeScript check passed. Vitest printed a non-fatal shutdown diagnostic about two Vite servers after all tests passed, and the build printed a non-fatal `use client` bundling warning. The workflow completed successfully.
 
 ---
 
@@ -187,18 +187,18 @@ Deterministic tests cover:
 
 | Exit criterion | Status |
 |---|---|
-| Original query preserved | Implemented |
-| Question-type-aware query planning | Implemented |
-| Conservative synonym expansion | Implemented |
-| PICO extracted only where explicit | Implemented |
-| Source-specific variants executed with isolation | Implemented |
-| BM25-style lexical ranking | Implemented |
-| Semantic RAG similarity included when available | Implemented |
-| Metadata fit included in hybrid score | Implemented |
-| Explicit date constraints respected | Implemented |
-| Literature and guidance budgets preserved | Implemented |
-| Precision/Recall/nDCG evaluation helper | Implemented; human labels still required |
-| CI and build exit gate | Pending final run |
+| Original query preserved | PASS |
+| Question-type-aware query planning | PASS |
+| Conservative synonym expansion | PASS |
+| PICO extracted only where explicit | PASS |
+| Source-specific variants executed with isolation | PASS |
+| BM25-style lexical ranking | PASS |
+| Semantic RAG similarity included when available | PASS |
+| Metadata fit included in hybrid score | PASS |
+| Explicit date constraints respected | PASS |
+| Literature and guidance budgets preserved | PASS |
+| Precision/Recall/nDCG evaluation helper | PASS; human labels still required for actual metrics |
+| CI and build exit gate | PASS — run 52337699220 |
 
 **Next phase:** Phase 3 — structured evidence extraction, study characteristics, outcomes, limitations and passage provenance. Phase 3 should consume the ranked records and existing evidence passage contracts from this phase.
 
@@ -207,3 +207,4 @@ Deterministic tests cover:
 ## 7. Change log
 
 - 2026-12-28: Phase 2 query planner, source-specific query execution, hybrid ranking, evaluation helper, tests and assistant integration added.
+- 2026-12-28: GitHub Actions run 52337699220 passed on commit `83d5c2a3bd287230788c1f97fd2ae423d72a35d4` (31 test files / 129 tests, lint, production build and TypeScript check).
