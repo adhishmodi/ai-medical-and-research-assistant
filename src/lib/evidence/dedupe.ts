@@ -10,9 +10,9 @@ export function deduplicateEvidence(records: EvidenceRecord[]): EvidenceRecord[]
       record.identifiers.pmid ? `pmid:${record.identifiers.pmid}` : "",
       record.identifiers.pmcid ? `pmcid:${record.identifiers.pmcid.toUpperCase()}` : "",
       record.identifiers.doi
-        ? `doi:${record.identifiers.doi.toLowerCase().replace(/^https?:\\/\\/(dx\\.)?doi\\.org\\//, "")}`
+        ? `doi:${record.identifiers.doi.toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//, "")}`
         : "",
-      record.canonicalUrl ? `url:${record.canonicalUrl.replace(/\\/$/, "").toLowerCase()}` : "",
+      record.canonicalUrl ? `url:${record.canonicalUrl.replace(/\/$/, "").toLowerCase()}` : "",
     ].filter(Boolean);
 
     const existingIndex = keys.map((key) => indexByKey.get(key)).find((value) => value !== undefined);
@@ -20,9 +20,8 @@ export function deduplicateEvidence(records: EvidenceRecord[]): EvidenceRecord[]
       const existing = result[existingIndex]!;
       result[existingIndex] = {
         ...existing,
-        identifiers: { ...record.identifiers, ...existing.identifiers },
+        identifiers: { ...existing.identifiers, ...record.identifiers },
         ...(existing.abstract || !record.abstract ? {} : { abstract: record.abstract }),
-        ...(existing.pmcid || !record.identifiers.pmcid ? {} : { identifiers: { ...existing.identifiers, pmcid: record.identifiers.pmcid } }),
         ...(existing.fullTextUrl || !record.fullTextUrl ? {} : { fullTextUrl: record.fullTextUrl }),
         ...(existing.license || !record.license ? {} : { license: record.license }),
         ...(existing.fullTextAccess === "open" || record.fullTextAccess !== "open"
