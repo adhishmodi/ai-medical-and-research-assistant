@@ -342,9 +342,9 @@ export function AnswerPanel({
       {claims && claims.length > 0 ? (
         <Section title="Claim-level evidence check">
           <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
-            Claims are matched to retrieved passages using a conservative lexical check. A
-            verified label is a traceability signal, not proof of scientific correctness or
-            clinical validity.
+            Claims are matched to retrieved passages using a conservative lexical check. A verified
+            label is a traceability signal, not proof of scientific correctness or clinical
+            validity.
           </p>
           <ol className="space-y-3">
             {claims.map((claim) => (

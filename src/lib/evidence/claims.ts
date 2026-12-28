@@ -1,10 +1,6 @@
 import type { AssistantAnswer } from "@/data/mockResponses";
 import { extractStudyEvidence } from "./extraction";
-import type {
-  AnswerClaim,
-  EvidencePassage,
-  EvidenceRecord,
-} from "./types";
+import type { AnswerClaim, EvidencePassage, EvidenceRecord } from "./types";
 import type { RagMatch } from "@/lib/rag/supabase.server";
 import { isSpecificEvidenceUrl } from "@/lib/citations";
 
@@ -26,11 +22,59 @@ type CandidatePassage = {
 };
 
 const STOP_WORDS = new Set([
-  "a", "an", "and", "are", "as", "at", "be", "been", "being", "by", "can", "could",
-  "did", "do", "does", "for", "from", "had", "has", "have", "how", "in", "into", "is",
-  "it", "its", "may", "might", "of", "on", "or", "our", "should", "that", "the", "their",
-  "them", "then", "there", "these", "they", "this", "those", "to", "was", "were", "what",
-  "when", "which", "who", "will", "with", "would",
+  "a",
+  "an",
+  "and",
+  "are",
+  "as",
+  "at",
+  "be",
+  "been",
+  "being",
+  "by",
+  "can",
+  "could",
+  "did",
+  "do",
+  "does",
+  "for",
+  "from",
+  "had",
+  "has",
+  "have",
+  "how",
+  "in",
+  "into",
+  "is",
+  "it",
+  "its",
+  "may",
+  "might",
+  "of",
+  "on",
+  "or",
+  "our",
+  "should",
+  "that",
+  "the",
+  "their",
+  "them",
+  "then",
+  "there",
+  "these",
+  "they",
+  "this",
+  "those",
+  "to",
+  "was",
+  "were",
+  "what",
+  "when",
+  "which",
+  "who",
+  "will",
+  "with",
+  "would",
 ]);
 
 function tokens(value: string): Set<string> {
@@ -70,10 +114,7 @@ function sentenceClaims(answer: AssistantAnswer): Array<{
   return claims.slice(0, 60);
 }
 
-function buildCandidates(
-  records: EvidenceRecord[],
-  ragEvidence: RagMatch[],
-): CandidatePassage[] {
+function buildCandidates(records: EvidenceRecord[], ragEvidence: RagMatch[]): CandidatePassage[] {
   const candidates: CandidatePassage[] = [];
   for (const record of records) {
     const extracted = extractStudyEvidence(record);
@@ -114,7 +155,10 @@ function buildCandidates(
   });
 }
 
-function supportScore(claim: string, passage: string): {
+function supportScore(
+  claim: string,
+  passage: string,
+): {
   coverage: number;
   score: number;
   overlap: number;
@@ -177,9 +221,8 @@ export function verifyAnswerClaims(
     status: "completed",
     totalClaims: claims.length,
     verifiedClaims: claims.filter((claim) => claim.verification === "verified").length,
-    partiallySupportedClaims: claims.filter(
-      (claim) => claim.verification === "partially_supported",
-    ).length,
+    partiallySupportedClaims: claims.filter((claim) => claim.verification === "partially_supported")
+      .length,
     unsupportedClaims: claims.filter((claim) => claim.verification === "unsupported").length,
     claims,
   };
