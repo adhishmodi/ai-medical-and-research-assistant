@@ -202,7 +202,7 @@ This keeps the baseline change low-risk and gives Phase 1 a clean starting point
 - [x] Normalized evidence TypeScript contracts added.
 - [x] 50-question synthetic retrieval benchmark added.
 - [x] Deterministic benchmark integrity tests added.
-- [ ] Follow-up CI run verified for all Phase 0 commits.
+- [x] Follow-up CI verified on the Phase 1 integration commit; run 52335367369 passed lint, 28 test files / 115 tests, production build and TypeScript checks.
 - [ ] Human-reviewed benchmark relevance labels — intentionally deferred until the source retrieval baseline is available.
 
 ## 10. Phase 0 exit gate
@@ -215,7 +215,7 @@ Phase 0 is ready to hand off when:
 4. Existing live retrieval and response contracts remain unchanged.
 5. The next phase can add a source adapter without redefining evidence provenance.
 
-**Next phase:** Phase 1 — source-adapter interface, Europe PMC integration, PMC access/licence checks, normalized source mapping and cross-source deduplication.
+**Next phase:** Phase 1 — source-adapter interface, Europe PMC integration, PMC access/licence checks, normalized source mapping and cross-source deduplication. Phase 1 is implemented and CI-verified in [PHASE_1_SOURCE_ADAPTERS_AND_DIVERSITY.md](PHASE_1_SOURCE_ADAPTERS_AND_DIVERSITY.md).
 
 ---
 
