@@ -160,7 +160,7 @@ Coverage includes:
 
 ## 6. Verification and exit criteria
 
-**CI status:** Pending automated verification of the Phase 4 code commit.
+**CI status:** PASS — [GitHub Actions run 52341707287](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/52341707287).
 
 | Exit criterion | Expected / implemented behavior |
 |---|---|
