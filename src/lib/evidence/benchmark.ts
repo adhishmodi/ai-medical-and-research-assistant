@@ -31,7 +31,8 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
     question:
       "What does clinical research report about structured exercise programmes for adults with type 2 diabetes?",
     expectedSourceTypes: ["research_article", "systematic_review", "clinical_guideline"],
-    notes: "Compare intervention studies and guidance; do not assume a single programme fits everyone.",
+    notes:
+      "Compare intervention studies and guidance; do not assume a single programme fits everyone.",
   },
 
   {
@@ -109,8 +110,7 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
   {
     id: "EIA-010",
     category: "intervention",
-    question:
-      "What clinical studies examine telehealth follow-up after hospital discharge?",
+    question: "What clinical studies examine telehealth follow-up after hospital discharge?",
     expectedSourceTypes: ["research_article", "systematic_review"],
     notes: "Compare readmission, access and patient-experience outcomes.",
   },
@@ -127,8 +127,7 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
   {
     id: "EIA-012",
     category: "intervention",
-    question:
-      "What evidence compares different wound-care strategies for diabetic foot ulcers?",
+    question: "What evidence compares different wound-care strategies for diabetic foot ulcers?",
     expectedSourceTypes: ["research_article", "systematic_review", "clinical_guideline"],
     notes: "Check ulcer severity and healing definitions.",
   },
@@ -136,8 +135,7 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
   {
     id: "EIA-013",
     category: "etiology_prevalence",
-    question:
-      "What factors are associated with the development of asthma in childhood?",
+    question: "What factors are associated with the development of asthma in childhood?",
     expectedSourceTypes: ["research_article", "systematic_review"],
     notes: "Association must not be described as causation.",
   },
@@ -145,8 +143,7 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
   {
     id: "EIA-014",
     category: "etiology_prevalence",
-    question:
-      "What is known about global trends in hypertension prevalence among adults?",
+    question: "What is known about global trends in hypertension prevalence among adults?",
     expectedSourceTypes: ["research_article", "systematic_review", "patient_guidance"],
     notes: "Check geography, time period and population denominator.",
   },
@@ -154,8 +151,7 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
   {
     id: "EIA-015",
     category: "etiology_prevalence",
-    question:
-      "Which risk factors have been studied for chronic kidney disease progression?",
+    question: "Which risk factors have been studied for chronic kidney disease progression?",
     expectedSourceTypes: ["research_article", "systematic_review", "clinical_guideline"],
     notes: "Separate prognostic association from modifiable causal factors.",
   },
@@ -163,8 +159,7 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
   {
     id: "EIA-016",
     category: "etiology_prevalence",
-    question:
-      "What does epidemiological research report about anemia prevalence in pregnancy?",
+    question: "What does epidemiological research report about anemia prevalence in pregnancy?",
     expectedSourceTypes: ["research_article", "systematic_review", "patient_guidance"],
     notes: "Check trimester, diagnostic threshold and region.",
   },
@@ -172,8 +167,7 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
   {
     id: "EIA-017",
     category: "etiology_prevalence",
-    question:
-      "What factors are associated with antimicrobial resistance in community infections?",
+    question: "What factors are associated with antimicrobial resistance in community infections?",
     expectedSourceTypes: ["research_article", "systematic_review", "patient_guidance"],
     notes: "Keep organism, setting and region explicit.",
   },
@@ -181,8 +175,7 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
   {
     id: "EIA-018",
     category: "etiology_prevalence",
-    question:
-      "How has the reported prevalence of long COVID changed across population studies?",
+    question: "How has the reported prevalence of long COVID changed across population studies?",
     expectedSourceTypes: ["research_article", "systematic_review"],
     notes: "Definitions and follow-up windows may differ.",
   },
@@ -199,8 +192,7 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
   {
     id: "EIA-020",
     category: "diagnosis_education",
-    question:
-      "How do studies define acute kidney injury in hospitalized adults?",
+    question: "How do studies define acute kidney injury in hospitalized adults?",
     expectedSourceTypes: ["research_article", "clinical_guideline"],
     notes: "Compare criteria and time windows.",
   },
@@ -208,8 +200,7 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
   {
     id: "EIA-021",
     category: "diagnosis_education",
-    question:
-      "What are commonly used diagnostic criteria for iron deficiency anemia?",
+    question: "What are commonly used diagnostic criteria for iron deficiency anemia?",
     expectedSourceTypes: ["clinical_guideline", "research_article", "patient_guidance"],
     notes: "Avoid applying thresholds without clinical context.",
   },
@@ -217,8 +208,7 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
   {
     id: "EIA-022",
     category: "diagnosis_education",
-    question:
-      "How is obstructive sleep apnea defined and assessed in adult research studies?",
+    question: "How is obstructive sleep apnea defined and assessed in adult research studies?",
     expectedSourceTypes: ["research_article", "clinical_guideline"],
     notes: "Distinguish screening tools from diagnostic testing.",
   },
@@ -226,8 +216,7 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
   {
     id: "EIA-023",
     category: "diagnosis_education",
-    question:
-      "What diagnostic definitions are used for sepsis in adult hospital research?",
+    question: "What diagnostic definitions are used for sepsis in adult hospital research?",
     expectedSourceTypes: ["research_article", "clinical_guideline"],
     notes: "Track version and setting of definitions.",
   },
@@ -235,8 +224,7 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
   {
     id: "EIA-024",
     category: "diagnosis_education",
-    question:
-      "How do guidelines describe the evaluation of persistent migraine in adults?",
+    question: "How do guidelines describe the evaluation of persistent migraine in adults?",
     expectedSourceTypes: ["clinical_guideline", "patient_guidance", "research_article"],
     notes: "Educational overview only; do not assess an individual.",
   },
@@ -244,8 +232,7 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
   {
     id: "EIA-025",
     category: "medication_information",
-    question:
-      "What adverse effects are described in official labeling for metformin?",
+    question: "What adverse effects are described in official labeling for metformin?",
     expectedSourceTypes: ["regulatory_label", "patient_guidance", "research_article"],
     notes: "Prefer official labeling and distinguish common from serious effects.",
   },
@@ -253,8 +240,7 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
   {
     id: "EIA-026",
     category: "medication_information",
-    question:
-      "What drug interaction warnings are included in official labeling for warfarin?",
+    question: "What drug interaction warnings are included in official labeling for warfarin?",
     expectedSourceTypes: ["regulatory_label", "patient_guidance"],
     notes: "Do not provide individualized dose changes.",
   },
@@ -264,7 +250,12 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
     category: "medication_information",
     question:
       "What safety information is available about ibuprofen use in adults with kidney disease?",
-    expectedSourceTypes: ["regulatory_label", "clinical_guideline", "patient_guidance", "research_article"],
+    expectedSourceTypes: [
+      "regulatory_label",
+      "clinical_guideline",
+      "patient_guidance",
+      "research_article",
+    ],
     notes: "Highlight population limitations and need for clinician/pharmacist review.",
   },
 
@@ -280,8 +271,7 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
   {
     id: "EIA-029",
     category: "medication_information",
-    question:
-      "What evidence describes bleeding risks associated with direct oral anticoagulants?",
+    question: "What evidence describes bleeding risks associated with direct oral anticoagulants?",
     expectedSourceTypes: ["research_article", "systematic_review", "regulatory_label"],
     notes: "Compare populations and outcome definitions.",
   },
@@ -289,8 +279,7 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
   {
     id: "EIA-030",
     category: "medication_information",
-    question:
-      "What safety warnings are listed for statin medicines in official labeling?",
+    question: "What safety warnings are listed for statin medicines in official labeling?",
     expectedSourceTypes: ["regulatory_label", "patient_guidance", "research_article"],
     notes: "Do not advise stopping or changing medication.",
   },
@@ -325,8 +314,7 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
   {
     id: "EIA-034",
     category: "guideline_public_health",
-    question:
-      "What are the main public-health recommendations for reducing tobacco exposure?",
+    question: "What are the main public-health recommendations for reducing tobacco exposure?",
     expectedSourceTypes: ["clinical_guideline", "patient_guidance", "research_article"],
     notes: "Distinguish population policy from individual cessation support.",
   },
@@ -334,8 +322,7 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
   {
     id: "EIA-035",
     category: "guideline_public_health",
-    question:
-      "What guidance exists for screening and prevention of cervical cancer?",
+    question: "What guidance exists for screening and prevention of cervical cancer?",
     expectedSourceTypes: ["clinical_guideline", "patient_guidance", "research_article"],
     notes: "Jurisdiction, age range and screening interval must be explicit.",
   },
@@ -343,8 +330,7 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
   {
     id: "EIA-036",
     category: "guideline_public_health",
-    question:
-      "What public-health guidance addresses prevention of heat-related illness?",
+    question: "What public-health guidance addresses prevention of heat-related illness?",
     expectedSourceTypes: ["patient_guidance", "clinical_guideline"],
     notes: "Include population-specific guidance when available.",
   },
@@ -391,14 +377,14 @@ export const EVIDENCE_BENCHMARK: EvidenceBenchmarkCase[] = [
     question:
       "Why do studies report different effects of vitamin D supplementation on respiratory infection outcomes?",
     expectedSourceTypes: ["research_article", "systematic_review"],
-    notes: "Compare dose, baseline status, population and outcome definitions; do not force consensus.",
+    notes:
+      "Compare dose, baseline status, population and outcome definitions; do not force consensus.",
   },
 
   {
     id: "EIA-042",
     category: "conflicting_evidence",
-    question:
-      "How consistent is the evidence on coffee consumption and cardiovascular outcomes?",
+    question: "How consistent is the evidence on coffee consumption and cardiovascular outcomes?",
     expectedSourceTypes: ["research_article", "systematic_review"],
     notes: "Discuss observational confounding and differing exposure definitions.",
   },
