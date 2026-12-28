@@ -27,7 +27,7 @@ const answer: AssistantAnswer = {
     "The intervention reduced systolic blood pressure compared with usual care.",
     "The trial proves that this treatment prevents all cardiovascular events.",
   ],
-  considerations: ["The study reported a 12-month outcome."],
+  considerations: [],
   whenToSeekCare: [],
   sources: [],
 };
@@ -36,7 +36,8 @@ describe("claim-level evidence verification", () => {
   it("links directly supported claims to exact source passages", () => {
     const audit = verifyAnswerClaims(answer, [record]);
     expect(audit.totalClaims).toBe(3);
-    expect(audit.verifiedClaims).toBe(3);
+    expect(audit.verifiedClaims).toBe(2);
+    expect(audit.unsupportedClaims).toBe(1);
     expect(audit.claims[0]?.evidence[0]).toMatchObject({
       evidenceId: "pmid:12345",
       sourceUrl: record.canonicalUrl,
@@ -48,8 +49,8 @@ describe("claim-level evidence verification", () => {
   it("does not mark a claim verified when the retrieved passage does not support it", () => {
     const unsupported: AssistantAnswer = {
       ...answer,
-      keyInformation: ["The intervention cures every cause of hypertension."],
-      considerations: [],
+      summary: "The intervention cures every cause of hypertension.",
+      keyInformation: [],
     };
     const audit = verifyAnswerClaims(unsupported, [record]);
     expect(audit.unsupportedClaims).toBe(1);
@@ -64,7 +65,7 @@ describe("claim-level evidence verification", () => {
     expect(packet.length).toBeLessThanOrEqual(1200);
   });
 
-  it("returns an explicit empty audit when there is no retrieved evidence", () => {
+  it("returns an explicit unsupported audit when there is no retrieved evidence", () => {
     const audit = verifyAnswerClaims(answer, []);
     expect(audit.unsupportedClaims).toBe(3);
     expect(audit.claims.every((claim) => claim.evidence.length === 0)).toBe(true);
