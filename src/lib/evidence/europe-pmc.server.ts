@@ -18,7 +18,7 @@ type EuropePmcItem = {
 };
 
 function clean(value?: string): string {
-  return (value ?? "").replace(/<[^>]+>/g, " ").replace(/\\s+/g, " ").trim();
+  return (value ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
 
 function classifySource(item: EuropePmcItem): EvidenceSourceType {
