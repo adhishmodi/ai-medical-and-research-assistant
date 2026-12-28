@@ -1,4 +1,5 @@
 import { fetchWithTimeout } from "@/lib/server-fetch";
+import { waitForEvidenceRequestSlot } from "./rate-limit.server";
 
 export type PmcAccessMetadata = {
   pmcid: string;
@@ -40,6 +41,7 @@ export async function lookupPmcAccess(pmcid: string): Promise<PmcAccessMetadata>
   }
 
   try {
+    await waitForEvidenceRequestSlot("ncbi-pmc-oa", 100);
     const response = await fetchWithTimeout(
       `https://www.ncbi.nlm.nih.gov/pmc/utils/oa/oa.fcgi?id=${encodeURIComponent(normalized)}`,
       { headers: { Accept: "application/xml" } },
