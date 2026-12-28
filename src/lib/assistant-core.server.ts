@@ -423,7 +423,10 @@ export async function runAssistantPipeline(input: {
       if (evidence.length > 0 || trusted.length > 0) {
         await indexRetrievedEvidence(evidence, trusted);
       }
-      const ragResult = await retrieveRagEvidenceDetailed(queryPlan.originalQuestion, input.ragOptions);
+      const ragResult = await retrieveRagEvidenceDetailed(
+        queryPlan.originalQuestion,
+        input.ragOptions,
+      );
       ragEvidence = ragResult.matches;
     } catch (error) {
       ragStatus = "unavailable";
