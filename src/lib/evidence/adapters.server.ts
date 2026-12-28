@@ -163,7 +163,6 @@ export function toLegacyEvidence(records: EvidenceRecord[]): {
   return { articles, trusted };
 }
 
-
 /** Executes only the source-specific query variants declared by the planner. */
 export async function retrieveEvidenceFromPlan(
   plan: EvidenceQueryPlan,
