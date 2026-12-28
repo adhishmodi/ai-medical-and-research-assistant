@@ -21,6 +21,8 @@ export type EvidenceRecord = {
   id: string;
   /** Adapter identifier, e.g. pubmed, europe_pmc, clinicaltrials, who. */
   source: string;
+  /** Every adapter that discovered this canonical record. */
+  discoverySources?: string[];
   sourceType: EvidenceSourceType;
   title: string;
   authors?: string[];
