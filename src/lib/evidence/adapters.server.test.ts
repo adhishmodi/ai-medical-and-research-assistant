@@ -38,12 +38,9 @@ describe("retrieveEvidenceFromAdapters", () => {
   });
 });
 
-
 describe("retrieveEvidenceFromPlan", () => {
   it("executes source-specific original and expanded variants", async () => {
-    const search = vi.fn(async (query: string) => [
-      { ...evidence, retrievalQueryId: query },
-    ]);
+    const search = vi.fn(async (query: string) => [{ ...evidence, retrievalQueryId: query }]);
     const plan = buildEvidenceQueryPlan("Research about myocardial infarction", ["pubmed"]);
     const result = await retrieveEvidenceFromPlan(plan, 5, [{ id: "pubmed", search }]);
     expect(search).toHaveBeenCalledTimes(2);
@@ -53,7 +50,8 @@ describe("retrieveEvidenceFromPlan", () => {
   });
 
   it("isolates a failed query variant when another variant succeeds", async () => {
-    const search = vi.fn()
+    const search = vi
+      .fn()
       .mockRejectedValueOnce(new Error("temporary failure"))
       .mockRejectedValueOnce(new Error("retry failed"))
       .mockResolvedValueOnce([evidence]);
