@@ -509,3 +509,16 @@ A CI pass applies only to the automated checks that ran. Record manual UI review
 - **Duplicate-text observation:** Code inspection found one Sources section and one “Showing X of Y sources” template in the answer panel. Copilot's extracted repetitions may reflect hidden/responsive or accessibility-tree text; a visual browser comparison is still required before calling this a confirmed duplicate-rendering defect.
 - **Functional verification limitation:** The source-filtering changes are covered by deterministic unit tests and are deployed, but the exact live diabetes query has not yet been rerun in a fully driven browser session. No live-provider/RAG response payload was available in Copilot's report, so live source counts and relevance outcomes still need runtime confirmation.
 - **Overall P0 status:** Improved but still OPEN. BrowserStack has verified the Evidence Explorer accessibility regression is fixed; full cross-browser functional acceptance, live provider/source retrieval, authenticated document workflows, keyboard/screen-reader journeys and medical-safety acceptance remain outstanding.
+
+
+### RUN-20261228-029 — Evidence Intelligence Phase 1 source adapters
+
+- **Date:** 2026-12-28 (IST).
+- **Commit:** `801eb5e51ee54fe5d9c47fc07f97d886ef641239`.
+- **GitHub Actions:** [Run 52335367369](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/52335367369) — **SUCCESS**.
+- **Environment:** GitHub-hosted Ubuntu 26.04 runner; Node.js 24.24.0; Bun 1.5.0.
+- **Lint:** PASS.
+- **Vitest:** PASS — 28 test files, 115 tests.
+- **Production build and TypeScript check:** PASS.
+- **Notes:** Vitest emitted a non-fatal shutdown diagnostic mentioning two Vite servers after all tests passed. The test step exited successfully and the complete workflow concluded successfully.
+- **Scope:** Validates the evidence adapter integration, Europe PMC/PMC access helpers, source failure isolation, deduplication, existing regression suite, production build and TypeScript types. This is automated CI evidence, not live API or clinical accuracy validation.
