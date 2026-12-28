@@ -54,7 +54,7 @@ export async function lookupPmcAccess(pmcid: string): Promise<PmcAccessMetadata>
     if (!record) return { pmcid: normalized, access: "restricted" };
 
     const license = decodeXml(record.match(/\blicense="([^"]+)"/i)?.[1] ?? "");
-    const href = decodeXml(record.match(/<link\b[^>]*\bhref="([^"]+)"/i)?.[1] ?? "");
+    const href = decodeXml(xml.match(/<link\b[^>]*\bhref="([^"]+)"/i)?.[1] ?? "");
     if (!license || !REUSABLE_LICENSES.has(license) || !href) {
       return { pmcid: normalized, access: "restricted", ...(license ? { license } : {}) };
     }
