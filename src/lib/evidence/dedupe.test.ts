@@ -42,6 +42,7 @@ describe("deduplicateEvidence", () => {
     ]);
     expect(merged).toHaveLength(1);
     expect(merged[0]?.identifiers.pmcid).toBe("PMC123");
+    expect(merged[0]?.discoverySources).toEqual(["pubmed", "europe_pmc"]);
     expect(merged[0]?.fullTextAccess).toBe("open");
     expect(merged[0]?.license).toBe("CC BY 4.0");
   });
