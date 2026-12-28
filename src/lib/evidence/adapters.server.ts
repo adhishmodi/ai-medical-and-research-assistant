@@ -1,6 +1,6 @@
 import { searchPubMed, type PubMedArticle } from "@/lib/pubmed.server";
 import { searchTrustedSources, type TrustedSource } from "@/lib/trusted-sources.server";
-import type { EvidenceRecord, SourceAdapterResult } from "./types";
+import type { EvidenceQueryPlan, EvidenceRecord, SourceAdapterResult } from "./types";
 import { deduplicateEvidence } from "./dedupe";
 import { searchEuropePmc } from "./europe-pmc.server";
 
@@ -166,7 +166,7 @@ export function toLegacyEvidence(records: EvidenceRecord[]): {
 
 /** Executes only the source-specific query variants declared by the planner. */
 export async function retrieveEvidenceFromPlan(
-  plan: import("./types").EvidenceQueryPlan,
+  plan: EvidenceQueryPlan,
   limit = 5,
   adapters: EvidenceAdapter[] = evidenceAdapters,
 ): Promise<EvidenceAdapterRun> {
