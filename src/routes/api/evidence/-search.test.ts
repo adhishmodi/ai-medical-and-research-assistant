@@ -100,7 +100,11 @@ describe("POST /api/evidence/search contract", () => {
     expect(payload.query).toBe("clinical trial");
     expect(payload.sources).toHaveLength(1);
     expect(payload.studies).toHaveLength(1);
-    expect(payload.studies[0]).toMatchObject({ evidenceId: "pmid:123456", extractionBasis: "abstract", extractionStatus: "partial" });
+    expect(payload.studies[0]).toMatchObject({
+      evidenceId: "pmid:123456",
+      extractionBasis: "abstract",
+      extractionStatus: "partial",
+    });
     expect(payload.studyTitles["pmid:123456"]).toBe("Clinical trial evidence");
     expect(payload.directionalDisagreements).toEqual([]);
     expect(payload.sources[0]).toMatchObject({

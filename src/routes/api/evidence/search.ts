@@ -244,7 +244,7 @@ export const Route = createFileRoute("/api/evidence/search")({
           query,
           sources: filtered,
           studies: extractedStudies,
-          studyTitles: Object.fromEntries(evidenceRecords.map((record) => [record.id, record.title])),
+          studyTitles: Object.fromEntries(evidenceRecords.map((record) => [record.id, record.title]),),
           directionalDisagreements: studyComparison.directionalDisagreements,
           status: {
             pubmed: pubmedStatus,
