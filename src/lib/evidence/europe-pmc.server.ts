@@ -1,6 +1,7 @@
 import { fetchWithTimeout } from "@/lib/server-fetch";
 import type { EvidenceRecord, EvidenceSourceType } from "./types";
 import { lookupPmcAccess } from "./pmc-access.server";
+import { waitForEvidenceRequestSlot } from "./rate-limit.server";
 
 type EuropePmcItem = {
   id?: string;
@@ -40,6 +41,7 @@ export async function searchEuropePmc(
     resultType: "core",
     sort: "RELEVANCE",
   });
+  await waitForEvidenceRequestSlot("europe-pmc", 100);
   const response = await fetchWithTimeout(
     `https://www.ebi.ac.uk/europepmc/webservices/rest/search?${params}`,
     { headers: { Accept: "application/json" } },
