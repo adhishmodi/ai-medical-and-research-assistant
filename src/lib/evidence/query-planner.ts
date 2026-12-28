@@ -66,13 +66,14 @@ function inferQuestionType(question: string): EvidenceQueryPlan["questionType"] 
     return "trial_status";
   }
   if (
-    /\b(guidelines?|recommendations?|public health|screening guidance|vaccination guidance)\b/.test(q)
+    /\b(guidelines?|recommendations?|public health|screening guidance|vaccination guidance)\b/.test(
+      q,
+    )
   ) {
     return "guideline";
   }
-  }
   if (
-    /\b(medicine|medication|drug|dose|dosage|side effect|adverse effect|interaction|contraindication|labeling)\b/.test(
+    /\b(medicine|medication|drug|dose|dosage|side effects?|adverse effects?|interaction|contraindication|labeling)\b/.test(
       q,
     )
   ) {
@@ -126,9 +127,9 @@ function extractPico(question: string): EvidenceQueryPlan["pico"] | undefined {
   return Object.keys(pico).length ? pico : undefined;
 }
 
+function buildDateConstraints(question: string): EvidenceQueryPlan["constraints"] {
+  const constraints: EvidenceQueryPlan["constraints"] = {};
   const range = question.match(/\bbetween\s+(19\d{2}|20\d{2})\s+and\s+(19\d{2}|20\d{2})\b/i);
-    /\bbetween\s+(19\d{2}|20\d{2})\s+and\s+(19\d{2}|20\d{2})\b/i,
-  );
   const from = question.match(/\b(?:since|after)\s+(19\d{2}|20\d{2})\b/i);
   const to = question.match(/\b(?:before|until)\s+(19\d{2}|20\d{2})\b/i);
   if (range?.[1] && range[2]) {
@@ -153,7 +154,11 @@ export function buildEvidenceQueryPlan(
     ([, synonym]) => synonym,
   );
   const expandedQuery = expandedTerms.length
-    ? `(${originalQuestion}) OR (${expandedTerms.map((term) => `"${term}"`).join(" OR ")})`
+    ? "(" +
+      originalQuestion +
+      ") OR (" +
+      expandedTerms.map((term) => '"' + term + '"').join(" OR ") +
+      ")"
     : originalQuestion;
 
   const queries: EvidenceQueryPlan["queries"] = [];
