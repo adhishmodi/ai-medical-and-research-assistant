@@ -21,40 +21,75 @@ function record(overrides: Partial<EvidenceRecord> = {}): EvidenceRecord {
 
 describe("rankEvidenceRecords", () => {
   it("ranks stronger lexical matches ahead of weak matches", () => {
-    const plan = buildEvidenceQueryPlan("exercise intervention blood pressure in adults", ["pubmed"]);
-    const ranked = rankEvidenceRecords([
-      record({ id: "weak", title: "Nutrition and sleep research", abstract: "A study in a different population." }),
-      record({ id: "strong" }),
-    ], plan);
+    const plan = buildEvidenceQueryPlan(
+      "exercise intervention blood pressure in adults",
+      ["pubmed"],
+    );
+    const ranked = rankEvidenceRecords(
+      [
+        record({
+          id: "weak",
+          title: "Nutrition and sleep research",
+          abstract: "A study in a different population.",
+        }),
+        record({ id: "strong" }),
+      ],
+      plan,
+    );
     expect(ranked[0]?.id).toBe("strong");
-    expect(ranked[0]?.relevanceSignals.lexical).toBeGreaterThan(ranked[1]?.relevanceSignals.lexical ?? 0);
+    expect(ranked[0]?.relevanceSignals.lexical).toBeGreaterThan(
+      ranked[1]?.relevanceSignals.lexical ?? 0,
+    );
   });
 
   it("uses semantic similarity when available and records each signal", () => {
     const plan = buildEvidenceQueryPlan("exercise and blood pressure", ["pubmed"]);
-    const weak = record({ id: "weak", title: "Unrelated research", abstract: "Unrelated text.", canonicalUrl: "https://example.org/weak" });
-    const strong = record({ id: "strong", title: "Also unrelated", abstract: "No matching words.", canonicalUrl: "https://example.org/strong" });
-    const ranked = rankEvidenceRecords([weak, strong], plan, new Map([[strong.canonicalUrl, 0.99]]));
+    const weak = record({
+      id: "weak",
+      title: "Unrelated research",
+      abstract: "Unrelated text.",
+      canonicalUrl: "https://example.org/weak",
+    });
+    const strong = record({
+      id: "strong",
+      title: "Also unrelated",
+      abstract: "No matching words.",
+      canonicalUrl: "https://example.org/strong",
+    });
+    const ranked = rankEvidenceRecords(
+      [weak, strong],
+      plan,
+      new Map([[strong.canonicalUrl, 0.99]]),
+    );
     expect(ranked[0]?.id).toBe("strong");
     expect(ranked[0]?.relevanceSignals.semantic).toBe(0.99);
   });
 
   it("applies question-type metadata relevance", () => {
-    const plan = buildEvidenceQueryPlan("What do current guidelines recommend for screening?", ["pubmed"]);
-    const ranked = rankEvidenceRecords([
-      record({ id: "article", sourceType: "research_article" }),
-      record({ id: "guideline", sourceType: "clinical_guideline" }),
-    ], plan);
+    const plan = buildEvidenceQueryPlan(
+      "What do current guidelines recommend for screening?",
+      ["pubmed"],
+    );
+    const ranked = rankEvidenceRecords(
+      [
+        record({ id: "article", sourceType: "research_article" }),
+        record({ id: "guideline", sourceType: "clinical_guideline" }),
+      ],
+      plan,
+    );
     expect(ranked[0]?.id).toBe("guideline");
   });
 
   it("enforces explicit year constraints without guessing missing dates", () => {
     const plan = buildEvidenceQueryPlan("Find evidence between 2018 and 2024", ["pubmed"]);
-    const ranked = rankEvidenceRecords([
-      record({ id: "old", publicationDate: "2017" }),
-      record({ id: "current", publicationDate: "2022" }),
-      record({ id: "unknown", publicationDate: "" }),
-    ], plan);
+    const ranked = rankEvidenceRecords(
+      [
+        record({ id: "old", publicationDate: "2017" }),
+        record({ id: "current", publicationDate: "2022" }),
+        record({ id: "unknown", publicationDate: "" }),
+      ],
+      plan,
+    );
     expect(ranked.map((item) => item.id)).toEqual(["current"]);
   });
 });
