@@ -162,3 +162,50 @@ export function toLegacyEvidence(records: EvidenceRecord[]): {
     }));
   return { articles, trusted };
 }
+
+
+/** Executes only the source-specific query variants declared by the planner. */
+export async function retrieveEvidenceFromPlan(
+  plan: import("./types").EvidenceQueryPlan,
+  limit = 5,
+  adapters: EvidenceAdapter[] = evidenceAdapters,
+): Promise<EvidenceAdapterRun> {
+  const settled = await Promise.all(
+    adapters.map(async (adapter): Promise<SourceAdapterResult> => {
+      const sourceQueries = plan.queries
+        .filter((item) => item.source === adapter.id)
+        .slice(0, 2);
+      const queries = sourceQueries.length
+        ? sourceQueries
+        : [{ source: adapter.id, query: plan.originalQuestion, purpose: "Original query fallback." }];
+      const started = performance.now();
+      const results = await Promise.all(
+        queries.map(async (item) => {
+          try {
+            return { ok: true as const, records: await runWithOneRetry(adapter, item.query, limit) };
+          } catch {
+            return { ok: false as const, records: [] as EvidenceRecord[] };
+          }
+        }),
+      );
+      const successful = results.filter((item) => item.ok);
+      const records = successful.flatMap((item) => item.records);
+      return {
+        source: adapter.id,
+        records,
+        status: successful.length
+          ? records.length
+            ? "ok"
+            : "empty"
+          : "unavailable",
+        retrievedAt: now(),
+        latencyMs: Number((performance.now() - started).toFixed(1)),
+        ...(!successful.length ? { errorCode: "source_unavailable" } : {}),
+      };
+    }),
+  );
+  return {
+    records: deduplicateEvidence(settled.flatMap((result) => result.records)),
+    results: settled,
+  };
+}
