@@ -107,7 +107,9 @@ function inferDirection(text: string): NonNullable<ExtractedOutcome["effectDirec
   if (increase && decrease) return "mixed";
   if (increase) return "increase";
   if (decrease) return "decrease";
-  if (/\b(?:no significant difference|no difference|unchanged|similar between groups)\b/i.test(text)) {
+  if (
+    /\b(?:no significant difference|no difference|unchanged|similar between groups)\b/i.test(text)
+  ) {
     return "no_change";
   }
   return "unclear";
