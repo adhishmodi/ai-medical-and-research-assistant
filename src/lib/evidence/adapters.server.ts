@@ -66,7 +66,9 @@ export const evidenceAdapters: EvidenceAdapter[] = [
   {
     id: "trusted_guidance",
     async search(query, limit) {
-      return (await searchTrustedSources(query, limit)).map((source, index) => fromTrusted(source, index, query));
+      return (await searchTrustedSources(query, limit)).map((source, index) =>
+        fromTrusted(source, index, query),
+      );
     },
   },
 ];
@@ -132,7 +134,10 @@ export function toLegacyEvidence(records: EvidenceRecord[]): {
   trusted: TrustedSource[];
 } {
   const articles = records
-    .filter((record) => record.sourceType === "research_article" || record.sourceType === "systematic_review")
+    .filter(
+      (record) =>
+        record.sourceType === "research_article" || record.sourceType === "systematic_review",
+    )
     .map((record) => ({
       pmid: record.identifiers.pmid ?? record.identifiers.pmcid ?? record.id,
       title: record.title,
@@ -144,7 +149,10 @@ export function toLegacyEvidence(records: EvidenceRecord[]): {
       sourceLabel: record.source === "europe_pmc" ? "Europe PMC" : "PubMed",
     }));
   const trusted = records
-    .filter((record) => record.sourceType === "patient_guidance" || record.sourceType === "clinical_guideline")
+    .filter(
+      (record) =>
+        record.sourceType === "patient_guidance" || record.sourceType === "clinical_guideline",
+    )
     .map((record) => ({
       title: record.title,
       organization: record.organization ?? record.source,
