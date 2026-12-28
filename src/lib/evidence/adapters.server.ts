@@ -172,17 +172,24 @@ export async function retrieveEvidenceFromPlan(
 ): Promise<EvidenceAdapterRun> {
   const settled = await Promise.all(
     adapters.map(async (adapter): Promise<SourceAdapterResult> => {
-      const sourceQueries = plan.queries
-        .filter((item) => item.source === adapter.id)
-        .slice(0, 2);
+      const sourceQueries = plan.queries.filter((item) => item.source === adapter.id).slice(0, 2);
       const queries = sourceQueries.length
         ? sourceQueries
-        : [{ source: adapter.id, query: plan.originalQuestion, purpose: "Original query fallback." }];
+        : [
+            {
+              source: adapter.id,
+              query: plan.originalQuestion,
+              purpose: "Original query fallback.",
+            },
+          ];
       const started = performance.now();
       const results = await Promise.all(
         queries.map(async (item) => {
           try {
-            return { ok: true as const, records: await runWithOneRetry(adapter, item.query, limit) };
+            return {
+              ok: true as const,
+              records: await runWithOneRetry(adapter, item.query, limit),
+            };
           } catch {
             return { ok: false as const, records: [] as EvidenceRecord[] };
           }
@@ -193,11 +200,7 @@ export async function retrieveEvidenceFromPlan(
       return {
         source: adapter.id,
         records,
-        status: successful.length
-          ? records.length
-            ? "ok"
-            : "empty"
-          : "unavailable",
+        status: successful.length ? (records.length ? "ok" : "empty") : "unavailable",
         retrievedAt: now(),
         latencyMs: Number((performance.now() - started).toFixed(1)),
         ...(!successful.length ? { errorCode: "source_unavailable" } : {}),
