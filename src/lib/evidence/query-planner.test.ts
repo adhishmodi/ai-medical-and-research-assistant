@@ -22,7 +22,7 @@ describe("buildEvidenceQueryPlan", () => {
     expect(plan.pico?.intervention).toBe("exercise");
     expect(plan.pico?.comparator).toBe("usual care");
     expect(plan.pico?.population).toBe("adults");
-    expect(plan.pico?.outcomes).toEqual(["blood pressure in adults compared with usual care"]);
+    expect(plan.pico?.outcomes).toEqual(["blood pressure"]);
   });
 
   it("preserves explicit year constraints", () => {
