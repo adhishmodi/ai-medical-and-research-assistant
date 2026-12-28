@@ -31,6 +31,12 @@ export type AssistantResponseMeta = {
     pubmedStatus: "ok" | "skipped" | "unavailable";
     trustedStatus: "ok" | "skipped" | "unavailable";
     ragStatus: "ok" | "not_configured" | "unavailable";
+    sourceDiagnostics?: Array<{
+      source: string;
+      status: "ok" | "empty" | "unavailable" | "error";
+      recordCount: number;
+      latencyMs: number;
+    }>;
   };
   followUpSuggestions: string[];
 };
@@ -452,6 +458,12 @@ export async function runAssistantPipeline(input: {
           pubmedStatus,
           trustedStatus,
           ragStatus,
+          sourceDiagnostics: adapterRun.results.map((result) => ({
+            source: result.source,
+            status: result.status,
+            recordCount: result.records.length,
+            latencyMs: result.latencyMs,
+          })),
         },
         followUpSuggestions: buildFollowUpSuggestions(route, inferredTopic ?? groundedMock.topic),
       },
@@ -484,6 +496,12 @@ export async function runAssistantPipeline(input: {
           pubmedStatus,
           trustedStatus,
           ragStatus,
+          sourceDiagnostics: adapterRun.results.map((result) => ({
+            source: result.source,
+            status: result.status,
+            recordCount: result.records.length,
+            latencyMs: result.latencyMs,
+          })),
         },
         followUpSuggestions: buildFollowUpSuggestions(route, safeAnswer.topic),
       },
