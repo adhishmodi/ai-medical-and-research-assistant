@@ -49,8 +49,13 @@ export async function searchEuropePmc(
 
   const payload = (await response.json()) as { resultList?: { result?: EuropePmcItem[] } };
   const items = payload.resultList?.result ?? [];
-  const records = await Promise.all(
-    items.map(async (item): Promise<EvidenceRecord | null> => {
+  const records: Array<EvidenceRecord | null> = new Array(items.length);
+  let nextIndex = 0;
+  const worker = async () => {
+    while (nextIndex < items.length) {
+      const index = nextIndex++;
+      const item = items[index]!;
+      records[index] = await (async (): Promise<EvidenceRecord | null> => {
       const pmid = clean(item.pmid);
       const pmcid = clean(item.pmcid).toUpperCase();
       const doi = clean(item.doi);
@@ -92,7 +97,9 @@ export async function searchEuropePmc(
         retrievalQueryId,
         retrievedAt: new Date().toISOString(),
       };
-    }),
-  );
+      })();
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(3, items.length) }, () => worker()));
   return records.filter((record): record is EvidenceRecord => record !== null);
 }
