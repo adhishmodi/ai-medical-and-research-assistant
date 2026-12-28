@@ -106,6 +106,8 @@ export type AnswerClaim = {
     evidenceId: string;
     passageIds: string[];
     support: ClaimSupport;
+    sourceUrl: string;
+    sourceTitle: string;
   }>;
   verification: ClaimVerification;
 };

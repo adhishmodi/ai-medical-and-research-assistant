@@ -37,7 +37,7 @@ vi.mock("@/lib/rag/supabase.server", () => ({
 
 const validAnswer = {
   topic: "Hypertension research",
-  summary: "A structured educational summary.",
+  summary: "A synthetic abstract about hypertension research.",
   keyInformation: ["Finding from the retrieved research."],
   considerations: ["Interpret findings in context."],
   whenToSeekCare: [],
@@ -102,6 +102,14 @@ describe("assistant core integration", () => {
       "https://www.who.int/health-topics/hypertension",
     ]);
     expect(result.sources.some((source) => source.title === "Model-invented citation")).toBe(false);
+    expect(result.meta.claimAudit).toMatchObject({
+      status: "completed",
+      totalClaims: 3,
+      verifiedClaims: 1,
+    });
+    expect(result.meta.claimAudit?.claims[0]?.evidence[0]?.sourceUrl).toBe(
+      "https://pubmed.ncbi.nlm.nih.gov/123456/",
+    );
     expect(events).toContainEqual({ type: "complete" });
     expect(indexRetrievedEvidenceMock).not.toHaveBeenCalled();
   });

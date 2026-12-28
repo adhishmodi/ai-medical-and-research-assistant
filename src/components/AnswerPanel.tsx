@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { AssistantAnswer, Source } from "@/data/mockResponses";
+import type { AnswerClaim } from "@/lib/evidence/types";
 import { SourceCard } from "./SourceCard";
 import { EvidenceComparison } from "./EvidenceComparison";
 import { SafetyNotice } from "./SafetyNotice";
@@ -213,7 +214,15 @@ function EvidenceControls({
   );
 }
 
-export function AnswerPanel({ answer, question }: { answer: AssistantAnswer; question: string }) {
+export function AnswerPanel({
+  answer,
+  question,
+  claims,
+}: {
+  answer: AssistantAnswer;
+  question: string;
+  claims?: AnswerClaim[];
+}) {
   const [filter, setFilter] = useState<SourceFilter>("all");
   const [sort, setSort] = useState<SourceSort>("relevance");
   const [selectedSources, setSelectedSources] = useState<number[]>([]);
@@ -329,6 +338,57 @@ export function AnswerPanel({ answer, question }: { answer: AssistantAnswer; que
       <Section title="Important considerations">
         <BulletList items={answer.considerations} />
       </Section>
+
+      {claims && claims.length > 0 ? (
+        <Section title="Claim-level evidence check">
+          <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+            Claims are matched to retrieved passages using a conservative lexical check. A
+            verified label is a traceability signal, not proof of scientific correctness or
+            clinical validity.
+          </p>
+          <ol className="space-y-3">
+            {claims.map((claim) => (
+              <li key={claim.id} className="rounded-lg border border-border bg-surface p-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    {claim.claimType}
+                  </span>
+                  <span
+                    className="rounded-full border border-border px-2 py-0.5 text-[10px] font-semibold"
+                    aria-label={`Claim verification: ${claim.verification.replace("_", " ")}`}
+                  >
+                    {claim.verification.replace("_", " ")}
+                  </span>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-foreground">{claim.text}</p>
+                {claim.evidence.length > 0 ? (
+                  <ul className="mt-2 space-y-1">
+                    {claim.evidence.map((reference) => (
+                      <li key={`${reference.evidenceId}-${reference.passageIds[0]}`}>
+                        <a
+                          href={reference.sourceUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+                        >
+                          {reference.sourceTitle}
+                        </a>
+                        <span className="ml-2 text-[10px] text-muted-foreground">
+                          {reference.support} support · passage {reference.passageIds[0]}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    No sufficiently matching retrieved passage was identified.
+                  </p>
+                )}
+              </li>
+            ))}
+          </ol>
+        </Section>
+      ) : null}
 
       {answer.whenToSeekCare && answer.whenToSeekCare.length > 0 ? (
         <Section title="When to seek medical care">
