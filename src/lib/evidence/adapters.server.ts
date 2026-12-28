@@ -1,0 +1,154 @@
+import { searchPubMed, type PubMedArticle } from "@/lib/pubmed.server";
+import { searchTrustedSources, type TrustedSource } from "@/lib/trusted-sources.server";
+import type { EvidenceRecord, SourceAdapterResult } from "./types";
+import { deduplicateEvidence } from "./dedupe";
+import { searchEuropePmc } from "./europe-pmc.server";
+
+export type EvidenceAdapter = {
+  id: string;
+  search(query: string, limit: number): Promise<EvidenceRecord[]>;
+};
+
+function now(): string {
+  return new Date().toISOString();
+}
+
+function fromPubMed(article: PubMedArticle): EvidenceRecord {
+  return {
+    id: `pmid:${article.pmid}`,
+    source: "pubmed",
+    sourceType: /systematic review|meta-analysis/i.test(article.studyType)
+      ? "systematic_review"
+      : "research_article",
+    title: article.title,
+    abstract: article.abstract,
+    publicationDate: article.publicationDate,
+    identifiers: { pmid: article.pmid },
+    canonicalUrl: article.url,
+    fullTextAccess: "not_checked",
+    studyType: article.studyType,
+    journal: article.journal,
+    retrievalQueryId: "assistant-request",
+    retrievedAt: now(),
+  };
+}
+
+function fromTrusted(source: TrustedSource, index: number): EvidenceRecord {
+  const organization = source.organization.toLowerCase();
+  return {
+    id: `guidance:${organization}:${index}:${source.url}`,
+    source: organization.includes("who") ? "who" : "medlineplus",
+    sourceType: "patient_guidance",
+    title: source.title,
+    organization: source.organization,
+    abstract: source.description,
+    identifiers: { sourceId: source.url },
+    canonicalUrl: source.url,
+    fullTextAccess: "not_checked",
+    retrievalQueryId: "assistant-request",
+    retrievedAt: now(),
+  };
+}
+
+export const evidenceAdapters: EvidenceAdapter[] = [
+  {
+    id: "pubmed",
+    async search(query, limit) {
+      return (await searchPubMed(query, limit)).map(fromPubMed);
+    },
+  },
+  {
+    id: "europe_pmc",
+    search: (query, limit) => searchEuropePmc(query, limit),
+  },
+  {
+    id: "trusted_guidance",
+    async search(query, limit) {
+      return (await searchTrustedSources(query, limit)).map(fromTrusted);
+    },
+  },
+];
+
+export type EvidenceAdapterRun = {
+  records: EvidenceRecord[];
+  results: SourceAdapterResult[];
+};
+
+async function runWithOneRetry(
+  adapter: EvidenceAdapter,
+  query: string,
+  limit: number,
+): Promise<EvidenceRecord[]> {
+  try {
+    return await adapter.search(query, limit);
+  } catch (firstError) {
+    try {
+      return await adapter.search(query, limit);
+    } catch (secondError) {
+      throw secondError ?? firstError;
+    }
+  }
+}
+
+export async function retrieveEvidenceFromAdapters(
+  query: string,
+  limit = 5,
+  adapters: EvidenceAdapter[] = evidenceAdapters,
+): Promise<EvidenceAdapterRun> {
+  const settled = await Promise.all(
+    adapters.map(async (adapter): Promise<SourceAdapterResult> => {
+      const started = performance.now();
+      try {
+        const records = await runWithOneRetry(adapter, query, limit);
+        return {
+          source: adapter.id,
+          records,
+          status: records.length ? "ok" : "empty",
+          retrievedAt: now(),
+          latencyMs: Number((performance.now() - started).toFixed(1)),
+        };
+      } catch {
+        return {
+          source: adapter.id,
+          records: [],
+          status: "unavailable",
+          retrievedAt: now(),
+          latencyMs: Number((performance.now() - started).toFixed(1)),
+          errorCode: "source_unavailable",
+        };
+      }
+    }),
+  );
+  return {
+    records: deduplicateEvidence(settled.flatMap((result) => result.records)),
+    results: settled,
+  };
+}
+
+export function toLegacyEvidence(records: EvidenceRecord[]): {
+  articles: PubMedArticle[];
+  trusted: TrustedSource[];
+} {
+  const articles = records
+    .filter((record) => record.sourceType === "research_article" || record.sourceType === "systematic_review")
+    .map((record) => ({
+      pmid: record.identifiers.pmid ?? record.identifiers.pmcid ?? record.id,
+      title: record.title,
+      journal: record.journal ?? record.source,
+      publicationDate: record.publicationDate ?? "",
+      abstract: record.abstract ?? "",
+      url: record.canonicalUrl,
+      studyType: record.studyType ?? "Biomedical study",
+      sourceLabel: record.source === "europe_pmc" ? "Europe PMC" : "PubMed",
+    }));
+  const trusted = records
+    .filter((record) => record.sourceType === "patient_guidance" || record.sourceType === "clinical_guideline")
+    .map((record) => ({
+      title: record.title,
+      organization: record.organization ?? record.source,
+      description: record.abstract ?? "",
+      url: record.canonicalUrl,
+      category: "guidance" as const,
+    }));
+  return { articles, trusted };
+}
