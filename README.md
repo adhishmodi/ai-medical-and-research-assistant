@@ -12,6 +12,7 @@ An educational full-stack web application for exploring medical and biomedical q
 - [Evidence Intelligence Architecture & Improvement Roadmap](docs/improvements/EVIDENCE_INTELLIGENCE_ARCHITECTURE.md) — planned multi-source evidence retrieval, hybrid ranking, study extraction, evidence synthesis, claim-level citation verification, evaluation and phased implementation.
 - [Evidence Intelligence Phase 0 Baseline & Contracts](docs/improvements/PHASE_0_BASELINE_AND_CONTRACTS.md) — repository baseline, current module inventory, normalized evidence contracts, 50-question retrieval benchmark and Phase 0 exit criteria.
 - [Evidence Intelligence Phase 1 Source Adapters & Diversity](docs/improvements/PHASE_1_SOURCE_ADAPTERS_AND_DIVERSITY.md) — shared source adapters, Europe PMC integration, license-aware PMC access, deduplication, source diagnostics and Phase 1 exit criteria.
+- [Evidence Intelligence Phase 2 Query Expansion & Hybrid Retrieval](docs/improvements/PHASE_2_QUERY_EXPANSION_AND_HYBRID_RETRIEVAL.md) — question-aware query planning, conservative synonym expansion, source-specific searches, BM25-style lexical ranking, semantic/metadata fusion and ranking evaluation helpers.
 - [Testing Workspace](testing/README.md) — test strategy, planned test cases, execution evidence log and defect template.
 
 ## Current architecture
