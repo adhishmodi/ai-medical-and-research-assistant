@@ -6,6 +6,7 @@ export type PubMedArticle = {
   abstract: string;
   url: string;
   studyType: string;
+  sourceLabel?: string;
 };
 
 const BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils";
