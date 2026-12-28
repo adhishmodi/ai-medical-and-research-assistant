@@ -50,12 +50,12 @@ describe("retrieveEvidenceFromPlan", () => {
   });
 
   it("isolates a failed query variant when another variant succeeds", async () => {
-    const search = vi
-      .fn()
-      .mockRejectedValueOnce(new Error("temporary failure"))
-      .mockRejectedValueOnce(new Error("retry failed"))
-      .mockResolvedValueOnce([evidence]);
     const plan = buildEvidenceQueryPlan("Research about myocardial infarction", ["pubmed"]);
+    const firstQuery = plan.queries[0]?.query;
+    const search = vi.fn(async (query: string) => {
+      if (query === firstQuery) throw new Error("query unavailable after retry");
+      return [evidence];
+    });
     const result = await retrieveEvidenceFromPlan(plan, 5, [{ id: "pubmed", search }]);
     expect(result.results[0]?.status).toBe("ok");
     expect(result.records).toHaveLength(1);
