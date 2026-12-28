@@ -442,7 +442,19 @@ export async function runAssistantPipeline(input: {
     if (match.similarity > previous) semanticByUrl.set(match.source_url, match.similarity);
   }
   const rankedEvidence = rankEvidenceRecords(adapterRun.records, queryPlan, semanticByUrl);
-  const rankedLegacyEvidence = toLegacyEvidence(rankedEvidence);
+  const rankedLiterature = rankedEvidence
+    .filter(
+      (record) =>
+        record.sourceType === "research_article" || record.sourceType === "systematic_review",
+    )
+    .slice(0, route.pubMedLimit);
+  const rankedGuidance = rankedEvidence
+    .filter(
+      (record) =>
+        record.sourceType === "patient_guidance" || record.sourceType === "clinical_guideline",
+    )
+    .slice(0, route.trustedLimit);
+  const rankedLegacyEvidence = toLegacyEvidence([...rankedLiterature, ...rankedGuidance]);
   evidence = rankedLegacyEvidence.articles;
   trusted = rankedLegacyEvidence.trusted;
 
