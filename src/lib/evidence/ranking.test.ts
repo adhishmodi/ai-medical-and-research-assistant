@@ -21,10 +21,9 @@ function record(overrides: Partial<EvidenceRecord> = {}): EvidenceRecord {
 
 describe("rankEvidenceRecords", () => {
   it("ranks stronger lexical matches ahead of weak matches", () => {
-    const plan = buildEvidenceQueryPlan(
-      "exercise intervention blood pressure in adults",
-      ["pubmed"],
-    );
+    const plan = buildEvidenceQueryPlan("exercise intervention blood pressure in adults", [
+      "pubmed",
+    ]);
     const ranked = rankEvidenceRecords(
       [
         record({
@@ -66,10 +65,9 @@ describe("rankEvidenceRecords", () => {
   });
 
   it("applies question-type metadata relevance", () => {
-    const plan = buildEvidenceQueryPlan(
-      "What do current guidelines recommend for screening?",
-      ["pubmed"],
-    );
+    const plan = buildEvidenceQueryPlan("What do current guidelines recommend for screening?", [
+      "pubmed",
+    ]);
     const ranked = rankEvidenceRecords(
       [
         record({ id: "article", sourceType: "research_article" }),
