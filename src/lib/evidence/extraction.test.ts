@@ -51,7 +51,9 @@ describe("extractStudyEvidence", () => {
   });
 
   it("marks empty abstracts insufficient and distinguishes registry extraction", () => {
-    const empty = extractStudyEvidence(record({ abstract: undefined }));
+    const emptyRecord = record();
+    delete emptyRecord.abstract;
+    const empty = extractStudyEvidence(emptyRecord);
     expect(empty.extractionStatus).toBe("insufficient");
     expect(empty.passages).toEqual([]);
 
