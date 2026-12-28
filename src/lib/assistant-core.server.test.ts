@@ -21,6 +21,7 @@ vi.mock("@/lib/ai/providers.server", () => ({
   getOptionalProviders: getOptionalProvidersMock,
 }));
 vi.mock("@/lib/pubmed.server", () => ({ searchPubMed: searchPubMedMock }));
+vi.mock("@/lib/evidence/europe-pmc.server", () => ({ searchEuropePmc: vi.fn().mockResolvedValue([]) }));
 vi.mock("@/lib/trusted-sources.server", () => ({
   searchTrustedSources: searchTrustedSourcesMock,
 }));
