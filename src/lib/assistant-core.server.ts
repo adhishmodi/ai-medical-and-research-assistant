@@ -2,12 +2,13 @@ import { keywordMatchScore } from "@/lib/relevance";
 import { getMockAnswer, type AssistantAnswer, type Source } from "@/data/mockResponses";
 import { getOptionalProviders } from "@/lib/ai/providers.server";
 import { isSpecificEvidenceUrl } from "@/lib/citations";
-import { searchPubMed, type PubMedArticle } from "@/lib/pubmed.server";
+import type { PubMedArticle } from "@/lib/pubmed.server";
 import { classifyQuery, inferMedicalTopic, type QueryRoute } from "@/lib/query-router.server";
 import { buildRagContextBlock, type RagRetrievalOptions } from "@/lib/rag/pipeline";
 import { indexRetrievedEvidence, retrieveRagEvidenceDetailed } from "@/lib/rag/index.server";
 import { isRagDatabaseConfigured, type RagMatch } from "@/lib/rag/supabase.server";
-import { searchTrustedSources, type TrustedSource } from "@/lib/trusted-sources.server";
+import type { TrustedSource } from "@/lib/trusted-sources.server";
+import { evidenceAdapters, retrieveEvidenceFromAdapters, toLegacyEvidence } from "@/lib/evidence/adapters.server";
 import { applyMedicationGuardrail, buildUrgentSafetyAnswer } from "@/lib/safety.server";
 
 export type ConversationTurn = {
@@ -157,7 +158,7 @@ function buildEvidenceContext(articles: PubMedArticle[], trusted: TrustedSource[
     ? articles
         .map(
           (a, i) =>
-            `[E${i + 1}] PMID: ${a.pmid}\nTitle: ${a.title}\nJournal: ${a.journal}\nPublication year: ${a.publicationDate}\nStudy type: ${a.studyType}\nURL: ${a.url}\nAbstract: ${a.abstract || "Abstract unavailable."}`,
+            `[E${i + 1}] Source: ${a.sourceLabel ?? "PubMed"} | PMID/PMCID: ${a.pmid}\nTitle: ${a.title}\nJournal: ${a.journal}\nPublication year: ${a.publicationDate}\nStudy type: ${a.studyType}\nURL: ${a.url}\nAbstract: ${a.abstract || "Abstract unavailable."}`,
         )
         .join("\n\n")
     : "No PubMed articles were retrieved.";
@@ -221,7 +222,7 @@ export function mergeRetrievedSources(
       const classification = classifyEvidence(article.studyType);
       return {
         title: article.title,
-        organization: "PubMed",
+        organization: article.sourceLabel ?? "PubMed",
         description: article.abstract || `PubMed record for PMID ${article.pmid}.`,
         url: article.url,
         category: "research",
@@ -353,31 +354,36 @@ export async function runAssistantPipeline(input: {
     message: "Querying PubMed, WHO, and MedlinePlus evidence sources…",
   });
 
-  const [pubmedRes, trustedRes] = await Promise.allSettled([
-    route.usePubMed ? searchPubMed(retrievalQuery, route.pubMedLimit) : Promise.resolve([]),
-    route.useTrustedSources
-      ? searchTrustedSources(retrievalQuery, route.trustedLimit)
-      : Promise.resolve([]),
-  ]);
+  const selectedAdapters = evidenceAdapters.filter((adapter) =>
+    adapter.id === "trusted_guidance" ? route.useTrustedSources : route.usePubMed,
+  );
+  const adapterRun = await retrieveEvidenceFromAdapters(
+    retrievalQuery,
+    Math.max(route.pubMedLimit, route.trustedLimit),
+    selectedAdapters,
+  );
+  const legacyEvidence = toLegacyEvidence(adapterRun.records);
+  evidence = legacyEvidence.articles;
+  trusted = legacyEvidence.trusted;
 
   if (route.usePubMed) {
-    if (pubmedRes.status === "fulfilled") {
-      evidence = pubmedRes.value;
-    } else {
-      pubmedStatus = "unavailable";
-      console.warn("PubMed retrieval unavailable; continuing without it.", pubmedRes.reason);
+    const literatureResults = adapterRun.results.filter(
+      (result) => result.source === "pubmed" || result.source === "europe_pmc",
+    );
+    pubmedStatus = literatureResults.some((result) => result.status === "ok" || result.status === "empty")
+      ? "ok"
+      : "unavailable";
+    if (pubmedStatus === "unavailable") {
+      console.warn("PubMed and Europe PMC retrieval unavailable; continuing with other sources.");
     }
   }
 
   if (route.useTrustedSources) {
-    if (trustedRes.status === "fulfilled") {
-      trusted = trustedRes.value;
-    } else {
-      trustedStatus = "unavailable";
-      console.warn(
-        "Trusted-source retrieval unavailable; continuing without it.",
-        trustedRes.reason,
-      );
+    const guidanceResult = adapterRun.results.find((result) => result.source === "trusted_guidance");
+    trustedStatus =
+      guidanceResult?.status === "ok" || guidanceResult?.status === "empty" ? "ok" : "unavailable";
+    if (trustedStatus === "unavailable") {
+      console.warn("Trusted guidance retrieval unavailable; continuing without it.");
     }
   }
 
