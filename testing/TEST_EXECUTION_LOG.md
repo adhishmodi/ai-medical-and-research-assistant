@@ -535,3 +535,16 @@ A CI pass applies only to the automated checks that ran. Record manual UI review
 - **Production build and TypeScript check:** PASS.
 - **Notes:** Vitest emitted a non-fatal shutdown diagnostic mentioning two Vite servers after all tests passed. The production build emitted a non-fatal module-level `use client` bundling warning. The workflow completed successfully.
 - **Scope:** Validates source-specific query planning, synonym expansion, PICO/date extraction, adapter query isolation, lexical/semantic/metadata ranking, ranking metric calculations, assistant integration and existing regression coverage. Human relevance labels and live retrieval-quality evaluation remain outstanding; this run does not establish clinical accuracy.
+
+
+### RUN-20261228-031 — Evidence Intelligence Phase 3 structured extraction and study comparison
+
+- **Date:** 2026-12-28 (IST).
+- **Commit:** `ffec6ef848dabeca6a27a36df3ed1ad0a8d33211`.
+- **GitHub Actions:** [Run 52339524103](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/52339524103) — **SUCCESS**.
+- **Environment:** GitHub-hosted Ubuntu 26.04 runner; Node.js 24.24.0; Bun 1.5.0.
+- **Lint:** PASS — zero errors; eight warnings remain.
+- **Vitest:** PASS — 33 test files, 136 tests.
+- **Production build and TypeScript check:** PASS.
+- **Notes:** Vitest emitted a non-fatal shutdown diagnostic mentioning two Vite servers after all tests passed. The production build emitted a non-fatal module-level `use client` bundling warning. The workflow completed successfully.
+- **Scope:** Validates provenance-preserving passage extraction, deterministic hashes/offsets, conservative study-field extraction, missing-field handling, extraction basis, study comparison, outcome-direction review flags, evidence-search API response and Evidence Explorer table integration. Durable database persistence, human extraction review and clinical evidence appraisal remain out of scope/deferred; this run does not establish clinical accuracy.

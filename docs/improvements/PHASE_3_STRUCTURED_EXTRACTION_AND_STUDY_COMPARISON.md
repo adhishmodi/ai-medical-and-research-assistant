@@ -1,6 +1,6 @@
 # Evidence Intelligence — Phase 3: Structured Extraction and Study Comparison
 
-**Status:** Implemented; automated CI verification pending  
+**Status:** Implemented and CI-verified  
 **Roadmap:** Phase 3 (P1) in [Evidence Intelligence Architecture](./EVIDENCE_INTELLIGENCE_ARCHITECTURE.md#12-implementation-roadmap)  
 **Scope:** Structured extraction from retrieved source text, provenance-preserving passages, null-safe study comparison, conservative disagreement flags and an evidence table in the Research Evidence Explorer.
 
@@ -169,7 +169,13 @@ Test coverage includes explicit sample-size extraction, outcome-to-passage links
 
 ---
 
-## 5. Known limitations and deferred work
+## 5. Tests and verification
+
+**CI status:** PASS — [GitHub Actions run 52339524103](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/52339524103), final Phase 3 code commit `ffec6ef848dabeca6a27a36df3ed1ad0a8d33211`. ESLint passed with zero errors (eight existing warnings); Vitest passed (33 files / 136 tests); production build and TypeScript check passed. Vitest emitted a non-fatal shutdown diagnostic about two Vite servers after tests passed. The build emitted the existing non-fatal module-level `use client` bundling warning. The workflow completed successfully.
+
+---
+
+## 6. Known limitations and deferred work
 
 1. The extraction rules are conservative heuristics, not a validated biomedical information-extraction model.
 2. Complex abstracts, tables, multi-arm trials, non-English sources and unusual reporting formats may not be parsed completely.
@@ -182,7 +188,7 @@ Test coverage includes explicit sample-size extraction, outcome-to-passage links
 
 ---
 
-## 6. Phase 3 exit assessment
+## 7. Phase 3 exit assessment
 
 | Exit criterion | Status |
 |---|---|
@@ -193,12 +199,13 @@ Test coverage includes explicit sample-size extraction, outcome-to-passage links
 | Potential outcome-direction disagreements surfaced cautiously | Implemented |
 | Evidence table UI | Implemented |
 | Durable database persistence | Deferred; no migration or retention policy added |
-| CI and production build | Pending automated verification |
+| CI and production build | PASS — [GitHub Actions run 52339524103](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/52339524103) |
 
 **Next phase:** Phase 4 — evidence-first generation and claim citations. Phase 4 should consume the extracted study records and passage identifiers, build a compact evidence packet, and verify claim-to-passage relationships without changing urgent-care or medication safety behavior.
 
 ---
 
-## 7. Change log
+## 8. Change log
 
 - 2026-12-28: Phase 3 extraction, passage provenance, study comparison, disagreement review flags, evidence table UI and regression tests implemented.
+- 2026-12-28: GitHub Actions run 52339524103 passed on commit `ffec6ef848dabeca6a27a36df3ed1ad0a8d33211` (33 test files / 136 tests, lint, production build and TypeScript check).
