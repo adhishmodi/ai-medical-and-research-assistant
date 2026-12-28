@@ -54,7 +54,9 @@ export function evaluateRanking(
   if (!judgedIds.length) return null;
 
   const limit = Number.isFinite(k) ? Math.max(1, Math.floor(k)) : 10;
-  const uniqueRankedIds = [...new Set(rankedIds.filter((id) => typeof id === "string" && id.length > 0))];
+  const uniqueRankedIds = [
+    ...new Set(rankedIds.filter((id) => typeof id === "string" && id.length > 0)),
+  ];
   const top = uniqueRankedIds.slice(0, limit);
   const unjudgedRetrieved = top.filter((id) => !Object.hasOwn(validJudgments, id)).length;
   if (unjudgedRetrieved > 0) return null;
