@@ -31,7 +31,10 @@ const REUSABLE_LICENSES = new Set([
 ]);
 
 function decodeXml(value: string): string {
-  return value.replace(/&amp;/g, "&").replace(/&quot;/g, '"').trim();
+  return value
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .trim();
 }
 
 export async function lookupPmcAccess(pmcid: string): Promise<PmcAccessMetadata> {
