@@ -58,10 +58,12 @@ export async function searchEuropePmc(
       const title = clean(item.title);
       if (!title || (!pmid && !pmcid && !id)) return null;
 
-      const access = pmcid ? await lookupPmcAccess(pmcid) : null;
+      const access = pmcid && item.isOpenAccess === "Y" ? await lookupPmcAccess(pmcid) : null;
       const canonicalUrl = pmid
         ? `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(pmid)}/`
-        : `https://europepmc.org/article/PMC/${encodeURIComponent(pmcid)}`;
+        : pmcid
+          ? `https://europepmc.org/article/PMC/${encodeURIComponent(pmcid)}`
+          : `https://europepmc.org/article/${encodeURIComponent(item.source ?? "EXT")}/${encodeURIComponent(id)}`;
       const authors = clean(item.authorString)
         .split(",")
         .map((author) => author.trim())
