@@ -1,6 +1,6 @@
 # Evidence Intelligence — Phase 5: Evaluation and Quality Measurement
 
-**Status:** Detailed plan approved for implementation; results will be appended after CI verification.  
+**Status:** Implemented and CI-verified.  
 **Phase:** 5 of the Evidence Intelligence roadmap  
 **Date:** 2026-12-29  
 **Repository:** [AI Medical & Research Assistant](https://github.com/adhishmodi/ai-medical-and-research-assistant)
@@ -125,14 +125,65 @@ No database migration, environment variable, external service or public answer s
 
 ## 8. Exit criteria
 
-- [ ] Metric helpers handle missing/partial judgments safely.
-- [ ] Retrieval metrics are covered by deterministic tests.
-- [ ] Claim-support and citation metrics are covered by deterministic tests.
-- [ ] Annotation templates and reviewer rubric are documented.
-- [ ] README and testing workspace link Phase 5 materials.
-- [ ] Final GitHub Actions run passes install, lint, tests, build and type-check.
-- [ ] No benchmark performance score is claimed without completed human annotation.
+- [x] Metric helpers handle missing/partial judgments safely.
+- [x] Retrieval metrics are covered by deterministic tests.
+- [x] Claim-support and citation metrics are covered by deterministic tests.
+- [x] Annotation templates and reviewer rubric are documented.
+- [x] README and testing workspace link Phase 5 materials.
+- [x] Final GitHub Actions run passes install, lint, tests, build and type-check.
+- [x] No benchmark performance score is claimed without completed human annotation.
 
 ## 9. Implementation results
 
-Implementation results, exact changed-file list, test count, final commit and GitHub Actions link will be recorded here after execution. Human annotation and live-system evaluation remain separate activities and will not be marked complete by CI.
+### 9.1 Delivered implementation
+
+**Retrieval metric hardening** in `src/lib/evidence/evaluation.ts`: 
+- Precision@k now divides by the number of unique results actually returned when fewer than k are available.
+- Duplicate result IDs are deduplicated before metric calculation.
+- Invalid/negative relevance grades are excluded.
+- If any item in the evaluated top-k result set lacks a human judgment, the helper returns `null` rather than silently treating that item as irrelevant.
+- No usable judgments or no judged-relevant records returns `null`.
+- nDCG uses graded relevance values and standard exponential gain.
+
+**Claim and citation evaluation** in the same module:
+- `evaluateClaimAudit` compares Phase 4 audit output with reviewer-labelled supported/unsupported claims.
+- Reports claim-support precision, recall and F1.
+- Compares exact passage IDs to report citation precision and citation recall/completeness.
+- Reports the descriptive unsupported-claim rate separately.
+- Ignores duplicate claim judgments and deduplicates passage IDs.
+- Returns `null` when no reviewer judgment matches an audited claim.
+
+**Reviewer workflow:**
+- Added retrieval and claim annotation JSONL templates.
+- Added a rubric and process guide covering graded relevance, claim support, passage-level citation correctness/completeness, independent review, adjudication, held-out evaluation, pool completeness and reporting requirements.
+- Updated README and testing workspace documentation.
+- No retrieval ranking weights, generation behavior, UI, public response schema, migrations or environment variables changed.
+
+### 9.2 Files changed
+
+- Updated `src/lib/evidence/evaluation.ts`.
+- Extended `src/lib/evidence/evaluation.test.ts`.
+- Added `testing/evidence-evaluation/README.md`.
+- Added `testing/evidence-evaluation/retrieval-judgments.template.jsonl`.
+- Added `testing/evidence-evaluation/claim-judgments.template.jsonl`.
+- Updated `README.md`, `testing/README.md` and `testing/TEST_EXECUTION_LOG.md`.
+
+### 9.3 CI verification
+
+**Final result: PASS** — [GitHub Actions run #445](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/52412202052), final commit `df8430cdae30ae21c4b117c5a7df1dcc97390f7f`.
+
+- Frozen Bun lockfile installation: PASS.
+- ESLint: PASS, 0 errors and 8 existing warnings.
+- Vitest: PASS, **34 test files / 146 tests**.
+- Production build: PASS.
+- TypeScript `tsc --noEmit`: PASS.
+
+An earlier attempt, run [#444](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/52412111911), failed only because Prettier required a line wrap in the new evaluator. The formatting was corrected and final run #445 passed every quality gate.
+
+The test output retains the repository's previously observed non-fatal Vitest shutdown diagnostic about two Vite servers. The build also retains non-fatal dependency `use client` bundling warnings. Neither caused the successful workflow to fail.
+
+### 9.4 Evaluation status and limitations
+
+The metric code and annotation process are implemented, but **the 50 benchmark questions have not yet been human-labelled**. No Precision@10, Recall@10, nDCG@10, claim-support or citation-quality performance score is claimed. The templates are ready for reviewers; actual annotation, adjudication and held-out evaluation remain future work.
+
+CI verifies metric arithmetic and software behavior only. It does not establish medical accuracy, semantic entailment, clinical safety, evidence quality or clinical utility.
