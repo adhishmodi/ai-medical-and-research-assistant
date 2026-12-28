@@ -35,12 +35,13 @@ describe("lookupPmcAccess", () => {
   it("does not expose full-text URLs for unknown or restrictive licenses", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue(
-        new Response(
-          '<OA><records><record id="PMC123" license="CC BY-ND 4.0"/></records></OA>',
-          { status: 200 },
+      vi
+        .fn()
+        .mockResolvedValue(
+          new Response('<OA><records><record id="PMC123" license="CC BY-ND 4.0"/></records></OA>', {
+            status: 200,
+          }),
         ),
-      ),
     );
     const result = await lookupPmcAccess("PMC123");
     expect(result.access).toBe("restricted");
