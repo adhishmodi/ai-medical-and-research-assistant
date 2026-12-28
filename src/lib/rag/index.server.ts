@@ -97,7 +97,7 @@ export async function indexRetrievedEvidence(
       indexDocument({
         source_url: article.url,
         source_type: "pubmed",
-        organization: "PubMed",
+        organization: article.sourceLabel ?? "PubMed",
         title: article.title,
         description: article.abstract || "PubMed record for PMID " + article.pmid + ".",
         publication_year: article.publicationDate,
