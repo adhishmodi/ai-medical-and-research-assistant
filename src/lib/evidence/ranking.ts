@@ -1,9 +1,46 @@
 import type { EvidenceQueryPlan, EvidenceRecord } from "./types";
 
 const STOP_WORDS = new Set([
-  "a","about","after","all","also","an","and","are","as","at","be","between","by","can",
-  "could","did","do","does","for","from","how","in","into","is","it","may","of","on","or",
-  "the","their","these","this","to","what","when","which","with","within","would",
+  "a",
+  "about",
+  "after",
+  "all",
+  "also",
+  "an",
+  "and",
+  "are",
+  "as",
+  "at",
+  "be",
+  "between",
+  "by",
+  "can",
+  "could",
+  "did",
+  "do",
+  "does",
+  "for",
+  "from",
+  "how",
+  "in",
+  "into",
+  "is",
+  "it",
+  "may",
+  "of",
+  "on",
+  "or",
+  "the",
+  "their",
+  "these",
+  "this",
+  "to",
+  "what",
+  "when",
+  "which",
+  "with",
+  "within",
+  "would",
 ]);
 
 function tokenize(value: string): string[] {
@@ -15,12 +52,14 @@ function tokenize(value: string): string[] {
 function lexicalScores(records: EvidenceRecord[], question: string): number[] {
   const queryTerms = [...new Set(tokenize(question))];
   if (!queryTerms.length || !records.length) return records.map(() => 0);
+
   const documents = records.map((record) => [
     ...tokenize(record.title),
     ...tokenize(record.title),
     ...tokenize(record.abstract ?? ""),
   ]);
-  const averageLength = documents.reduce((sum, doc) => sum + doc.length, 0) / documents.length || 1;
+  const averageLength =
+    documents.reduce((sum, doc) => sum + doc.length, 0) / documents.length || 1;
   const documentFrequency = new Map<string, number>();
   for (const term of queryTerms) {
     documentFrequency.set(term, documents.filter((doc) => doc.includes(term)).length);
@@ -28,7 +67,9 @@ function lexicalScores(records: EvidenceRecord[], question: string): number[] {
 
   return documents.map((doc) => {
     const frequencies = new Map<string, number>();
-    for (const token of doc) frequencies.set(token, (frequencies.get(token) ?? 0) + 1);
+    for (const token of doc) {
+      frequencies.set(token, (frequencies.get(token) ?? 0) + 1);
+    }
     const lengthNorm = 1.2 * (1 - 0.75 + 0.75 * (doc.length / averageLength));
     const raw = queryTerms.reduce((sum, term) => {
       const tf = frequencies.get(term) ?? 0;
@@ -94,9 +135,10 @@ export function rankEvidenceRecords(
           ? Math.max(0, Math.min(1, semanticValue))
           : undefined;
       const metadata = metadataScore(record, plan);
-      const weights = semanticScore === undefined
-        ? { lexical: 0.85, metadata: 0.15 }
-        : { lexical: 0.65, semantic: 0.25, metadata: 0.1 };
+      const weights =
+        semanticScore === undefined
+          ? { lexical: 0.85, metadata: 0.15 }
+          : { lexical: 0.65, semantic: 0.25, metadata: 0.1 };
       const combined =
         lexicalScore * weights.lexical +
         (semanticScore ?? 0) * (weights.semantic ?? 0) +
