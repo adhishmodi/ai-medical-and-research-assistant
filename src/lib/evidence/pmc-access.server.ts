@@ -35,7 +35,7 @@ function decodeXml(value: string): string {
 
 export async function lookupPmcAccess(pmcid: string): Promise<PmcAccessMetadata> {
   const normalized = pmcid.trim().toUpperCase();
-  if (!/^PMC\\d+$/.test(normalized)) {
+  if (!/^PMC\d+$/.test(normalized)) {
     return { pmcid: normalized, access: "unavailable" };
   }
 
@@ -48,11 +48,11 @@ export async function lookupPmcAccess(pmcid: string): Promise<PmcAccessMetadata>
     if (!response.ok) return { pmcid: normalized, access: "unavailable" };
 
     const xml = await response.text();
-    const record = xml.match(/<record\\b[^>]*>/i)?.[0];
+    const record = xml.match(/<record\b[^>]*>/i)?.[0];
     if (!record) return { pmcid: normalized, access: "restricted" };
 
-    const license = decodeXml(record.match(/\\blicense="([^"]+)"/i)?.[1] ?? "");
-    const href = decodeXml(record.match(/<link\\b[^>]*\\bhref="([^"]+)"/i)?.[1] ?? "");
+    const license = decodeXml(record.match(/\blicense="([^"]+)"/i)?.[1] ?? "");
+    const href = decodeXml(record.match(/<link\b[^>]*\bhref="([^"]+)"/i)?.[1] ?? "");
     if (!license || !REUSABLE_LICENSES.has(license) || !href) {
       return { pmcid: normalized, access: "restricted", ...(license ? { license } : {}) };
     }
