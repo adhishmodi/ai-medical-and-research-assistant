@@ -19,7 +19,10 @@ type EuropePmcItem = {
 };
 
 function clean(value?: string): string {
-  return (value ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return (value ?? "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function classifySource(item: EuropePmcItem): EvidenceSourceType {
@@ -27,6 +30,56 @@ function classifySource(item: EuropePmcItem): EvidenceSourceType {
   return types.includes("systematic review") || types.includes("meta-analysis")
     ? "systematic_review"
     : "research_article";
+}
+
+async function normalizeEuropePmcItem(
+  item: EuropePmcItem,
+  retrievalQueryId: string,
+): Promise<EvidenceRecord | null> {
+  const pmid = clean(item.pmid);
+  const pmcid = clean(item.pmcid).toUpperCase();
+  const doi = clean(item.doi);
+  const id = clean(item.id);
+  const title = clean(item.title);
+  if (!title || (!pmid && !pmcid && !id)) return null;
+
+  const access = pmcid && item.isOpenAccess === "Y" ? await lookupPmcAccess(pmcid) : null;
+  const canonicalUrl = pmid
+    ? `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(pmid)}/`
+    : pmcid
+      ? `https://europepmc.org/article/PMC/${encodeURIComponent(pmcid)}`
+      : `https://europepmc.org/article/${encodeURIComponent(item.source ?? "EXT")}/${encodeURIComponent(id)}`;
+  const authors = clean(item.authorString)
+    .split(",")
+    .map((author) => author.trim())
+    .filter(Boolean);
+
+  return {
+    id: pmid ? `pmid:${pmid}` : `europepmc:${id || pmcid}`,
+    source: "europe_pmc",
+    discoverySources: ["europe_pmc"],
+    sourceType: classifySource(item),
+    title,
+    ...(authors.length ? { authors } : {}),
+    ...(clean(item.abstractText) ? { abstract: clean(item.abstractText) } : {}),
+    ...(clean(item.firstPublicationDate)
+      ? { publicationDate: clean(item.firstPublicationDate) }
+      : {}),
+    ...(clean(item.journalTitle) ? { journal: clean(item.journalTitle) } : {}),
+    identifiers: {
+      ...(pmid ? { pmid } : {}),
+      ...(pmcid ? { pmcid } : {}),
+      ...(doi ? { doi } : {}),
+      sourceId: id,
+    },
+    canonicalUrl,
+    ...(access?.fullTextUrl ? { fullTextUrl: access.fullTextUrl } : {}),
+    fullTextAccess: access?.access ?? "not_checked",
+    ...(access?.license ? { license: access.license } : {}),
+    studyType: (item.pubTypeList?.pubType ?? []).slice(0, 3).join("; ") || "Biomedical study",
+    retrievalQueryId,
+    retrievedAt: new Date().toISOString(),
+  };
 }
 
 export async function searchEuropePmc(
@@ -53,56 +106,17 @@ export async function searchEuropePmc(
   const items = payload.resultList?.result ?? [];
   const records: Array<EvidenceRecord | null> = new Array(items.length);
   let nextIndex = 0;
+
   const worker = async () => {
     while (nextIndex < items.length) {
       const index = nextIndex++;
-      const item = items[index]!;
-      records[index] = await (async (): Promise<EvidenceRecord | null> => {
-      const pmid = clean(item.pmid);
-      const pmcid = clean(item.pmcid).toUpperCase();
-      const doi = clean(item.doi);
-      const id = clean(item.id);
-      const title = clean(item.title);
-      if (!title || (!pmid && !pmcid && !id)) return null;
-
-      const access = pmcid && item.isOpenAccess === "Y" ? await lookupPmcAccess(pmcid) : null;
-      const canonicalUrl = pmid
-        ? `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(pmid)}/`
-        : pmcid
-          ? `https://europepmc.org/article/PMC/${encodeURIComponent(pmcid)}`
-          : `https://europepmc.org/article/${encodeURIComponent(item.source ?? "EXT")}/${encodeURIComponent(id)}`;
-      const authors = clean(item.authorString)
-        .split(",")
-        .map((author) => author.trim())
-        .filter(Boolean);
-
-      return {
-        id: pmid ? `pmid:${pmid}` : `europepmc:${id || pmcid}`,
-        source: "europe_pmc",
-        discoverySources: ["europe_pmc"],
-        sourceType: classifySource(item),
-        title,
-        ...(authors.length ? { authors } : {}),
-        ...(clean(item.abstractText) ? { abstract: clean(item.abstractText) } : {}),
-        ...(clean(item.firstPublicationDate) ? { publicationDate: clean(item.firstPublicationDate) } : {}),
-        ...(clean(item.journalTitle) ? { journal: clean(item.journalTitle) } : {}),
-        identifiers: {
-          ...(pmid ? { pmid } : {}),
-          ...(pmcid ? { pmcid } : {}),
-          ...(doi ? { doi } : {}),
-          sourceId: id,
-        },
-        canonicalUrl,
-        ...(access?.fullTextUrl ? { fullTextUrl: access.fullTextUrl } : {}),
-        fullTextAccess: access?.access ?? "not_checked",
-        ...(access?.license ? { license: access.license } : {}),
-        studyType: (item.pubTypeList?.pubType ?? []).slice(0, 3).join("; ") || "Biomedical study",
-        retrievalQueryId,
-        retrievedAt: new Date().toISOString(),
-      };
-      })();
+      const item = items[index];
+      if (item) {
+        records[index] = await normalizeEuropePmcItem(item, retrievalQueryId);
+      }
     }
   };
+
   await Promise.all(Array.from({ length: Math.min(3, items.length) }, () => worker()));
   return records.filter((record): record is EvidenceRecord => record !== null);
 }
