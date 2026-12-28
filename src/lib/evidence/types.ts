@@ -92,11 +92,7 @@ export type ExtractedStudyEvidence = {
 
 export type ClaimSupport = "direct" | "partial" | "contextual";
 
-export type ClaimVerification =
-  | "verified"
-  | "partially_supported"
-  | "unsupported"
-  | "conflicting";
+export type ClaimVerification = "verified" | "partially_supported" | "unsupported" | "conflicting";
 
 export type AnswerClaim = {
   id: string;
