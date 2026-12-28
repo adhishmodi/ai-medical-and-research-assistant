@@ -65,8 +65,11 @@ function inferQuestionType(question: string): EvidenceQueryPlan["questionType"] 
   ) {
     return "trial_status";
   }
-  if (/\b(guideline|recommendation|public health|screening guidance|vaccination guidance)\b/.test(q)) {
+  if (
+    /\b(guidelines?|recommendations?|public health|screening guidance|vaccination guidance)\b/.test(q)
+  ) {
     return "guideline";
+  }
   }
   if (
     /\b(medicine|medication|drug|dose|dosage|side effect|adverse effect|interaction|contraindication|labeling)\b/.test(
@@ -123,9 +126,7 @@ function extractPico(question: string): EvidenceQueryPlan["pico"] | undefined {
   return Object.keys(pico).length ? pico : undefined;
 }
 
-function buildDateConstraints(question: string): EvidenceQueryPlan["constraints"] {
-  const constraints: EvidenceQueryPlan["constraints"] = {};
-  const range = question.match(
+  const range = question.match(/\bbetween\s+(19\d{2}|20\d{2})\s+and\s+(19\d{2}|20\d{2})\b/i);
     /\bbetween\s+(19\d{2}|20\d{2})\s+and\s+(19\d{2}|20\d{2})\b/i,
   );
   const from = question.match(/\b(?:since|after)\s+(19\d{2}|20\d{2})\b/i);
@@ -162,10 +163,7 @@ export function buildEvidenceQueryPlan(
       query: originalQuestion,
       purpose: "Preserve and search the user's original wording.",
     });
-    if (
-      expandedQuery !== originalQuestion &&
-      (source === "pubmed" || source === "europe_pmc")
-    ) {
+    if (expandedQuery !== originalQuestion && (source === "pubmed" || source === "europe_pmc")) {
       queries.push({
         source,
         query: expandedQuery,
@@ -176,7 +174,12 @@ export function buildEvidenceQueryPlan(
 
   const pico = extractPico(originalQuestion);
   return {
-    id: "eia-query-" + originalQuestion.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 48),
+    id:
+      "eia-query-" +
+      originalQuestion
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .slice(0, 48),
     originalQuestion,
     questionType,
     concepts,
