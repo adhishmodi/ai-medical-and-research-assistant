@@ -1,0 +1,96 @@
+import { fetchWithTimeout } from "@/lib/server-fetch";
+import type { EvidenceRecord, EvidenceSourceType } from "./types";
+import { lookupPmcAccess } from "./pmc-access.server";
+
+type EuropePmcItem = {
+  id?: string;
+  source?: string;
+  pmid?: string;
+  pmcid?: string;
+  doi?: string;
+  title?: string;
+  authorString?: string;
+  firstPublicationDate?: string;
+  journalTitle?: string;
+  abstractText?: string;
+  isOpenAccess?: string;
+  pubTypeList?: { pubType?: string[] };
+};
+
+function clean(value?: string): string {
+  return (value ?? "").replace(/<[^>]+>/g, " ").replace(/\\s+/g, " ").trim();
+}
+
+function classifySource(item: EuropePmcItem): EvidenceSourceType {
+  const types = (item.pubTypeList?.pubType ?? []).join(" ").toLowerCase();
+  return types.includes("systematic review") || types.includes("meta-analysis")
+    ? "systematic_review"
+    : "research_article";
+}
+
+export async function searchEuropePmc(
+  query: string,
+  limit = 5,
+  retrievalQueryId = "assistant-request",
+): Promise<EvidenceRecord[]> {
+  const params = new URLSearchParams({
+    query,
+    format: "json",
+    pageSize: String(Math.max(1, Math.min(10, limit))),
+    resultType: "core",
+    sort: "RELEVANCE",
+  });
+  const response = await fetchWithTimeout(
+    `https://www.ebi.ac.uk/europepmc/webservices/rest/search?${params}`,
+    { headers: { Accept: "application/json" } },
+    10000,
+  );
+  if (!response.ok) throw new Error(`Europe PMC search returned ${response.status}`);
+
+  const payload = (await response.json()) as { resultList?: { result?: EuropePmcItem[] } };
+  const items = payload.resultList?.result ?? [];
+  const records = await Promise.all(
+    items.map(async (item): Promise<EvidenceRecord | null> => {
+      const pmid = clean(item.pmid);
+      const pmcid = clean(item.pmcid).toUpperCase();
+      const doi = clean(item.doi);
+      const id = clean(item.id);
+      const title = clean(item.title);
+      if (!title || (!pmid && !pmcid && !id)) return null;
+
+      const access = pmcid ? await lookupPmcAccess(pmcid) : null;
+      const canonicalUrl = pmid
+        ? `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(pmid)}/`
+        : `https://europepmc.org/article/PMC/${encodeURIComponent(pmcid)}`;
+      const authors = clean(item.authorString)
+        .split(",")
+        .map((author) => author.trim())
+        .filter(Boolean);
+
+      return {
+        id: pmid ? `pmid:${pmid}` : `europepmc:${id || pmcid}`,
+        source: "europe_pmc",
+        sourceType: classifySource(item),
+        title,
+        ...(authors.length ? { authors } : {}),
+        ...(clean(item.abstractText) ? { abstract: clean(item.abstractText) } : {}),
+        ...(clean(item.firstPublicationDate) ? { publicationDate: clean(item.firstPublicationDate) } : {}),
+        ...(clean(item.journalTitle) ? { journal: clean(item.journalTitle) } : {}),
+        identifiers: {
+          ...(pmid ? { pmid } : {}),
+          ...(pmcid ? { pmcid } : {}),
+          ...(doi ? { doi } : {}),
+          sourceId: id,
+        },
+        canonicalUrl,
+        ...(access?.fullTextUrl ? { fullTextUrl: access.fullTextUrl } : {}),
+        fullTextAccess: access?.access ?? "not_checked",
+        ...(access?.license ? { license: access.license } : {}),
+        studyType: (item.pubTypeList?.pubType ?? []).slice(0, 3).join("; ") || "Biomedical study",
+        retrievalQueryId,
+        retrievedAt: new Date().toISOString(),
+      };
+    }),
+  );
+  return records.filter((record): record is EvidenceRecord => record !== null);
+}
