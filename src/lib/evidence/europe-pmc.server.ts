@@ -79,6 +79,7 @@ export async function searchEuropePmc(
       return {
         id: pmid ? `pmid:${pmid}` : `europepmc:${id || pmcid}`,
         source: "europe_pmc",
+        discoverySources: ["europe_pmc"],
         sourceType: classifySource(item),
         title,
         ...(authors.length ? { authors } : {}),
