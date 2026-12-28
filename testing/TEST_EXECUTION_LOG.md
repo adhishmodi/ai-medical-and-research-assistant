@@ -562,3 +562,20 @@ A CI pass applies only to the automated checks that ran. Record manual UI review
 - **Production build and TypeScript check:** PASS.
 - **Notes:** Vitest emitted a non-fatal shutdown diagnostic mentioning two Vite servers after all tests passed. Production build emitted non-fatal TanStack React Query module-level `use client` bundling warnings. Workflow completed successfully.
 - **Scope:** Validates bounded passage-level evidence packet generation, deterministic lexical claim-to-passage audit, direct/partial/unsupported classification, source URL and passage attribution, assistant metadata propagation and claim audit UI integration. It does not validate semantic entailment, clinical accuracy or human-reviewed citation correctness.
+
+
+### RUN-20261229-001 — Evidence Intelligence Phase 5 metric and annotation implementation
+
+- **Date/time (timezone):** 2026-12-29 (IST).
+- **Environment:** GitHub source implementation; automated CI verification pending at time of this record.
+- **Branch:** `main`.
+- **Commits:** evaluation helpers `d6ccaee7f5d387793ba1e049bd4d23b5de6f919a`; metric tests `2f7961f3ed83c6d1481ce452ea8edd84b92fdc33`; reviewer protocol and annotation templates committed subsequently. Final documentation commit and CI run will be added after verification.
+- **Test IDs executed:** Evaluation unit tests are added/extended; final execution pending.
+- **Synthetic test data:** Synthetic benchmark IDs and mocked claim/passage fixtures only; no patient data or live external API calls.
+- **Expected result:** Ranking metrics must not treat unjudged top-k records as irrelevant or allow duplicate IDs to inflate counts; claim/citation metrics must compare Phase 4 audit output against explicit reviewer labels; absent judgments must return null.
+- **Actual result:** Implementation and deterministic test cases committed. CI not yet inspected for the final commit.
+- **Overall status:** NOT RUN for final CI verification; implementation committed, execution pending.
+- **Evidence:** `src/lib/evidence/evaluation.ts`, `src/lib/evidence/evaluation.test.ts`, `testing/evidence-evaluation/`.
+- **Defect/issue link:** None known at record creation.
+- **Reviewer:** Automated implementation review; final CI review pending.
+- **Notes:** No benchmark scores or clinical validation claims are reported. Human annotation is a separate future activity.
