@@ -10,6 +10,7 @@ An educational full-stack web application for exploring medical and biomedical q
 - [CP1 SRS Engineering Baseline](docs/CP1_SRS_BASELINE.md) — concise requirements/scope baseline derived from the CP1 SRS for CP2 traceability. The original signed SRS PDF remains the authoritative source document.
 - [CP2 UI Feature Plan](docs/CP2_UI_FEATURE_PLAN.md) — UI-first feature scope and Google AI Studio instructions; use this as the frontend planning source.
 - [Evidence Intelligence Architecture & Improvement Roadmap](docs/improvements/EVIDENCE_INTELLIGENCE_ARCHITECTURE.md) — planned multi-source evidence retrieval, hybrid ranking, study extraction, evidence synthesis, claim-level citation verification, evaluation and phased implementation.
+- [Evidence Intelligence Phase 0 Baseline & Contracts](docs/improvements/PHASE_0_BASELINE_AND_CONTRACTS.md) — repository baseline, current module inventory, normalized evidence contracts, 50-question retrieval benchmark and Phase 0 exit criteria.
 - [Testing Workspace](testing/README.md) — test strategy, planned test cases, execution evidence log and defect template.
 
 ## Current architecture
