@@ -58,8 +58,7 @@ function lexicalScores(records: EvidenceRecord[], question: string): number[] {
     ...tokenize(record.title),
     ...tokenize(record.abstract ?? ""),
   ]);
-  const averageLength =
-    documents.reduce((sum, doc) => sum + doc.length, 0) / documents.length || 1;
+  const averageLength = documents.reduce((sum, doc) => sum + doc.length, 0) / documents.length || 1;
   const documentFrequency = new Map<string, number>();
   for (const term of queryTerms) {
     documentFrequency.set(term, documents.filter((doc) => doc.includes(term)).length);
