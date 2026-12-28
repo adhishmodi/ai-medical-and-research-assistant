@@ -574,6 +574,12 @@ export async function runAssistantPipeline(input: {
               pubmedStatus,
               trustedStatus,
               ragStatus,
+              sourceDiagnostics: adapterRun.results.map((result) => ({
+                source: result.source,
+                status: result.status,
+                recordCount: result.records.length,
+                latencyMs: result.latencyMs,
+              })),
             },
             followUpSuggestions: buildFollowUpSuggestions(route, safeAnswer.topic),
           },
