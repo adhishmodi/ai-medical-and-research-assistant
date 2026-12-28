@@ -13,7 +13,7 @@ function now(): string {
   return new Date().toISOString();
 }
 
-function fromPubMed(article: PubMedArticle): EvidenceRecord {
+function fromPubMed(article: PubMedArticle, query: string): EvidenceRecord {
   return {
     id: `pmid:${article.pmid}`,
     source: "pubmed",
@@ -28,12 +28,12 @@ function fromPubMed(article: PubMedArticle): EvidenceRecord {
     fullTextAccess: "not_checked",
     studyType: article.studyType,
     journal: article.journal,
-    retrievalQueryId: "assistant-request",
+    retrievalQueryId: query,
     retrievedAt: now(),
   };
 }
 
-function fromTrusted(source: TrustedSource, index: number): EvidenceRecord {
+function fromTrusted(source: TrustedSource, index: number, query: string): EvidenceRecord {
   const organization = source.organization.toLowerCase();
   return {
     id: `guidance:${organization}:${index}:${source.url}`,
@@ -45,7 +45,7 @@ function fromTrusted(source: TrustedSource, index: number): EvidenceRecord {
     identifiers: { sourceId: source.url },
     canonicalUrl: source.url,
     fullTextAccess: "not_checked",
-    retrievalQueryId: "assistant-request",
+    retrievalQueryId: query,
     retrievedAt: now(),
   };
 }
@@ -54,17 +54,17 @@ export const evidenceAdapters: EvidenceAdapter[] = [
   {
     id: "pubmed",
     async search(query, limit) {
-      return (await searchPubMed(query, limit)).map(fromPubMed);
+      return (await searchPubMed(query, limit)).map((article) => fromPubMed(article, query));
     },
   },
   {
     id: "europe_pmc",
-    search: (query, limit) => searchEuropePmc(query, limit),
+    search: (query, limit) => searchEuropePmc(query, limit, query),
   },
   {
     id: "trusted_guidance",
     async search(query, limit) {
-      return (await searchTrustedSources(query, limit)).map(fromTrusted);
+      return (await searchTrustedSources(query, limit)).map((source, index) => fromTrusted(source, index, query));
     },
   },
 ];
