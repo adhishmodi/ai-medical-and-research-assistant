@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { retrieveEvidenceFromAdapters } from "./adapters.server";
+import { retrieveEvidenceFromAdapters, retrieveEvidenceFromPlan } from "./adapters.server";
+import { buildEvidenceQueryPlan } from "./query-planner";
 import type { EvidenceRecord } from "./types";
 
 const evidence: EvidenceRecord = {
@@ -34,5 +35,30 @@ describe("retrieveEvidenceFromAdapters", () => {
       { id: "empty", search: async () => [] },
     ]);
     expect(result.results[0]?.status).toBe("empty");
+  });
+});
+
+
+describe("retrieveEvidenceFromPlan", () => {
+  it("executes source-specific original and expanded variants", async () => {
+    const search = vi.fn(async (query: string) => [
+      { ...evidence, retrievalQueryId: query },
+    ]);
+    const plan = buildEvidenceQueryPlan("Research about myocardial infarction", ["pubmed"]);
+    const result = await retrieveEvidenceFromPlan(plan, 5, [{ id: "pubmed", search }]);
+    expect(search).toHaveBeenCalledTimes(2);
+    expect(result.results[0]?.status).toBe("ok");
+    expect(result.records).toHaveLength(1);
+    expect(result.records[0]?.discoverySources).toEqual(["pubmed"]);
+  });
+
+  it("isolates a failed query variant when another variant succeeds", async () => {
+    const search = vi.fn()
+      .mockRejectedValueOnce(new Error("temporary failure"))
+      .mockResolvedValueOnce([evidence]);
+    const plan = buildEvidenceQueryPlan("Research about myocardial infarction", ["pubmed"]);
+    const result = await retrieveEvidenceFromPlan(plan, 5, [{ id: "pubmed", search }]);
+    expect(result.results[0]?.status).toBe("ok");
+    expect(result.records).toHaveLength(1);
   });
 });
