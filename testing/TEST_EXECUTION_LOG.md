@@ -567,15 +567,17 @@ A CI pass applies only to the automated checks that ran. Record manual UI review
 ### RUN-20261229-001 — Evidence Intelligence Phase 5 metric and annotation implementation
 
 - **Date/time (timezone):** 2026-12-29 (IST).
-- **Environment:** GitHub source implementation; automated CI verification pending at time of this record.
+- **Environment:** GitHub Actions, Ubuntu runner, Node.js 24 and Bun 1.5.0.
 - **Branch:** `main`.
-- **Commits:** evaluation helpers `d6ccaee7f5d387793ba1e049bd4d23b5de6f919a`; metric tests `2f7961f3ed83c6d1481ce452ea8edd84b92fdc33`; reviewer protocol and annotation templates committed subsequently. Final documentation commit and CI run will be added after verification.
-- **Test IDs executed:** Evaluation unit tests are added/extended; final execution pending.
+- **Final commit SHA:** `df8430cdae30ae21c4b117c5a7df1dcc97390f7f`.
+- **Test IDs executed:** Phase 5 ranking and claim/citation evaluation unit tests; CI-001 through CI-004.
 - **Synthetic test data:** Synthetic benchmark IDs and mocked claim/passage fixtures only; no patient data or live external API calls.
 - **Expected result:** Ranking metrics must not treat unjudged top-k records as irrelevant or allow duplicate IDs to inflate counts; claim/citation metrics must compare Phase 4 audit output against explicit reviewer labels; absent judgments must return null.
-- **Actual result:** Implementation and deterministic test cases committed. CI not yet inspected for the final commit.
-- **Overall status:** NOT RUN for final CI verification; implementation committed, execution pending.
-- **Evidence:** `src/lib/evidence/evaluation.ts`, `src/lib/evidence/evaluation.test.ts`, `testing/evidence-evaluation/`.
+- **Actual result:** Frozen Bun install, lint, all 34 Vitest files / 146 tests, production build and TypeScript check passed.
+- **Overall status:** PASS for CI-001 through CI-004. Human annotation and live evaluation remain NOT RUN.
+- **Evidence:** [GitHub Actions run #445](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/52412202052); `src/lib/evidence/evaluation.ts`, `src/lib/evidence/evaluation.test.ts`, `testing/evidence-evaluation/`.
 - **Defect/issue link:** None known at record creation.
 - **Reviewer:** Automated implementation review; final CI review pending.
-- **Notes:** No benchmark scores or clinical validation claims are reported. Human annotation is a separate future activity.
+- **Retest of:** Initial Phase 5 CI run #444 failed on a Prettier formatting error; formatting was corrected and run #445 passed all checks.
+- **Reviewer:** GitHub Actions automated quality gate.
+- **Notes:** Eight existing ESLint warnings and the non-fatal Vitest two-Vite-server shutdown diagnostic remain. No benchmark scores or clinical validation claims are reported. Human annotation is a separate future activity.
