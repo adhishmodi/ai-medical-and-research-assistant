@@ -64,10 +64,7 @@ function extractSampleSize(text: string): number | undefined {
 
 function extractPopulation(passages: EvidencePassage[]): string | undefined {
   return (
-    passageFor(
-      passages,
-      /\b(?:participants|patients|individuals|population)\b/i,
-    )?.text ??
+    passageFor(passages, /\b(?:participants|patients|individuals|population)\b/i)?.text ??
     passageFor(passages, /\b(?:adults|children)\b/i)?.text
   );
 }
@@ -110,11 +107,7 @@ function inferDirection(text: string): NonNullable<ExtractedOutcome["effectDirec
   if (increase && decrease) return "mixed";
   if (increase) return "increase";
   if (decrease) return "decrease";
-  if (
-    /\b(?:no significant difference|no difference|unchanged|similar between groups)\b/i.test(
-      text,
-    )
-  ) {
+  if (/\b(?:no significant difference|no difference|unchanged|similar between groups)\b/i.test(text)) {
     return "no_change";
   }
   return "unclear";

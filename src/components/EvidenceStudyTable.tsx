@@ -44,7 +44,10 @@ export function EvidenceStudyTable({ studies, titlesByEvidenceId }: EvidenceStud
                 "Outcomes and findings",
                 "Limitations",
               ].map((heading) => (
-                <th key={heading} className="px-3 py-3 align-top font-semibold text-muted-foreground">
+                <th
+                  key={heading}
+                  className="px-3 py-3 align-top font-semibold text-muted-foreground"
+                >
                   {heading}
                 </th>
               ))}
@@ -83,9 +86,7 @@ export function EvidenceStudyTable({ studies, titlesByEvidenceId }: EvidenceStud
                 <td className="max-w-48 px-3 py-3 align-top text-foreground">
                   {display(study.population)}
                 </td>
-                <td className="px-3 py-3 align-top text-foreground">
-                  {display(study.sampleSize)}
-                </td>
+                <td className="px-3 py-3 align-top text-foreground">{display(study.sampleSize)}</td>
                 <td className="max-w-48 px-3 py-3 align-top text-foreground">
                   {display(study.intervention)}
                 </td>
@@ -95,10 +96,7 @@ export function EvidenceStudyTable({ studies, titlesByEvidenceId }: EvidenceStud
                 <td className="max-w-64 px-3 py-3 align-top text-foreground">
                   {study.outcomes.length
                     ? study.outcomes.map((outcome) => (
-                        <div
-                          key={outcome.passageIds.join("-")}
-                          className="mb-2 last:mb-0"
-                        >
+                        <div key={outcome.passageIds.join("-")} className="mb-2 last:mb-0">
                           <p className="font-semibold">{outcome.name}</p>
                           <p className="mt-1">{outcome.resultText}</p>
                         </div>
