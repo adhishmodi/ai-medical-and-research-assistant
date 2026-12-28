@@ -8,7 +8,11 @@ import { buildRagContextBlock, type RagRetrievalOptions } from "@/lib/rag/pipeli
 import { indexRetrievedEvidence, retrieveRagEvidenceDetailed } from "@/lib/rag/index.server";
 import { isRagDatabaseConfigured, type RagMatch } from "@/lib/rag/supabase.server";
 import type { TrustedSource } from "@/lib/trusted-sources.server";
-import { evidenceAdapters, retrieveEvidenceFromAdapters, toLegacyEvidence } from "@/lib/evidence/adapters.server";
+import {
+  evidenceAdapters,
+  retrieveEvidenceFromAdapters,
+  toLegacyEvidence,
+} from "@/lib/evidence/adapters.server";
 import { applyMedicationGuardrail, buildUrgentSafetyAnswer } from "@/lib/safety.server";
 
 export type ConversationTurn = {
@@ -376,7 +380,9 @@ export async function runAssistantPipeline(input: {
     const literatureResults = adapterRun.results.filter(
       (result) => result.source === "pubmed" || result.source === "europe_pmc",
     );
-    pubmedStatus = literatureResults.some((result) => result.status === "ok" || result.status === "empty")
+    pubmedStatus = literatureResults.some(
+      (result) => result.status === "ok" || result.status === "empty",
+    )
       ? "ok"
       : "unavailable";
     if (pubmedStatus === "unavailable") {
@@ -385,7 +391,9 @@ export async function runAssistantPipeline(input: {
   }
 
   if (route.useTrustedSources) {
-    const guidanceResult = adapterRun.results.find((result) => result.source === "trusted_guidance");
+    const guidanceResult = adapterRun.results.find(
+      (result) => result.source === "trusted_guidance",
+    );
     trustedStatus =
       guidanceResult?.status === "ok" || guidanceResult?.status === "empty" ? "ok" : "unavailable";
     if (trustedStatus === "unavailable") {
