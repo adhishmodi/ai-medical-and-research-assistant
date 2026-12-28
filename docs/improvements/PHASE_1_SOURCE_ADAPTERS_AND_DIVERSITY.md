@@ -1,6 +1,6 @@
 # Evidence Intelligence — Phase 1: Source Adapters and Source Diversity
 
-**Status:** Implemented; CI verification pending  
+**Status:** Implemented and CI-verified  
 **Roadmap:** Phase 1 (P0) in [Evidence Intelligence Architecture](./EVIDENCE_INTELLIGENCE_ARCHITECTURE.md#12-implementation-roadmap)  
 **Scope:** Server-side source integration only. Existing public answer schema and frontend presentation remain unchanged.
 
@@ -148,7 +148,7 @@ Added deterministic tests for:
 
 The existing 50-question benchmark remains a query fixture set, not a gold-standard relevance dataset. Human relevance labels are still required before calculating precision, recall or nDCG.
 
-**CI status:** Pending the GitHub Actions run for the final Phase 1 commit. Do not treat Phase 1 as fully verified until lint, all Vitest tests, production build and TypeScript checks pass. The actual run and result should be added here after completion.
+**CI status:** PASS — [GitHub Actions run 52335367369](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/52335367369), commit `801eb5e51ee54fe5d9c47fc07f97d886ef641239`. ESLint passed; Vitest passed (28 files / 115 tests); production build and TypeScript check passed. Vitest printed a non-fatal shutdown diagnostic about two Vite servers after reporting all tests passed; the job and workflow completed successfully.
 
 ---
 
@@ -169,17 +169,17 @@ The existing 50-question benchmark remains a query fixture set, not a gold-stand
 
 | Exit criterion | Status |
 |---|---|
-| Each adapter is independently testable | Implemented; CI pending |
+| Each adapter is independently testable | PASS — CI |
 | Existing PubMed and guidance sources use the common adapter boundary | Implemented |
 | Europe PMC search and normalization are integrated | Implemented |
-| Overlapping literature records are deduplicated | Implemented; CI pending |
-| A source failure does not fail other sources | Implemented; CI pending |
-| PMC full-text lookup is license-aware | Implemented; CI pending |
+| Overlapping literature records are deduplicated | PASS — CI |
+| A source failure does not fail other sources | PASS — CI |
+| PMC full-text lookup is license-aware | PASS — CI |
 | Restricted full text is not fetched or stored | Satisfied by implementation boundary |
 | Source-level retrieval diagnostics are retained | Implemented |
-| Existing response compatibility is preserved | Implemented; CI pending |
+| Existing response compatibility is preserved | PASS — CI |
 
-Phase 1 is code-complete, but the exit gate remains conditional on CI. Phase 2 should not begin until the final run passes and any failures are fixed.
+Phase 1 implementation and CI exit gate are complete. Phase 2 can begin when requested.
 
 ## 7. Phase 2 handoff
 
