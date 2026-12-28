@@ -59,14 +59,14 @@ export function evaluateRanking(
   const unjudgedRetrieved = top.filter((id) => !Object.hasOwn(validJudgments, id)).length;
   if (unjudgedRetrieved > 0) return null;
 
-  const relevant = judgedIds.filter((id) => validJudgments[id] > 0).length;
+  const relevant = judgedIds.filter((id) => (validJudgments[id] ?? 0) > 0).length;
   if (!relevant) return null;
 
-  const retrievedRelevant = top.filter((id) => validJudgments[id] > 0).length;
+  const retrievedRelevant = top.filter((id) => (validJudgments[id] ?? 0) > 0).length;
   const precisionAtK = top.length ? retrievedRelevant / top.length : 0;
   const recallAtK = retrievedRelevant / relevant;
   const dcg = top.reduce(
-    (sum, id, index) => sum + (2 ** validJudgments[id] - 1) / Math.log2(index + 2),
+    (sum, id, index) => sum + (2 ** (validJudgments[id] ?? 0) - 1) / Math.log2(index + 2),
     0,
   );
   const ideal = Object.values(validJudgments)
