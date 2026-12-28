@@ -73,6 +73,8 @@ export type ExtractedOutcome = {
   /** Keep the source's reported expression; do not infer missing statistics. */
   numericResult?: string;
   timepoint?: string;
+  /** Directional wording copied from the reported result; not an effect-size judgment. */
+  effectDirection?: "increase" | "decrease" | "no_change" | "mixed" | "unclear";
   passageIds: string[];
 };
 

@@ -4,12 +4,18 @@ import { useMemo, useState } from "react";
 import { EvidenceComparison } from "@/components/EvidenceComparison";
 import { SafetyNotice } from "@/components/SafetyNotice";
 import { SourceCard } from "@/components/SourceCard";
+import { EvidenceStudyTable } from "@/components/EvidenceStudyTable";
+import type { ExtractedStudyEvidence } from "@/lib/evidence/types";
+import type { EvidenceDirectionalDisagreement } from "@/lib/evidence/comparison";
 import type { Source } from "@/data/mockResponses";
 import { exportBibliography, triggerTextDownload } from "@/lib/citations";
 
 type EvidenceSearchResponse = {
   query: string;
   sources: Source[];
+  studies: ExtractedStudyEvidence[];
+  studyTitles: Record<string, string>;
+  directionalDisagreements: EvidenceDirectionalDisagreement[];
   status: {
     pubmed: "ok" | "skipped" | "unavailable";
     trusted: "ok" | "skipped" | "unavailable";
@@ -307,6 +313,20 @@ function EvidenceExplorerPage() {
               className="rounded-lg border border-notice-border bg-notice px-4 py-3 text-xs text-notice-foreground"
             >
               {data.warnings.join(" ")}
+            </div>
+          ) : null}
+
+          <EvidenceStudyTable studies={data.studies} titlesByEvidenceId={data.studyTitles} />
+
+          {data.directionalDisagreements.length > 0 ? (
+            <div role="status" className="rounded-lg border border-notice-border bg-notice px-4 py-3 text-xs text-notice-foreground">
+              <p className="font-semibold">Potential differences in reported outcome direction</p>
+              <p className="mt-1">These records use matching extracted outcome labels but report opposing direction terms. This is a review flag, not proof of a clinical contradiction; differences in populations, measures, comparators and follow-up require expert interpretation.</p>
+              <ul className="mt-2 list-disc space-y-1 pl-4">
+                {data.directionalDisagreements.map((item) => (
+                  <li key={item.outcomeName}>{item.outcomeName} ({item.evidenceIds.length} records)</li>
+                ))}
+              </ul>
             </div>
           ) : null}
 

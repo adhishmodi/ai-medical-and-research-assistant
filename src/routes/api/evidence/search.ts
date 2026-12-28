@@ -7,6 +7,9 @@ import { searchPubMed } from "@/lib/pubmed.server";
 import { retrieveRagEvidenceDetailed } from "@/lib/rag/index.server";
 import { isRagDatabaseConfigured } from "@/lib/rag/supabase.server";
 import { searchTrustedSources } from "@/lib/trusted-sources.server";
+import type { EvidenceRecord } from "@/lib/evidence/types";
+import { extractStudyEvidence } from "@/lib/evidence/extraction";
+import { compareStudyEvidence } from "@/lib/evidence/comparison";
 
 export const Route = createFileRoute("/api/evidence/search")({
   server: {
@@ -192,9 +195,57 @@ export const Route = createFileRoute("/api/evidence/search")({
           return true;
         });
 
+        const evidenceRecords: EvidenceRecord[] = [];
+        const retrievedAt = new Date().toISOString();
+        if (pubmedRes.status === "fulfilled") {
+          for (const article of pubmedRes.value) {
+            if (!filtered.some((source) => source.url === article.url)) continue;
+            evidenceRecords.push({
+              id: `pmid:${article.pmid}`,
+              source: "pubmed",
+              sourceType: /systematic review|meta-analysis/i.test(article.studyType)
+                ? "systematic_review"
+                : "research_article",
+              title: article.title,
+              ...(article.abstract ? { abstract: article.abstract } : {}),
+              ...(article.publicationDate ? { publicationDate: article.publicationDate } : {}),
+              identifiers: { pmid: article.pmid },
+              canonicalUrl: article.url,
+              fullTextAccess: "not_checked",
+              studyType: article.studyType,
+              journal: article.journal,
+              retrievalQueryId: query,
+              retrievedAt,
+            });
+          }
+        }
+        if (trustedRes.status === "fulfilled") {
+          for (const source of trustedRes.value) {
+            if (!filtered.some((item) => item.url === source.url)) continue;
+            evidenceRecords.push({
+              id: `guidance:${source.url}`,
+              source: source.organization.toLowerCase().includes("who") ? "who" : "medlineplus",
+              sourceType: "patient_guidance",
+              title: source.title,
+              organization: source.organization,
+              abstract: source.description,
+              identifiers: { sourceId: source.url },
+              canonicalUrl: source.url,
+              fullTextAccess: "not_checked",
+              retrievalQueryId: query,
+              retrievedAt,
+            });
+          }
+        }
+        const extractedStudies = evidenceRecords.map(extractStudyEvidence);
+        const studyComparison = compareStudyEvidence(extractedStudies);
+
         return Response.json({
           query,
           sources: filtered,
+          studies: extractedStudies,
+          studyTitles: Object.fromEntries(evidenceRecords.map((record) => [record.id, record.title])),
+          directionalDisagreements: studyComparison.directionalDisagreements,
           status: {
             pubmed: pubmedStatus,
             trusted: trustedStatus,
