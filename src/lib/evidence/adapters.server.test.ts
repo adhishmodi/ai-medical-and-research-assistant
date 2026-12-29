@@ -32,7 +32,6 @@ describe("retrieveEvidenceFromAdapters", () => {
     expect(result.results.map((item) => item.status)).toEqual(["ok", "unavailable"]);
   });
 
-
   it("uses the circuit breaker for the legacy adapter entry point", async () => {
     const search = vi.fn().mockRejectedValue(new Error("offline"));
     const adapter = { id: "legacy-unhealthy", search };
@@ -63,7 +62,6 @@ describe("retrieveEvidenceFromPlan", () => {
     expect(result.records).toHaveLength(1);
     expect(result.records[0]?.discoverySources).toEqual(["pubmed"]);
   });
-
 
   it("skips a repeatedly failing source while retaining records from healthy sources", async () => {
     const plan = buildEvidenceQueryPlan("Find relevant trial research", ["unhealthy"]);
