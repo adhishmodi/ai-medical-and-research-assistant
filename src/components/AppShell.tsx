@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useAuth } from "./AuthContext";
+import { ThemeToggle } from "./ThemeToggle";
 
 type NavItem = {
   to: "/" | "/assistant" | "/evidence" | "/history" | "/documents" | "/account" | "/admin";
@@ -70,9 +71,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-border lg:bg-card print:hidden">
         <div className="flex items-center gap-3 border-b border-border px-5 py-5">
           <img
-            src="/cplogo.png"
+            src="/medresearch-logo.jpg"
             alt="AI Medical & Research Assistant logo"
-            className="size-9 rounded-lg border border-border object-contain bg-background p-0.5"
+            referrerPolicy="no-referrer"
+            className="size-9 shrink-0 rounded-lg object-cover"
           />
           <div className="min-w-0">
             <p className="truncate font-display text-sm font-semibold leading-tight text-foreground">
@@ -85,6 +87,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex-1 overflow-y-auto px-3 py-5">{renderLinks()}</div>
 
         <div className="border-t border-border p-4 space-y-3">
+          <ThemeToggle />
           {user ? (
             <div className="rounded-lg border border-border bg-surface p-3">
               <p className="truncate text-xs font-semibold text-foreground">{user.displayName}</p>
@@ -120,9 +123,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-card/95 px-4 py-3 backdrop-blur lg:hidden print:hidden">
         <Link to="/" className="flex items-center gap-2.5">
           <img
-            src="/cplogo.png"
+            src="/medresearch-logo.jpg"
             alt="AI Medical & Research Assistant logo"
-            className="size-8 rounded-md border border-border object-contain bg-background p-0.5"
+            referrerPolicy="no-referrer"
+            className="size-8 shrink-0 rounded-md object-cover"
           />
           <span className="font-display text-base font-semibold text-foreground">
             MedResearch AI
@@ -177,7 +181,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="flex-1 overflow-y-auto px-3 py-4">
               {renderLinks(() => setMobileOpen(false))}
             </div>
-            <div className="border-t border-border p-4">
+            <div className="space-y-3 border-t border-border p-4">
+              <ThemeToggle />
               {user ? (
                 <div className="space-y-2">
                   <p className="truncate text-xs font-semibold text-foreground">
