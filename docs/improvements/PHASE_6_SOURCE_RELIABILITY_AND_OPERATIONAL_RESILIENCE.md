@@ -1,6 +1,6 @@
 # Evidence Intelligence — Phase 6: Source Reliability and Operational Resilience
 
-**Status:** Plan committed; implementation in progress.  
+**Status:** Implemented and CI-verified.  
 **Phase:** 6  
 **Date:** 2026-12-29  
 **Repository:** [AI Medical & Research Assistant](https://github.com/adhishmodi/ai-medical-and-research-assistant)
@@ -110,14 +110,55 @@ The existing source fetch clients already have bounded HTTP timeouts; Phase 6 do
 
 ## 9. Exit criteria
 
-- [ ] Circuit breaker helper implemented and unit tested.
-- [ ] Both adapter orchestration paths use it.
-- [ ] Successful and empty source responses reset failures.
-- [ ] Circuit-open status is reported without raw error details.
-- [ ] Healthy adapters continue when another source is open.
-- [ ] Documentation and testing log updated.
-- [ ] Final GitHub Actions workflow passes all gates.
+- [x] Circuit breaker helper implemented and unit tested.
+- [x] Both adapter orchestration paths use it.
+- [x] Successful and empty source responses reset failures.
+- [x] Circuit-open status is reported without raw error details.
+- [x] Healthy adapters continue when another source is open.
+- [x] Documentation and testing log updated.
+- [x] Final GitHub Actions workflow passes all gates.
 
 ## 10. Implementation results
 
-The exact changed-file list, final commit, test count and CI run will be appended after implementation and verification. No production benchmark or clinical-quality score will be claimed from synthetic tests.
+### 10.1 Delivered implementation
+
+- Added `src/lib/evidence/circuit-breaker.server.ts`: a per-adapter, process-local breaker that opens after two consecutive failed retrieval batches and permits a probe after a 30-second cooldown.
+- Added `src/lib/evidence/circuit-breaker.server.test.ts`: state-machine tests for threshold, cooldown, half-open failure, successful recovery and adapter isolation.
+- Integrated the breaker into both `retrieveEvidenceFromAdapters` and `retrieveEvidenceFromPlan`.
+- A successful response with zero records is treated as a healthy response and closes the breaker.
+- A query-plan batch with at least one successful variant closes the breaker even if another variant fails.
+- Open sources return `unavailable` with the fixed diagnostic code `circuit_open`; healthy adapters continue to return records.
+- Safe adapter error codes are now included in internal `sourceDiagnostics`; raw upstream exception text is not exposed.
+- Extended adapter and assistant integration tests for outage isolation, recovery, legacy-path behavior and safe diagnostics.
+- Existing HTTP timeouts, rate limiting, retrieval ranking, response generation, public answer schema and medical safety logic are unchanged.
+
+### 10.2 Files changed
+
+- Added `src/lib/evidence/circuit-breaker.server.ts`.
+- Added `src/lib/evidence/circuit-breaker.server.test.ts`.
+- Updated `src/lib/evidence/adapters.server.ts`.
+- Updated `src/lib/evidence/adapters.server.test.ts`.
+- Updated `src/lib/assistant-core.server.ts`.
+- Updated `src/lib/assistant-core.server.test.ts`.
+- Updated `README.md`, `testing/README.md` and `testing/TEST_EXECUTION_LOG.md`.
+
+### 10.3 CI verification
+
+**Final result: PASS** — [GitHub Actions run #457](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/52455838641), implementation commit `fc300e4d6bb7500e4d038079ae50a85d548f2616`.
+
+- Frozen Bun lockfile installation: PASS.
+- ESLint: PASS, 0 errors and 8 existing warnings.
+- Vitest: PASS, **35 test files / 154 tests**.
+- Production build: PASS.
+- TypeScript `tsc --noEmit`: PASS.
+
+The first implementation workflow, run [#454](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/52455734221), identified formatting errors only. Those were corrected; final run #457 passed every quality gate. The build retains the existing non-fatal TanStack React Query `use client` bundling warnings.
+
+### 10.4 Limitations and deferred work
+
+- Circuit state is process-local. Separate Vercel/serverless instances do not share it, and cold starts reset it. It is a best-effort per-warm-instance resilience mechanism, not a distributed circuit breaker.
+- The cooldown permits best-effort half-open probes; concurrent requests in one instance may probe at the same time.
+- The breaker reduces repeated requests to a failing source; it does not fix upstream outages or replace source-level fetch timeouts.
+- No production latency or availability improvement is claimed without deployment telemetry.
+- Additional source adapters (ClinicalTrials.gov, NICE, CDC, FDA and DailyMed) remain a separate source-expansion task.
+- No new database migration, environment variable or secret was required.
