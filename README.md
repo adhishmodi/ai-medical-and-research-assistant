@@ -16,6 +16,7 @@ An educational full-stack web application for exploring medical and biomedical q
 - [Evidence Intelligence Phase 3 Structured Extraction & Study Comparison](docs/improvements/PHASE_3_STRUCTURED_EXTRACTION_AND_STUDY_COMPARISON.md) — provenance-preserving passages, conservative study/outcome extraction, side-by-side comparison and potential outcome-direction disagreement flags.
 - [Evidence Intelligence Phase 4 Evidence-First Generation & Claim-Level Citations](docs/improvements/PHASE_4_EVIDENCE_FIRST_GENERATION_AND_CLAIM_CITATIONS.md) — bounded passage-based generation context, deterministic claim-to-passage traceability checks and transparent citation status in assistant responses.
 - [Evidence Intelligence Phase 5 Evaluation & Quality Measurement](docs/improvements/PHASE_5_EVALUATION_AND_QUALITY_MEASUREMENT.md) — human-reviewed retrieval relevance, claim-support and citation metrics, annotation templates and evaluation protocol.
+- [Evidence Intelligence Phase 6 Source Reliability & Operational Resilience](docs/improvements/PHASE_6_SOURCE_RELIABILITY_AND_OPERATIONAL_RESILIENCE.md) — per-source circuit breaking, failure isolation, recovery and safe retrieval diagnostics.
 - [Testing Workspace](testing/README.md) — test strategy, planned test cases, execution evidence log and defect template.
 
 ## Current architecture
