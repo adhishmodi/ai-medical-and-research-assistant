@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
   isSourceCircuitOpen,
   recordSourceFailure,
@@ -9,7 +9,6 @@ import {
 describe("source circuit breaker", () => {
   beforeEach(() => {
     resetSourceCircuitBreakers();
-    vi.useRealTimers();
   });
 
   it("stays closed after one failure and opens after two consecutive failures", () => {
