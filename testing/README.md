@@ -41,3 +41,8 @@ The repository contained 31 Vitest test files after Phase 2. Phase 3 adds dedica
 ## Evidence Intelligence evaluation workspace
 
 The 50 EIA benchmark questions remain synthetic query fixtures, not gold labels. Phase 5 adds reviewer annotation templates and a rubric under [evidence-evaluation](evidence-evaluation/README.md), plus tested helpers for retrieval and claim/citation metrics. Do not publish benchmark scores until a human-reviewed, adjudicated dataset exists. Unjudged results must not be silently treated as irrelevant; CI tests metric arithmetic only and does not establish clinical accuracy.
+
+
+## Evidence Intelligence Phase 6 reliability
+
+Phase 6 adds a process-local circuit breaker per evidence adapter. It opens after two consecutive failed source retrieval batches, skips requests for a 30-second cooldown, and closes after a successful response (including an empty result). Both adapter orchestration paths are covered by tests. Healthy adapters continue when another source is open. This state is not shared across serverless instances or cold starts. See [Phase 6 implementation report](../docs/improvements/PHASE_6_SOURCE_RELIABILITY_AND_OPERATIONAL_RESILIENCE.md).
