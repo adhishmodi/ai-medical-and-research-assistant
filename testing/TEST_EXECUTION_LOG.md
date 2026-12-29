@@ -581,3 +581,19 @@ A CI pass applies only to the automated checks that ran. Record manual UI review
 - **Retest of:** Initial Phase 5 CI run #444 failed on a Prettier formatting error; formatting was corrected and run #445 passed all checks.
 - **Reviewer:** GitHub Actions automated quality gate.
 - **Notes:** Eight existing ESLint warnings and the non-fatal Vitest two-Vite-server shutdown diagnostic remain. No benchmark scores or clinical validation claims are reported. Human annotation is a separate future activity.
+
+
+### RUN-20261229-002 — Evidence Intelligence Phase 6 source reliability and operational resilience
+
+- **Date/time (timezone):** 2026-12-29 (IST).
+- **Environment:** GitHub Actions, Ubuntu runner, Node.js 24 and Bun 1.5.0.
+- **Branch:** `main`.
+- **Commit SHA:** `fc300e4d6bb7500e4d038079ae50a85d548f2616`.
+- **Test IDs executed:** Circuit-breaker state tests, adapter orchestration outage/recovery tests and assistant diagnostic propagation tests; full CI suite CI-001 through CI-004.
+- **Synthetic test data:** Mock evidence adapters and synthetic source records only; no live API calls or patient data.
+- **Expected result:** Breaker opens after two consecutive failed source batches; open source is skipped during cooldown; healthy adapters remain available; successful empty response resets breaker; only safe error codes appear in diagnostics.
+- **Actual result:** All 35 Vitest files / 154 tests passed. Frozen dependency installation, ESLint (0 errors, 8 existing warnings), production build and TypeScript check passed.
+- **Overall status:** PASS for CI-001 through CI-004.
+- **Evidence:** [GitHub Actions run #457](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/52455838641); `src/lib/evidence/circuit-breaker.server.test.ts`, `src/lib/evidence/adapters.server.test.ts`, `src/lib/assistant-core.server.test.ts`.
+- **Defect/issue link:** Initial run #454 failed on formatting only; corrected and verified in run #457.
+- **Notes:** Circuit state is process-local and not distributed across serverless instances. No production latency or availability score is claimed. Existing non-fatal build warnings remain.
