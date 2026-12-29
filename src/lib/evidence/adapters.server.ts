@@ -3,6 +3,11 @@ import { searchTrustedSources, type TrustedSource } from "@/lib/trusted-sources.
 import type { EvidenceQueryPlan, EvidenceRecord, SourceAdapterResult } from "./types";
 import { deduplicateEvidence } from "./dedupe";
 import { searchEuropePmc } from "./europe-pmc.server";
+import {
+  isSourceCircuitOpen,
+  recordSourceFailure,
+  recordSourceSuccess,
+} from "./circuit-breaker.server";
 
 export type EvidenceAdapter = {
   id: string;
@@ -102,8 +107,19 @@ export async function retrieveEvidenceFromAdapters(
   const settled = await Promise.all(
     adapters.map(async (adapter): Promise<SourceAdapterResult> => {
       const started = performance.now();
+      if (isSourceCircuitOpen(adapter.id)) {
+        return {
+          source: adapter.id,
+          records: [],
+          status: "unavailable",
+          retrievedAt: now(),
+          latencyMs: 0,
+          errorCode: "circuit_open",
+        };
+      }
       try {
         const records = await runWithOneRetry(adapter, query, limit);
+        recordSourceSuccess(adapter.id);
         return {
           source: adapter.id,
           records,
@@ -112,6 +128,7 @@ export async function retrieveEvidenceFromAdapters(
           latencyMs: Number((performance.now() - started).toFixed(1)),
         };
       } catch {
+        recordSourceFailure(adapter.id);
         return {
           source: adapter.id,
           records: [],
@@ -171,6 +188,17 @@ export async function retrieveEvidenceFromPlan(
 ): Promise<EvidenceAdapterRun> {
   const settled = await Promise.all(
     adapters.map(async (adapter): Promise<SourceAdapterResult> => {
+      const started = performance.now();
+      if (isSourceCircuitOpen(adapter.id)) {
+        return {
+          source: adapter.id,
+          records: [],
+          status: "unavailable",
+          retrievedAt: now(),
+          latencyMs: 0,
+          errorCode: "circuit_open",
+        };
+      }
       const sourceQueries = plan.queries.filter((item) => item.source === adapter.id).slice(0, 2);
       const queries = sourceQueries.length
         ? sourceQueries
@@ -181,7 +209,6 @@ export async function retrieveEvidenceFromPlan(
               purpose: "Original query fallback.",
             },
           ];
-      const started = performance.now();
       const results = await Promise.all(
         queries.map(async (item) => {
           try {
@@ -196,6 +223,8 @@ export async function retrieveEvidenceFromPlan(
       );
       const successful = results.filter((item) => item.ok);
       const records = successful.flatMap((item) => item.records);
+      if (successful.length > 0) recordSourceSuccess(adapter.id);
+      else recordSourceFailure(adapter.id);
       return {
         source: adapter.id,
         records,
