@@ -609,7 +609,7 @@ export async function runAssistantPipeline(input: {
                 status: result.status,
                 recordCount: result.records.length,
                 latencyMs: result.latencyMs,
-            ...(result.errorCode ? { errorCode: result.errorCode } : {}),
+                ...(result.errorCode ? { errorCode: result.errorCode } : {}),
               })),
             },
             followUpSuggestions: buildFollowUpSuggestions(route, safeAnswer.topic),
