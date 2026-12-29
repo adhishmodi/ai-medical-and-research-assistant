@@ -43,6 +43,7 @@ export type AssistantResponseMeta = {
       status: "ok" | "empty" | "unavailable" | "error";
       recordCount: number;
       latencyMs: number;
+      errorCode?: string;
     }>;
   };
   followUpSuggestions: string[];
@@ -485,6 +486,7 @@ export async function runAssistantPipeline(input: {
             status: result.status,
             recordCount: result.records.length,
             latencyMs: result.latencyMs,
+            ...(result.errorCode ? { errorCode: result.errorCode } : {}),
           })),
         },
         followUpSuggestions: buildFollowUpSuggestions(route, inferredTopic ?? groundedMock.topic),
@@ -523,6 +525,7 @@ export async function runAssistantPipeline(input: {
             status: result.status,
             recordCount: result.records.length,
             latencyMs: result.latencyMs,
+            ...(result.errorCode ? { errorCode: result.errorCode } : {}),
           })),
         },
         followUpSuggestions: buildFollowUpSuggestions(route, safeAnswer.topic),
@@ -606,6 +609,7 @@ export async function runAssistantPipeline(input: {
                 status: result.status,
                 recordCount: result.records.length,
                 latencyMs: result.latencyMs,
+            ...(result.errorCode ? { errorCode: result.errorCode } : {}),
               })),
             },
             followUpSuggestions: buildFollowUpSuggestions(route, safeAnswer.topic),
