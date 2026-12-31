@@ -91,6 +91,8 @@ Do not report a metric as 0 when it was not evaluated. Use `not evaluated` when 
  
 ## Phase 7 execution workflow
 
+- [Human query review worksheet](PHASE_7_HUMAN_QUERY_REVIEW_WORKSHEET.md) — reviewer 1/2 decisions, rationale and adjudication for all 50 benchmark queries. Complete this before retrieval capture.
+
 The detailed phase scope and exit criteria are in [PHASE_7_RESEARCH_BENCHMARKING_AND_VALIDATION.md](../../docs/improvements/PHASE_7_RESEARCH_BENCHMARKING_AND_VALIDATION.md).
 
 1. Copy and complete [phase-7-baseline-manifest.template.json](phase-7-baseline-manifest.template.json). Freeze the application commit, benchmark version, source adapters/settings, date window and capture timestamp.
