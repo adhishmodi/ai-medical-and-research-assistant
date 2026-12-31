@@ -231,6 +231,17 @@ If two reviewers or an authorized live evaluation environment are unavailable, r
 
 The structural audit found 50 unique query IDs (EIA-001–EIA-050) across nine categories: intervention 12; etiology/prevalence 6; diagnosis/education 6; medication information 6; guideline/public health 6; trial registry 4; conflicting evidence 4; sparse evidence 3; retrieval edge case 3. The benchmark file blob SHA at the inspected baseline was \`01b1579285be5efed37b50b0c6d02c79aecf16db\`. No missing or duplicate IDs were found. This is only a structural check; semantic review of all questions remains NOT RUN. See [Phase 7 query coverage audit](../../testing/evidence-evaluation/PHASE_7_QUERY_COVERAGE_AUDIT.md).
 
-## 11. Change log
+## 11. Latest repository checkpoint and reviewer handoff
+
+- The Phase 7 documentation foundation was merged through [PR #4](https://github.com/adhishmodi/ai-medical-and-research-assistant/pull/4).
+- Current main commit at this checkpoint: `ac0c9d1ef6d8a7853ad2ad73e56660ecfecb8f68`.
+- GitHub Actions CI run #467 for that exact main commit completed successfully: [run 53000684800](https://github.com/adhishmodi/ai-medical-and-research-assistant/actions/runs/53000684800). This confirms the repository CI workflow only; it does not count as retrieval, answer-quality or human-review evidence.
+- The benchmark file remains unchanged at blob SHA `01b1579285be5efed37b50b0c6d02c79aecf16db`.
+- A full [human query review worksheet](../../testing/evidence-evaluation/PHASE_7_HUMAN_QUERY_REVIEW_WORKSHEET.md) now lists all 50 exact query fixtures and separate reviewer/adjudication fields. It is blank by design; reviewer completion is still NOT RUN.
+
+**Next gate:** Two reviewers independently complete the worksheet (or the project lead documents why a two-reviewer process is not feasible) before the query set is approved for capture. In parallel, the team must identify an authorized runtime and record source/model/retrieval settings in the baseline manifest. Do not start scoring or tuning from the AI-assisted screening notes.
+
+## 12. Change log
 
 - 2026-12-31: Phase 7 started. Audited the current benchmark, metric helpers, tests, annotation templates and reviewer protocol. Added a formal baseline workflow and completed the structural query inventory. No retrieval, ranking, prompt or runtime behavior has been changed in this documentation-first step.
+- 2026-12-31: Added the 50-query human review worksheet and recorded the merged documentation checkpoint and successful CI run. Human query approval, runtime capture and evaluation remain pending.
