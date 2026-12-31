@@ -172,3 +172,24 @@ All automated UNIT-001–UNIT-005 and API-001–API-012 cases are now marked PAS
 ### Subcase coverage notes — 2026-12-22
 
 The automated case IDs UNIT-001–UNIT-005 and API-001–API-012 have passing evidence for the executed acceptance paths. The following optional/extended subcases remain follow-up work and must not be inferred as passed: API-003 year/study-type/RAG-option normalization; API-004 display-name/password boundary variants; API-005 malformed JSON and missing/invalid email variants; API-008 non-multipart and empty/oversized multipart route variants (file-size boundaries are covered by UNIT-004); API-009 over-limit question and live provider-timeout behavior; API-010/API-012 independent audit-log content assertions. CI-005 remains blocked pending authorized manual Vercel home and health-route verification.
+
+ 
+## 12. Phase 7 — Research benchmarking and validation
+
+Phase 7 establishes a measured baseline for the Evidence Intelligence pipeline before retrieval/ranking/prompt tuning. Use the existing EIA-001–EIA-050 synthetic query fixtures and Phase 5 reviewer protocol. The benchmark questions are not gold labels; all relevance and claim-support metrics require human judgments.
+
+### Evaluation controls
+
+- Freeze and record application commit, benchmark version, source adapters/settings, retrieval limits, generation model and capture timestamp.
+- Preserve complete ranked candidate pools, source provenance, stable identifiers and source failure/empty/unavailable status.
+- Preserve exact generated answers, claim IDs and cited passage IDs.
+- Use independent reviewers and adjudicate disagreements while retaining original labels.
+- Keep development and held-out cases separate; do not tune against held-out cases.
+- Report denominators, unjudged items, incomplete pools, exclusions and category-level results.
+- Do not interpret retrieval/citation metrics as clinical accuracy or clinical safety.
+
+See [Phase 7 plan](../docs/improvements/PHASE_7_RESEARCH_BENCHMARKING_AND_VALIDATION.md) and [reviewer protocol](evidence-evaluation/README.md).
+
+### Phase 7 exit criteria
+
+A baseline report must be reproducible from a frozen commit and dataset, include human-reviewed retrieval and claim/citation judgments, disclose reviewer disagreement and missingness, and document prioritized quality gaps. If runtime access or reviewers are unavailable, record the work as BLOCKED or NOT RUN.

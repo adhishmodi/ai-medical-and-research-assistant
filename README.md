@@ -17,6 +17,8 @@ An educational full-stack web application for exploring medical and biomedical q
 - [Evidence Intelligence Phase 4 Evidence-First Generation & Claim-Level Citations](docs/improvements/PHASE_4_EVIDENCE_FIRST_GENERATION_AND_CLAIM_CITATIONS.md) — bounded passage-based generation context, deterministic claim-to-passage traceability checks and transparent citation status in assistant responses.
 - [Evidence Intelligence Phase 5 Evaluation & Quality Measurement](docs/improvements/PHASE_5_EVALUATION_AND_QUALITY_MEASUREMENT.md) — human-reviewed retrieval relevance, claim-support and citation metrics, annotation templates and evaluation protocol.
 - [Evidence Intelligence Phase 6 Source Reliability & Operational Resilience](docs/improvements/PHASE_6_SOURCE_RELIABILITY_AND_OPERATIONAL_RESILIENCE.md) — per-source circuit breaking, failure isolation, recovery and safe retrieval diagnostics.
+- [Consensus-Level Improvement Roadmap](docs/improvements/CONSENSUS_LEVEL_IMPROVEMENT_ROADMAP.md) — strategic Phases 7–13 roadmap, evaluation principles and phase gates.
+- [Evidence Intelligence Phase 7](docs/improvements/PHASE_7_RESEARCH_BENCHMARKING_AND_VALIDATION.md) — research benchmark freeze, retrieval capture, human review, metrics and baseline acceptance criteria.
 - [Testing Workspace](testing/README.md) — test strategy, planned test cases, execution evidence log and defect template.
 
 ## Current architecture

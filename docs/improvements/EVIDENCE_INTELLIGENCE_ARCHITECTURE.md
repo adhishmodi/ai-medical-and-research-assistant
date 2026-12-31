@@ -1,7 +1,7 @@
 # Evidence Intelligence Architecture & Improvement Roadmap
 ## AI Medical & Research Assistant
 
-**Status:** Proposed architecture and implementation plan — not yet implemented  
+**Status:** Architecture baseline and phased improvement roadmap; implementation status is tracked in the individual Phase 0–7 reports  
 **Target:** Incremental improvement of the existing CP2 application  
 **Scope:** Retrieval quality, evidence synthesis, source diversity, citation reliability and evaluation
 
@@ -798,4 +798,5 @@ Use current official documentation when implementing adapters; verify endpoint b
 
 ## Change log
 
-- 2026-12-28: Initial Evidence Intelligence Architecture and implementation roadmap documented. This is a planning artifact; no application code, database schema or runtime behavior is changed by this document.
+- 2026-12-28: Initial Evidence Intelligence Architecture and implementation roadmap documented.
+- 2026-12-31: Updated status to reflect that Phases 0–6 have implementation reports and added Phase 7 benchmarking/validation as the active next step. See [Consensus-Level Improvement Roadmap](CONSENSUS_LEVEL_IMPROVEMENT_ROADMAP.md) and [Phase 7 plan](PHASE_7_RESEARCH_BENCHMARKING_AND_VALIDATION.md).
