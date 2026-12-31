@@ -226,6 +226,10 @@ If two reviewers or an authorized live evaluation environment are unavailable, r
 - **Privacy/licensing:** use public/synthetic data and respect redistribution rules.
 - **Metric misuse:** distinguish retrieval, claim support, citation completeness and clinical validity.
 
-## 10. Change log
+## 10. Initial benchmark inventory
 
-- 2026-12-31: Phase 7 started. Audited the current benchmark, metric helpers, tests, annotation templates and reviewer protocol. Added a formal baseline workflow; no retrieval, ranking, prompt or runtime behavior has been changed in this documentation-first step.
+The structural audit found 50 unique query IDs (EIA-001–EIA-050) across nine categories: intervention 12; etiology/prevalence 6; diagnosis/education 6; medication information 6; guideline/public health 6; trial registry 4; conflicting evidence 4; sparse evidence 3; retrieval edge case 3. The benchmark file blob SHA at the inspected baseline was \`01b1579285be5efed37b50b0c6d02c79aecf16db\`. No missing or duplicate IDs were found. This is only a structural check; semantic review of all questions remains NOT RUN. See [Phase 7 query coverage audit](../../testing/evidence-evaluation/PHASE_7_QUERY_COVERAGE_AUDIT.md).
+
+## 11. Change log
+
+- 2026-12-31: Phase 7 started. Audited the current benchmark, metric helpers, tests, annotation templates and reviewer protocol. Added a formal baseline workflow and completed the structural query inventory. No retrieval, ranking, prompt or runtime behavior has been changed in this documentation-first step.
