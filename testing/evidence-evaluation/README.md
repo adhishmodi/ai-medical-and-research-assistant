@@ -87,3 +87,26 @@ Do not report a metric as 0 when it was not evaluated. Use `not evaluated` when 
 - Abstract-only records may not contain enough detail to judge all claims.
 - Phase 4 lexical matching is the system under evaluation, not a ground-truth judge. Lexical overlap does not establish semantic entailment.
 - This process does not establish clinical safety, scientific truth, clinical utility or regulatory readiness.
+
+ 
+## Phase 7 execution workflow
+
+The detailed phase scope and exit criteria are in [PHASE_7_RESEARCH_BENCHMARKING_AND_VALIDATION.md](../../docs/improvements/PHASE_7_RESEARCH_BENCHMARKING_AND_VALIDATION.md).
+
+1. Copy and complete [phase-7-baseline-manifest.template.json](phase-7-baseline-manifest.template.json). Freeze the application commit, benchmark version, source adapters/settings, date window and capture timestamp.
+2. Review EIA-001–EIA-050 for ambiguity, category coverage and terminology. Preserve the original IDs; document any revision or exclusion and its rationale.
+3. Execute each included query against the frozen application version. Save the complete ranked candidate pool and source status, not only the top result. Keep stable source identifiers, canonical URLs, rank, metadata, timestamps and commit provenance.
+4. Capture the exact generated answer, claim IDs and cited passage IDs. Do not reconstruct or paraphrase the answer after capture.
+5. Have reviewers independently grade retrieval relevance and claim support. Preserve individual labels and rationales before adjudication.
+6. Adjudicate disagreements and preserve the original labels plus final decision. Mark unassessable items unjudged; never turn missing data into grade 0.
+7. Calculate metrics with the existing helpers only after the evaluated top-k pool is fully judged. Report denominators, query/claim counts, excluded and unjudged items, per-category findings and limitations.
+8. Complete [PHASE_7_BASELINE_REPORT_TEMPLATE.md](PHASE_7_BASELINE_REPORT_TEMPLATE.md). Keep tuning and held-out subsets separate.
+
+### Capture and review rules
+
+- Use public research metadata and synthetic query inputs. Never include patient-identifiable information, private health data, credentials or tokens.
+- Respect publisher and source terms. If a full-text passage cannot be redistributed, retain stable identifiers and reviewer notes rather than copying restricted content into Git.
+- Record source failures, empty responses, timeouts and circuit-open events. An incomplete candidate pool must not be described as a complete search.
+- Do not compare different systems unless question wording, date window, reviewer rubric and capture conditions are documented.
+- Do not report a zero score when evaluation was not possible. Use NOT EVALUATED or BLOCKED.
+- These evaluations assess research retrieval and evidence traceability; they do not establish clinical safety, scientific truth or regulatory readiness.
