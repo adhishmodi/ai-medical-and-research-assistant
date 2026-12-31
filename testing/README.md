@@ -56,6 +56,7 @@ Phase 7 uses the existing 50 EIA query fixtures and Phase 5 reviewer/evaluation 
 - [Baseline manifest template](evidence-evaluation/phase-7-baseline-manifest.template.json)
 - [Baseline report template](evidence-evaluation/PHASE_7_BASELINE_REPORT_TEMPLATE.md)
 - [Initial query coverage audit](evidence-evaluation/PHASE_7_QUERY_COVERAGE_AUDIT.md)
+- [Preliminary semantic screening](evidence-evaluation/PHASE_7_PRELIMINARY_QUERY_SCREENING.md) — AI-assisted triage only; human confirmation remains required.
 - [Reviewer protocol and metrics](evidence-evaluation/README.md)
 
 Planned evaluation cases EVAL-001–EVAL-006 are listed in [TEST_CASES.md](TEST_CASES.md). They remain NOT RUN until their evidence is recorded. Do not claim clinical accuracy, clinical safety or superiority over another research assistant from these metrics.
