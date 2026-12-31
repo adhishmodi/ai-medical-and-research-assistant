@@ -46,3 +46,15 @@ The 50 EIA benchmark questions remain synthetic query fixtures, not gold labels.
 ## Evidence Intelligence Phase 6 reliability
 
 Phase 6 adds a process-local circuit breaker per evidence adapter. It opens after two consecutive failed source retrieval batches, skips requests for a 30-second cooldown, and closes after a successful response (including an empty result). Both adapter orchestration paths are covered by tests. Healthy adapters continue when another source is open. This state is not shared across serverless instances or cold starts. See [Phase 6 implementation report](../docs/improvements/PHASE_6_SOURCE_RELIABILITY_AND_OPERATIONAL_RESILIENCE.md).
+
+ 
+## Phase 7 — Research benchmarking and validation
+
+Phase 7 uses the existing 50 EIA query fixtures and Phase 5 reviewer/evaluation infrastructure to establish a reproducible baseline before retrieval, ranking or prompt tuning. The 50 questions are synthetic query fixtures, not gold labels. Capture the exact application commit, benchmark version, source settings, timestamps, ranked candidate pools, answer claims and passage IDs. Obtain independent reviewer judgments and adjudicate disagreements before calculating metrics.
+
+- [Phase 7 plan](../docs/improvements/PHASE_7_RESEARCH_BENCHMARKING_AND_VALIDATION.md)
+- [Baseline manifest template](evidence-evaluation/phase-7-baseline-manifest.template.json)
+- [Baseline report template](evidence-evaluation/PHASE_7_BASELINE_REPORT_TEMPLATE.md)
+- [Reviewer protocol and metrics](evidence-evaluation/README.md)
+
+Planned evaluation cases EVAL-001–EVAL-006 are listed in [TEST_CASES.md](TEST_CASES.md). They remain NOT RUN until their evidence is recorded. Do not claim clinical accuracy, clinical safety or superiority over another research assistant from these metrics.
