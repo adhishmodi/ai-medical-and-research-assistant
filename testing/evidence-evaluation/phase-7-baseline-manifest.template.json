@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "evaluationRunId": "REPLACE_WITH_UNIQUE_RUN_ID",
+  "status": "planned",
+  "application": {
+    "repository": "adhishmodi/ai-medical-and-research-assistant",
+    "branch": "REPLACE_WITH_BRANCH",
+    "commitSha": "REPLACE_WITH_40_CHARACTER_COMMIT_SHA"
+  },
+  "benchmark": {
+    "name": "Evidence Intelligence Benchmark",
+    "version": "REPLACE_WITH_VERSION_OR_COMMIT",
+    "file": "src/lib/evidence/benchmark.ts",
+    "queryIds": ["EIA-001"],
+    "queryCount": 50,
+    "reviewedQueryCount": 0,
+    "excludedQueryIds": []
+  },
+  "capture": {
+    "timestamp": "REPLACE_WITH_ISO_8601_TIMESTAMP_WITH_TIMEZONE",
+    "environment": "REPLACE_WITH_TEST_OR_PREVIEW_ENVIRONMENT",
+    "sourceAdaptersEnabled": [],
+    "retrievalSettings": {},
+    "dateWindow": "REPLACE_WITH_DATE_WINDOW_OR_ALL_AVAILABLE",
+    "answerModel": "REPLACE_WITH_PROVIDER_AND_MODEL_OR_NOT_USED"
+  },
+  "review": {
+    "reviewerCount": 0,
+    "independentReview": true,
+    "adjudicator": "REPLACE_WITH_ROLE_OR_NOT_ASSIGNED",
+    "heldOutQueryIds": [],
+    "developmentQueryIds": []
+  },
+  "limitations": [
+    "Synthetic benchmark questions are not representative of all biomedical research tasks.",
+    "Recall is relative to the judged candidate pool and does not establish total literature recall.",
+    "No clinical-safety or regulatory validation is implied."
+  ],
+  "notes": "Replace all placeholder values. Do not store secrets, patient data, or personal identifiers."
+}
