@@ -55,6 +55,7 @@ Phase 7 uses the existing 50 EIA query fixtures and Phase 5 reviewer/evaluation 
 - [Phase 7 plan](../docs/improvements/PHASE_7_RESEARCH_BENCHMARKING_AND_VALIDATION.md)
 - [Baseline manifest template](evidence-evaluation/phase-7-baseline-manifest.template.json)
 - [Baseline report template](evidence-evaluation/PHASE_7_BASELINE_REPORT_TEMPLATE.md)
+- [Initial query coverage audit](evidence-evaluation/PHASE_7_QUERY_COVERAGE_AUDIT.md)
 - [Reviewer protocol and metrics](evidence-evaluation/README.md)
 
 Planned evaluation cases EVAL-001–EVAL-006 are listed in [TEST_CASES.md](TEST_CASES.md). They remain NOT RUN until their evidence is recorded. Do not claim clinical accuracy, clinical safety or superiority over another research assistant from these metrics.
