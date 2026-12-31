@@ -183,3 +183,17 @@ Each protocol is to be implemented as an automated Vitest/API test where possibl
 | API-010 | Call admin APIs anonymously, as user and as admin; attempt invalid role and demote/deactivate last active admin. | Non-admin denied; invalid role 400; last admin protected; role changes succeed when another admin remains. | Tested non-admin denial (403), invalid role (400), last-admin demotion/deactivation prevention (409), and role change when another active admin remains. Audit-log contents were not independently asserted. PASS — RUN-20261222-024. |
 | API-011 | Test complete config, missing Gemini, missing Supabase, invalid URL and incompatible embedding dimensions. | 200 only when current readiness rules pass; otherwise 503; response contains no secret/configuration values. | Tested complete config (200), missing Supabase (503), no-store header and secret/URL redaction. Invalid URL and incompatible dimensions remain covered by health-status unit tests. PASS — RUN-20261221-011. |
 | API-012 | Call endpoint without auth, as standard user and as admin; inspect deterministic summary. | Admin-only execution; deterministic fixture result; no live patient data/provider used. | Tested anonymous 401, standard-user 403 and admin 200 with deterministic synthetic fixture summary. Audit-log contents were not independently asserted. PASS — RUN-20261222-024. |
+
+ 
+## H. Phase 7 — Research benchmarking and validation
+
+These cases are planned. They remain NOT RUN until captures, reviewer judgments and execution evidence are available. Metric-helper unit tests from Phase 5 do not count as execution of these human evaluation cases.
+
+| Test ID | Scenario | Expected result | Status |
+|---|---|---|---|
+| EVAL-001 | Freeze the application commit, benchmark version/hash, query IDs, source configuration, model identifier and capture timestamp in the Phase 7 manifest. | Manifest is complete, reproducible and contains no secrets or personal data. | NOT RUN |
+| EVAL-002 | Capture each included EIA query's full ranked candidate pool, stable identifiers, source provenance, rank, timestamp and source availability. | Captures are immutable and tied to one exact commit/configuration; incomplete pools and source failures are explicit. | NOT RUN |
+| EVAL-003 | Obtain independent retrieval relevance and claim-support labels, then adjudicate disagreements while retaining original reviewer labels and rationales. | Labels follow the reviewer rubric; unassessable items remain unjudged; adjudication is traceable. | NOT RUN |
+| EVAL-004 | Calculate Precision@5, Precision@10, Recall@10, nDCG@10 and claim/citation metrics from eligible reviewed data. | Metrics include correct denominators and counts; unjudged top-k items do not silently count as irrelevant; not-evaluated values are not shown as zero. | NOT RUN |
+| EVAL-005 | Define development and held-out query subsets before tuning; inspect evaluation change history. | Held-out cases are not used for tuning; any contaminated case is removed from held-out reporting with a documented reason. | NOT RUN |
+| EVAL-006 | Complete the Phase 7 baseline report with category findings, source reliability context, limitations and prioritized improvement backlog. | Report links to exact captures, labels, commit and CI evidence; no unsupported clinical-safety or product-superiority claims. | NOT RUN |
