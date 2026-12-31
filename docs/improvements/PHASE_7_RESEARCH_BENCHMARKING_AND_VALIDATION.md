@@ -206,8 +206,9 @@ If two reviewers or an authorized live evaluation environment are unavailable, r
 | Item | Status | Evidence / next action |
 |---|---|---|
 | Repository baseline and current main SHA inspected | PASS | Main at `910f2018f85f0615e2bdf4f23beaf51f10d6c645` |
-| 50 benchmark fixtures inspected | PASS | `src/lib/evidence/benchmark.ts` |
+| 50 benchmark fixtures inspected | PASS | `src/lib/evidence/benchmark.ts`; [structural audit](../../testing/evidence-evaluation/PHASE_7_QUERY_COVERAGE_AUDIT.md) |
 | Metric helpers and tests inspected | PASS | `evaluation.ts` and `evaluation.test.ts` |
+| Preliminary semantic screening | AI-ASSISTED TRIAGE ONLY | [Preliminary query screening](../../testing/evidence-evaluation/PHASE_7_PRELIMINARY_QUERY_SCREENING.md); human approval remains NOT RUN |
 | Reviewer protocol and templates inspected | PASS | `testing/evidence-evaluation/` |
 | Gold relevance/claim labels exist | NOT RUN | None currently present; templates contain placeholders |
 | Live retrieval capture for all 50 queries | NOT RUN | Requires authorized runtime and a frozen configuration |
