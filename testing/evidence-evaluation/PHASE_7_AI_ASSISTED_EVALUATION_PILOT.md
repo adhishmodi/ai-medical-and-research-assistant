@@ -47,7 +47,7 @@ Use the exact wording below for the pilot. The source benchmark IDs are retained
 1. Freeze the website version before starting. Record the deployed URL, application commit SHA (if available), date/time with timezone, and environment.
 2. Run each question in a fresh conversation/session so earlier answers do not influence later results. Keep model and settings consistent for the whole run.
 3. Save the website's answer exactly as displayed. Do not ask Copilot to improve, correct or rewrite it.
-4. Use the [capture report template](PHASE_7_SYSTEM_CAPTURE_REPORT_TEMPLATE.md) to record the answer, every returned source, citation-to-claim mapping and available retrieval metadata.
+4. Use the [Copilot capture prompt](PHASE_7_COPILOT_CAPTURE_PROMPT.md) to organize the visible website session into the [capture report template](PHASE_7_SYSTEM_CAPTURE_REPORT_TEMPLATE.md). Record the answer, every returned source, citation-to-claim mapping and available retrieval metadata.
 5. Use Copilot only to organize/export what the website actually displayed. It must mark unavailable metadata as `NOT EXPOSED`, not guess it.
 6. Give the completed capture report to a different AI service/model using the [independent review prompt](PHASE_7_INDEPENDENT_AI_REVIEW_PROMPT.md). Do not include your own expected score or conclusions.
 7. Save the independent review as a separate file. Preserve the exact prompt, reviewer provider/model, date/time and any source links the reviewer checked.
