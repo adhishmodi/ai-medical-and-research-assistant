@@ -248,7 +248,7 @@ The structural audit found 50 unique query IDs (EIA-001–EIA-050) across nine c
 The project will use a staged AI-assisted evaluation workflow to reduce the initial manual workload while preserving traceability:
 
 1. Start with the 12-question pilot in [PHASE_7_AI_ASSISTED_EVALUATION_PILOT.md](../../testing/evidence-evaluation/PHASE_7_AI_ASSISTED_EVALUATION_PILOT.md). It covers all nine categories and gives additional coverage to intervention and retrieval edge cases.
-2. Capture the exact website output with [the capture template](../../testing/evidence-evaluation/PHASE_7_SYSTEM_CAPTURE_REPORT_TEMPLATE.md). Copilot may organize what the website returned, but must not invent metadata, sources or passages.
+2. Use the [Copilot capture prompt](../../testing/evidence-evaluation/PHASE_7_COPILOT_CAPTURE_PROMPT.md) to create a faithful report from the visible website session, following [the capture template](../../testing/evidence-evaluation/PHASE_7_SYSTEM_CAPTURE_REPORT_TEMPLATE.md). Copilot must not invent metadata, sources or passages.
 3. Use a separate AI provider/model and the fixed [independent reviewer prompt](../../testing/evidence-evaluation/PHASE_7_INDEPENDENT_AI_REVIEW_PROMPT.md) to inspect the sources and audit claims.
 4. Store the system capture and AI review separately. Record reviewer provider/model and timestamp; mark inaccessible sources as UNVERIFIED.
 5. Once the 12-query pilot is complete and the workflow is reliable, apply the same process to all 50 EIA cases.
