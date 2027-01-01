@@ -91,6 +91,8 @@ Do not report a metric as 0 when it was not evaluated. Use `not evaluated` when 
  
 ## Phase 7 execution workflow
 
+- [AI-assisted query review report](PHASE_7_AI_QUERY_REVIEW_REPORT.md) — two rubric-based AI passes plus adjudication for all 50 questions. This is provisional screening by one AI assistant, not independent validation. Review the recommended revisions before freezing a new benchmark version.
+
 - [Human query review worksheet](PHASE_7_HUMAN_QUERY_REVIEW_WORKSHEET.md) — reviewer 1/2 decisions, rationale and adjudication for all 50 benchmark queries. Complete this before retrieval capture.
 
 The detailed phase scope and exit criteria are in [PHASE_7_RESEARCH_BENCHMARKING_AND_VALIDATION.md](../../docs/improvements/PHASE_7_RESEARCH_BENCHMARKING_AND_VALIDATION.md).
