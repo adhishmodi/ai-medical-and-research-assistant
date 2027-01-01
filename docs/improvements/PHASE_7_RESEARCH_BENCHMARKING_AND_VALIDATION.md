@@ -243,8 +243,21 @@ The structural audit found 50 unique query IDs (EIA-001–EIA-050) across nine c
 
 **Next gate:** Decide and approve the proposed query revisions, create a versioned benchmark while preserving the original set, then identify an authorized runtime and record exact source/model/retrieval settings in the baseline manifest. Only then capture retrieval candidates and generated answers. No benchmark scores have been calculated.
 
-## 12. Change log
+## 12. AI-assisted evaluation workflow (2027-01-01)
+
+The project will use a staged AI-assisted evaluation workflow to reduce the initial manual workload while preserving traceability:
+
+1. Start with the 12-question pilot in [PHASE_7_AI_ASSISTED_EVALUATION_PILOT.md](../../testing/evidence-evaluation/PHASE_7_AI_ASSISTED_EVALUATION_PILOT.md). It covers all nine categories and gives additional coverage to intervention and retrieval edge cases.
+2. Capture the exact website output with [the capture template](../../testing/evidence-evaluation/PHASE_7_SYSTEM_CAPTURE_REPORT_TEMPLATE.md). Copilot may organize what the website returned, but must not invent metadata, sources or passages.
+3. Use a separate AI provider/model and the fixed [independent reviewer prompt](../../testing/evidence-evaluation/PHASE_7_INDEPENDENT_AI_REVIEW_PROMPT.md) to inspect the sources and audit claims.
+4. Store the system capture and AI review separately. Record reviewer provider/model and timestamp; mark inaccessible sources as UNVERIFIED.
+5. Once the 12-query pilot is complete and the workflow is reliable, apply the same process to all 50 EIA cases.
+
+**Evaluation status:** The pilot question set and templates are READY; no website captures or independent AI reviews have been run yet. AI rubric scores are not human gold labels. Do not call them human-validated, and do not calculate Precision@k/Recall@k/nDCG from answer-level rubric scores. Those ranking metrics still require per-record relevance labels for the evaluated candidate pool. Claim/citation metrics require claim IDs and exact passage-level judgments.
+
+## 13. Change log
 
 - 2026-12-31: Phase 7 started. Audited the current benchmark, metric helpers, tests, annotation templates and reviewer protocol. Added a formal baseline workflow and completed the structural query inventory. No retrieval, ranking, prompt or runtime behavior has been changed in this documentation-first step.
 - 2026-12-31: Added the 50-query human review worksheet and recorded the merged documentation checkpoint and successful CI run. Human query approval, runtime capture and evaluation remain pending.
 - 2027-01-01: Added AI-assisted query review for all 50 items: 12 INCLUDE, 36 REVISE and 2 AMBIGUITY-TEST. Both passes were performed by one AI assistant; this is provisional AI screening, not independent validation. No benchmark wording or runtime behavior was changed.
+- 2027-01-01: Added a 12-question AI-assisted pilot, exact website capture template and independent AI reviewer prompt. No website captures, independent reviews or benchmark metrics have been produced yet.
