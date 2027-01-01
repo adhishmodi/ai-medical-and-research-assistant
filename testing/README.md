@@ -58,5 +58,8 @@ Phase 7 uses the existing 50 EIA query fixtures and Phase 5 reviewer/evaluation 
 - [Initial query coverage audit](evidence-evaluation/PHASE_7_QUERY_COVERAGE_AUDIT.md)
 - [Preliminary semantic screening](evidence-evaluation/PHASE_7_PRELIMINARY_QUERY_SCREENING.md) — AI-assisted triage only; human confirmation remains required.
 - [Reviewer protocol and metrics](evidence-evaluation/README.md)
+- [12-question AI-assisted pilot](evidence-evaluation/PHASE_7_AI_ASSISTED_EVALUATION_PILOT.md)
+- [Website capture report template](evidence-evaluation/PHASE_7_SYSTEM_CAPTURE_REPORT_TEMPLATE.md)
+- [Independent AI reviewer prompt](evidence-evaluation/PHASE_7_INDEPENDENT_AI_REVIEW_PROMPT.md)
 
 Planned evaluation cases EVAL-001–EVAL-006 are listed in [TEST_CASES.md](TEST_CASES.md). They remain NOT RUN until their evidence is recorded. Do not claim clinical accuracy, clinical safety or superiority over another research assistant from these metrics.
