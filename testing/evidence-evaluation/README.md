@@ -94,6 +94,7 @@ Do not report a metric as 0 when it was not evaluated. Use `not evaluated` when 
 ### AI-assisted evaluation (recommended pilot workflow)
 
 - [12-question AI-assisted pilot](PHASE_7_AI_ASSISTED_EVALUATION_PILOT.md) — one representative pilot question per benchmark category, plus extra intervention and retrieval edge cases.
+- [Copilot capture prompt](PHASE_7_COPILOT_CAPTURE_PROMPT.md) — create a faithful report from the visible website session without inventing missing details.
 - [Website capture report template](PHASE_7_SYSTEM_CAPTURE_REPORT_TEMPLATE.md) — preserve the exact answer, returned sources, citations, claim mapping and run metadata.
 - [Independent AI reviewer prompt](PHASE_7_INDEPENDENT_AI_REVIEW_PROMPT.md) — fixed rubric and source-verification instructions for a separate AI model/provider.
 
