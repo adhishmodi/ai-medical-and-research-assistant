@@ -91,6 +91,15 @@ Do not report a metric as 0 when it was not evaluated. Use `not evaluated` when 
  
 ## Phase 7 execution workflow
 
+### AI-assisted evaluation (recommended pilot workflow)
+
+- [12-question AI-assisted pilot](PHASE_7_AI_ASSISTED_EVALUATION_PILOT.md) — one representative pilot question per benchmark category, plus extra intervention and retrieval edge cases.
+- [Website capture report template](PHASE_7_SYSTEM_CAPTURE_REPORT_TEMPLATE.md) — preserve the exact answer, returned sources, citations, claim mapping and run metadata.
+- [Independent AI reviewer prompt](PHASE_7_INDEPENDENT_AI_REVIEW_PROMPT.md) — fixed rubric and source-verification instructions for a separate AI model/provider.
+
+The AI-reviewed scorecard is provisional AI assessment, not human gold labels. Use the same workflow for the remaining 38 questions only after the pilot process is stable. Keep website captures and independent reviews as separate artifacts. See the pilot document for metric limitations and scaling rules.
+
+
 - [AI-assisted query review report](PHASE_7_AI_QUERY_REVIEW_REPORT.md) — two rubric-based AI passes plus adjudication for all 50 questions. This is provisional screening by one AI assistant, not independent validation. Review the recommended revisions before freezing a new benchmark version.
 
 - [Human query review worksheet](PHASE_7_HUMAN_QUERY_REVIEW_WORKSHEET.md) — reviewer 1/2 decisions, rationale and adjudication for all 50 benchmark queries. Complete this before retrieval capture.
